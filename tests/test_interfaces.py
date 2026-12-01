@@ -54,7 +54,7 @@ def test_single_case_payload_prints_one_result(tmp_path):
 
 
 def test_cli_optional_output_file(tmp_path):
-    target = tmp_path / "result.json"
+    target = tmp_path / "missing" / "result.json"  # --output creates the folder, like --report and --pdf
     run = cli(ROOT / "examples/multi_member.json", "--output", target, cwd=tmp_path)
     assert run.returncode == 0, run.stderr
     assert json.loads(target.read_text(encoding="utf-8")) == json.loads(run.stdout)

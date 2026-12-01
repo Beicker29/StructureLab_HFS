@@ -70,22 +70,22 @@ def main(argv=None):
                   "governing": governing(executions),
                   "cases": [{"name": tag, **r.model_dump(mode="json")} for tag, _, r in executions]}
     text = json.dumps(output, indent=2, allow_nan=False)
-    if args.output:
-        Path(args.output).write_text(text + "\n", encoding="utf-8")
     documents = [report_blocks(group) for group in member_groups(executions)]
     try:
+        if args.output:
+            _target(args.output, args.input_file, ".json").write_text(text + "\n", encoding="utf-8")
         if args.report:
             text_reports = "\n\f\n".join(render_text(blocks) for blocks in documents)
             _target(args.report, args.input_file, ".txt").write_text(text_reports, encoding="utf-8")
         if args.pdf:
             _target(args.pdf, args.input_file, ".pdf").write_bytes(pdf_bytes(documents))
     except Exception as exc:
-        _error(exc, stage="write_report")
+        _error(exc, stage="write_output")
     print(text)
 
 
 def _target(option: str, input_file: str, suffix: str) -> Path:
-    """Explicit path, or results/<input name><suffix> (git-ignored, created on demand)."""
+    """Explicit path, or results/<input name><suffix> (git-ignored); the parent folder is created on demand."""
     path = Path(DEFAULT_DIR, Path(input_file).stem + suffix) if option is _AUTO else Path(option)
     path.parent.mkdir(parents=True, exist_ok=True)
     return path

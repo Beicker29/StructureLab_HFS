@@ -1,16 +1,16 @@
 {
-  "section_name": "W14X90",
+  "section_name": "W21X68",
   "material": "ASTM A572 Gr 50",
   "lengths": {
     "ultimate": {
-      "Lx_3": 4000,
-      "Ly_2": 4000,
-      "Lz_1": 4000
+      "Lx_3": 7315.2,
+      "Ly_2": 7315.2,
+      "Lz_1": 7315.2
     },
     "construction": {
-      "Lx_3": 4000,
-      "Ly_2": 2000,
-      "Lz_1": 2000
+      "Lx_3": 7315.2,
+      "Ly_2": 7315.2,
+      "Lz_1": 7315.2
     }
   },
   "serviceability": {
@@ -33,7 +33,7 @@
     "fabricated_length": 4000
   },
   "flexure": {
-    "Cb": 1.0,
+    "Cb": 1.1364,
     "tension_flange_holes": false
   },
   "cases": [

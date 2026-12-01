@@ -57,14 +57,13 @@ documentación no guardan memorias generadas (se regeneran con el comando).
 
 ### Resultados y PDF de los ejemplos
 
-Desde la raíz del repositorio, con el entorno activado. `--output` no crea carpetas, por eso
-se crea `results` primero. Cada ejemplo deja `results/<ejemplo>.json` (resultado),
+Desde la raíz del repositorio, con el entorno activado. `--output`, `--report` y `--pdf` crean
+la carpeta de destino si no existe. Cada ejemplo deja `results/<ejemplo>.json` (resultado),
 `results/<ejemplo>.txt` (memoria) y `results/<ejemplo>.pdf` (memoria en PDF).
 
 Todos a la vez:
 
 ```powershell
-New-Item -ItemType Directory -Force results | Out-Null
 Get-ChildItem examples\*.json | ForEach-Object {
     python -m steel_design.run $_.FullName --output "results\$($_.BaseName).json" --report --pdf | Out-Null
 }
@@ -73,7 +72,6 @@ Get-ChildItem examples\*.json | ForEach-Object {
 Uno por uno:
 
 ```powershell
-New-Item -ItemType Directory -Force results | Out-Null
 python -m steel_design.run examples/w_shape.json --output results/w_shape.json --report --pdf
 python -m steel_design.run examples/channel.json --output results/channel.json --report --pdf
 python -m steel_design.run examples/rectangular_hss.json --output results/rectangular_hss.json --report --pdf
