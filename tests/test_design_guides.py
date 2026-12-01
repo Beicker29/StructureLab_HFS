@@ -11,10 +11,10 @@ import pytest
 from test_composite import GUIDE_KINDS
 from test_design_examples import FT, FY50, IN, KIP, KIPFT, KSI, TOL, filled_member
 
-from steel_design.engine import SteelDesignEngine
-from steel_design.models import SteelCase
-from steel_design.sections.models import Section
-from steel_design.sections.repository import SectionRepository
+from structurelab_hfs.engine import SteelDesignEngine
+from structurelab_hfs.models import SteelCase
+from structurelab_hfs.sections.models import Section
+from structurelab_hfs.sections.repository import SectionRepository
 
 WC = 2323.0        # 145 lb/ft3
 KIPIN = KIPFT / 12

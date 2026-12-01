@@ -26,22 +26,22 @@ dev = [
 ]
 
 [project.scripts]
-structurelab-hfs = "steel_design.run:main"
+structurelab-hfs = "structurelab_hfs.run:main"
 
 [tool.setuptools]
 include-package-data = false
 
 [tool.setuptools.package-data]
-steel_design = ["data/*.xlsx"]
+structurelab_hfs = ["data/*.xlsx"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["steel_design", "steel_design.*"]
+include = ["structurelab_hfs", "structurelab_hfs.*"]
 namespaces = false
 
 [tool.mypy]
 python_version = "3.12"
-files = ["src/steel_design"]
+files = ["src/structurelab_hfs"]
 plugins = ["pydantic.mypy"]
 check_untyped_defs = true
 
@@ -53,15 +53,15 @@ ignore_missing_imports = true
 # when these modules read it, which mypy cannot follow. Everything else is still checked here.
 [[tool.mypy.overrides]]
 module = [
-    "steel_design.engine",
-    "steel_design.sections.geometry",
-    "steel_design.domain.composite.*",
-    "steel_design.domain.compression",
-    "steel_design.domain.coverage",
-    "steel_design.domain.fire",
-    "steel_design.domain.interaction",
-    "steel_design.domain.interaction_diagram",
-    "steel_design.domain.speedcore",
+    "structurelab_hfs.engine",
+    "structurelab_hfs.sections.geometry",
+    "structurelab_hfs.domain.composite.*",
+    "structurelab_hfs.domain.compression",
+    "structurelab_hfs.domain.coverage",
+    "structurelab_hfs.domain.fire",
+    "structurelab_hfs.domain.interaction",
+    "structurelab_hfs.domain.interaction_diagram",
+    "structurelab_hfs.domain.speedcore",
 ]
 disable_error_code = ["union-attr", "operator", "index", "arg-type", "type-var"]
 

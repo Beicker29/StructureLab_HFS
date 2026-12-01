@@ -2,11 +2,11 @@
 import pytest
 from pydantic import ValidationError
 
-from steel_design.errors import SteelDesignError
-from steel_design.errors import ValidationError as DomainValidationError
-from steel_design.execution import prepare_cases
-from steel_design.materials import material_catalog
-from steel_design.models import SteelCase
+from structurelab_hfs.errors import SteelDesignError
+from structurelab_hfs.errors import ValidationError as DomainValidationError
+from structurelab_hfs.execution import prepare_cases
+from structurelab_hfs.materials import material_catalog
+from structurelab_hfs.models import SteelCase
 
 BASE = {"section_name": "W14X90", "material": {"Fy": 345}, "P": -100,
         "lengths": {"Lx_3": 1000, "Ly_2": 1000, "Lz_1": 1000}}

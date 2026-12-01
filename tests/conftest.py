@@ -2,15 +2,15 @@ from pathlib import Path
 
 import pytest
 
-from steel_design.engine import SteelDesignEngine
-from steel_design.models import SteelCase
-from steel_design.reporting.document import report_blocks
-from steel_design.reporting.text import render_text
-from steel_design.sections.loader import load_sections_from_excel
-from steel_design.sections.repository import SectionRepository
+from structurelab_hfs.engine import SteelDesignEngine
+from structurelab_hfs.models import SteelCase
+from structurelab_hfs.reporting.document import report_blocks
+from structurelab_hfs.reporting.text import render_text
+from structurelab_hfs.sections.loader import load_sections_from_excel
+from structurelab_hfs.sections.repository import SectionRepository
 
 ROOT = Path(__file__).resolve().parents[1]
-CATALOG = ROOT / "src/steel_design/data/sections.xlsx"
+CATALOG = ROOT / "src/structurelab_hfs/data/sections.xlsx"
 
 
 @pytest.fixture(scope="session")

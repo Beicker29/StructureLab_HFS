@@ -8,8 +8,8 @@ import json
 import pytest
 from conftest import ROOT, calculation_report
 
-from steel_design.codes.aisc_360_22 import shear as eq
-from steel_design.models import SteelCase
+from structurelab_hfs.codes.aisc_360_22 import shear as eq
+from structurelab_hfs.models import SteelCase
 
 REFERENCE = json.loads((ROOT / "tests/fixtures/chapter_g/reference.json").read_text(encoding="utf-8"))["cases"]
 
@@ -195,7 +195,7 @@ def test_tension_field_in_fire_uses_fy_at_temperature(engine):
 
 
 def test_stiffener_material_comes_from_the_catalog():
-    from steel_design.execution import prepare_cases
+    from structurelab_hfs.execution import prepare_cases
     payload = {"section_name": "W14X90", "material": "ASTM A36", "Vy_2": 10,
                "stiffeners": {"a": 600, "b": 100, "t": 10, "arrangement": "pair", "material": "ASTM A572 Gr 50"}}
     case = prepare_cases(payload)[0][1]

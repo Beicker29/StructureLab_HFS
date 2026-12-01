@@ -9,11 +9,11 @@ import math
 import pytest
 from conftest import ROOT, calculation_report
 
-from steel_design.codes.aisc_360_22 import flexure as eq
-from steel_design.domain.flexure import flexure_strength
-from steel_design.errors import IncompleteSectionDataError, ValidationError
-from steel_design.models import SteelCase
-from steel_design.sections.geometry import built_up_i_properties, i_major_properties
+from structurelab_hfs.codes.aisc_360_22 import flexure as eq
+from structurelab_hfs.domain.flexure import flexure_strength
+from structurelab_hfs.errors import IncompleteSectionDataError, ValidationError
+from structurelab_hfs.models import SteelCase
+from structurelab_hfs.sections.geometry import built_up_i_properties, i_major_properties
 
 REFERENCE = json.loads((ROOT / "tests/fixtures/chapter_f/reference.json").read_text(encoding="utf-8"))["cases"]
 REL = 1e-9

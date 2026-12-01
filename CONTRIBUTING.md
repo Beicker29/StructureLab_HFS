@@ -29,15 +29,15 @@ La CI (`.github/workflows/ci.yml`) ejecuta lo mismo en Windows y Ubuntu con Pyth
 | `tests/test_engine.py` | Obligaciones independientes; frontera PASS/FAIL; INCOMPLETE ante dominios bloqueados; barra maciza a mano |
 | `tests/test_inputs.py` | Rechazo de entradas inválidas o incompletas |
 | `tests/test_catalog.py` | Importación del Excel: familias, unidades, relaciones B4 |
-| `tests/test_interfaces.py` | CLI (sin escritura por defecto, `--output`, errores), lotes y ejemplos |
-| `tests/test_reporting.py` | Memoria de cálculo: contenido trazable al resultado, caso bloqueado sin resistencia, PDF y CLI |
+| `tests/test_interfaces.py` | CLI (sin escritura por defecto, `--output`, errores), lotes y ejemplos congelados |
+| `tests/test_reporting.py` | Memoria de cálculo: contenido trazable al resultado, caso bloqueado sin resistencia, PDF y CLI (rutas de `results/`) |
 
 ## Oráculo independiente
 
 `tests/oracles/chapter_c.py`, `chapter_d.py`, `chapter_e.py`, `chapter_f.py`, `chapter_g.py`, `chapter_h.py` (este
 reutiliza los oráculos D, E y F para las resistencias), `chapter_i.py` y `chapter_a4.py` se escriben directamente desde la Specification, en
-Decimal, leyendo `src/steel_design/data/sections.xlsx` con sus propias escalas de unidades y **sin
-importar `steel_design`**. Las pruebas consumen el resultado congelado
+Decimal, leyendo `src/structurelab_hfs/data/sections.xlsx` con sus propias escalas de unidades y **sin
+importar `structurelab_hfs`**. Las pruebas consumen el resultado congelado
 `tests/fixtures/chapter_<x>/reference.json`. Para añadir un caso:
 
 ```powershell
@@ -54,9 +54,22 @@ python tests/oracles/chapter_a4.py  # regenera la referencia del Apéndice 4, 4.
 Revisar el diff de la referencia: un valor de referencia solo cambia por una
 razón normativa documentada, nunca para que pase el software.
 
+## Ejemplos congelados
+
+Cada carpeta de `examples/<norma>/<acero|compuestos>/<tipología>/` tiene una copia congelada de sus ejemplos en `pruebas/`.
+Las pruebas y la CI leen solo esa copia, a través de `tests/frozen_examples.py` (`frozen("w_shape.json")`,
+`frozen_all()`). Los ejemplos junto a `pruebas/` son del usuario, que los cambia para iterar, y ninguna prueba los lee.
+
+- La copia congelada solo cambia con un cambio de cálculo o de formato que lo justifique, y en el mismo cambio que la
+  prueba afectada.
+- Un ejemplo nuevo va en su carpeta y en su `pruebas/`, con una fila en el `LEEME.md` de la carpeta. Si es una tipología
+  nueva, va en una carpeta nueva con su `LEEME.md` y una fila en `examples/README.md`.
+- Los campos de entrada y salida se documentan una sola vez, en `docs/formatos/`.
+
 ## Reglas
 
 - No declarar validación normativa a partir de pruebas que comparan el motor
   consigo mismo; las expectativas numéricas vienen del oráculo o de cálculos a mano.
 - Un dominio sin datos o sin decisión se bloquea (INCOMPLETE); nunca se supone un valor.
-- Las salidas generadas (`results/`, temporales) no se versionan.
+- Las salidas generadas (`results/`, temporales) no se versionan. `results/` reproduce la estructura de `examples/`, con
+  una carpeta por entrada.

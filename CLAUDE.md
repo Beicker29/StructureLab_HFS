@@ -37,6 +37,16 @@
 - `PASS` solo para el alcance declarado, con todas las obligaciones cumplidas.
 - `float` en el cálculo; redondeo solo para presentación.
 
+## Ejemplos, formatos y salidas
+
+- Ejemplos en `examples/<norma>/<acero|compuestos>/<tipología>/`, cada carpeta con su `LEEME.md` (ejemplos y comandos)
+  y su copia congelada en `pruebas/`; índice en [examples/README.md](examples/README.md).
+- Las pruebas y la CI leen solo `pruebas/` (`tests/frozen_examples.py`). Los ejemplos de trabajo son del
+  usuario: no se corrigen para hacer pasar una prueba.
+- Los campos de entrada y salida se documentan una vez, en `docs/formatos/`. El README no lleva comandos; los
+  `LEEME.md` sí.
+- `results/` es salida generada, ignorada por Git, con la estructura de `examples/`. El motor nunca la lee.
+
 ## Verificación
 
 - Seguir [CONTRIBUTING.md](CONTRIBUTING.md). Cambios de cálculo requieren casos en

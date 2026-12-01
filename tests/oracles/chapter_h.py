@@ -1,7 +1,7 @@
 """Independent Chapter H hand calculations (ANSI/AISC 360-22, a360-22w.pdf pp.16.1-82..88), LRFD.
 
 Component strengths come from the independent oracles of Chapters D, E and F (same folder);
-H1-1a/H1-1b, H1-2, H4-1 and H2-1 are written here. Decimal arithmetic; never imports steel_design.
+H1-1a/H1-1b, H1-2, H4-1 and H2-1 are written here. Decimal arithmetic; never imports structurelab_hfs.
 H2: the sense of the stress at A, B and C comes from the coordinates of the points in principal
 axes (x, y, tan(alpha) of the catalog), not from a table. Inputs carry the ETABS axes and signs (P > 0 tension,
 Mx_3 > 0 compresses +2); a single-angle case states its principal moments and the compressed parts, and the input of the
@@ -169,7 +169,7 @@ if __name__ == "__main__":
     target = ROOT / "tests/fixtures/chapter_h/reference.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     payload = {"source": "ANSI/AISC 360-22 (a360-22w.pdf) H1, H2, H4; components from the D, E and F oracles",
-               "generator": "tests/oracles/chapter_h.py (Decimal; independent of steel_design)",
+               "generator": "tests/oracles/chapter_h.py (Decimal; independent of structurelab_hfs)",
                "cases": _plain({cid: {"spec": spec, **case(**spec)} for cid, spec in CASES.items()}),
                "h2_cases": _plain({cid: {"spec": h2_spec(spec), **h2_case(**spec)} for cid, spec in H2_CASES.items()})}
     target.write_text(json.dumps(payload, indent=1) + "\n", encoding="utf-8")

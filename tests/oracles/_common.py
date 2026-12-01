@@ -1,4 +1,4 @@
-"""Helpers shared by the independent oracles. They never import steel_design."""
+"""Helpers shared by the independent oracles. They never import structurelab_hfs."""
 from decimal import Decimal as D
 
 

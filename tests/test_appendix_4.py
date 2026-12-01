@@ -7,12 +7,13 @@ import json
 
 import pytest
 from conftest import ROOT
+from frozen_examples import frozen
 
-from steel_design.codes.aisc_360_22 import appendix_4 as a4
-from steel_design.execution import execute_payload, member_groups
-from steel_design.models import SteelCase
-from steel_design.reporting.document import report_blocks
-from steel_design.reporting.text import render_text
+from structurelab_hfs.codes.aisc_360_22 import appendix_4 as a4
+from structurelab_hfs.execution import execute_payload, member_groups
+from structurelab_hfs.models import SteelCase
+from structurelab_hfs.reporting.document import report_blocks
+from structurelab_hfs.reporting.text import render_text
 
 REFERENCE = json.loads((ROOT / "tests/fixtures/chapter_a4/reference.json").read_text(encoding="utf-8"))["cases"]
 HOLES = {"tension_flange_holes": False}
@@ -534,7 +535,7 @@ def test_rejected_inputs(data):
 
 
 def test_report_of_a_fire_case(engine):
-    data = json.loads((ROOT / "examples/w_shape.json").read_text(encoding="utf-8"))
+    data = json.loads(frozen("w_shape.json").read_text(encoding="utf-8"))
     (group,) = member_groups(execute_payload(data, engine))
     text = render_text(report_blocks(group))
     for sentence in (
@@ -555,7 +556,7 @@ def test_report_of_a_fire_case(engine):
 
 
 def test_report_shows_the_three_temperatures(engine):
-    data = json.loads((ROOT / "examples/composite_filled_bars.json").read_text(encoding="utf-8"))
+    data = json.loads(frozen("composite_filled_bars.json").read_text(encoding="utf-8"))
     (group,) = member_groups(execute_payload(data, engine))
     text = render_text(report_blocks(group))
     for sentence in ("T del acero (°C)", "T del concreto (°C)", "T de las barras (°C)", "A-4-11", "DA4-8"):
@@ -577,7 +578,7 @@ def test_a_steel_member_rejects_the_concrete_temperature_through_the_json(engine
 
 
 def test_one_json_mixes_the_conditions_and_at_180_degrees_gives_the_ambient_result(engine):
-    data = json.loads((ROOT / "examples/w_shape.json").read_text(encoding="utf-8"))
+    data = json.loads(frozen("w_shape.json").read_text(encoding="utf-8"))
     results = {tag: result for tag, _, result in execute_payload(data, engine)}
     assert {r.condition for r in results.values()} == {"ultimate", "construction", "fire"}
     hot, ambient = results["Incendio a 180 °C — sin efecto de temperatura"], results["Combinación 5 — flexocompresión biaxial y cortante"]

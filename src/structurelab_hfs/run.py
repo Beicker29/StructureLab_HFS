@@ -43,11 +43,11 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Member design per ANSI/AISC 360-22, LRFD")
     parser.add_argument("input_file", help="JSON case or bundle")
     parser.add_argument("--sections", default=SECTIONS_CATALOG, help="Section catalog (.xlsx); by default, the one of the package")
-    parser.add_argument("--output", default=None, help="Optional path to also write the JSON result")
-    parser.add_argument("--report", nargs="?", const=_AUTO, default=None,
-                        help=f"Calculation report (text); without a path: {DEFAULT_DIR}/<input name>.txt")
+    where = f"{DEFAULT_DIR}/<path under examples>/<input name>/<input name>"
+    parser.add_argument("--output", nargs="?", const=_AUTO, default=None, help=f"JSON result; without a path: {where}.json")
+    parser.add_argument("--report", nargs="?", const=_AUTO, default=None, help=f"Calculation report (text); without a path: {where}.txt")
     parser.add_argument("--pdf", nargs="?", const=_AUTO, default=None,
-                        help=f"Calculation report (PDF, needs fpdf2); without a path: {DEFAULT_DIR}/<input name>.pdf")
+                        help=f"Calculation report (PDF, needs fpdf2); without a path: {where}.pdf")
     args = parser.parse_args(argv)
 
     try:
@@ -85,10 +85,18 @@ def main(argv=None):
 
 
 def _target(option: str, input_file: str, suffix: str) -> Path:
-    """Explicit path, or results/<input name><suffix> (git-ignored); the parent folder is created on demand."""
-    path = Path(DEFAULT_DIR, Path(input_file).stem + suffix) if option is _AUTO else Path(option)
+    """Explicit path, or results/ (git-ignored) with the folders of examples/ and one folder per input; created on demand."""
+    path = _auto_path(input_file, suffix) if option is _AUTO else Path(option)
     path.parent.mkdir(parents=True, exist_ok=True)
     return path
+
+
+def _auto_path(input_file: str, suffix: str) -> Path:
+    """results/<path under examples>/<name>/<name><suffix>, or results/<name>/<name><suffix> for an input outside examples/."""
+    source = Path(input_file).resolve()
+    folders = source.parent.parts
+    under = folders[len(folders) - folders[::-1].index("examples"):] if "examples" in folders else ()
+    return Path(DEFAULT_DIR, *under, source.stem, source.stem + suffix)
 
 
 if __name__ == "__main__":

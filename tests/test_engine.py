@@ -4,12 +4,12 @@ import math
 import pytest
 from conftest import steel_case
 
-from steel_design.domain.coverage import discharge, required_obligations
-from steel_design.engine import SteelDesignEngine
-from steel_design.errors import AmbiguousSectionError, SectionNotFoundError
-from steel_design.execution import execute_payload, governing, overall_status
-from steel_design.models import DesignResult, Status, SteelCase, worst_status
-from steel_design.sections.repository import SectionRepository
+from structurelab_hfs.domain.coverage import discharge, required_obligations
+from structurelab_hfs.engine import SteelDesignEngine
+from structurelab_hfs.errors import AmbiguousSectionError, SectionNotFoundError
+from structurelab_hfs.execution import execute_payload, governing, overall_status
+from structurelab_hfs.models import DesignResult, Status, SteelCase, worst_status
+from structurelab_hfs.sections.repository import SectionRepository
 
 
 def ids(obligations):

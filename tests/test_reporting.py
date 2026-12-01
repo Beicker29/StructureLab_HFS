@@ -5,16 +5,17 @@ import subprocess
 import sys
 
 import pytest
-from conftest import CATALOG, ROOT, calculation_report, steel_case
+from conftest import CATALOG, calculation_report, steel_case
+from frozen_examples import frozen, frozen_all
 
-from steel_design.execution import execute_payload, load_engine, member_groups
-from steel_design.models import SteelCase
-from steel_design.reporting import document
-from steel_design.reporting import pdf as pdf_module
-from steel_design.reporting.document import report_blocks
-from steel_design.reporting.glossary import fmt
-from steel_design.reporting.pdf import pdf_bytes
-from steel_design.reporting.text import render_text
+from structurelab_hfs.execution import execute_payload, load_engine, member_groups
+from structurelab_hfs.models import SteelCase
+from structurelab_hfs.reporting import document
+from structurelab_hfs.reporting import pdf as pdf_module
+from structurelab_hfs.reporting.document import report_blocks
+from structurelab_hfs.reporting.glossary import fmt
+from structurelab_hfs.reporting.pdf import pdf_bytes
+from structurelab_hfs.reporting.text import render_text
 
 
 def test_report_shows_inputs_modes_and_governing_values(engine):
@@ -53,7 +54,7 @@ def test_pdf_is_built_in_memory(engine):
 
 
 def test_cli_writes_report_and_pdf_only_on_request(tmp_path):
-    run = subprocess.run([sys.executable, "-m", "steel_design.run", str(ROOT / "examples/w_shape.json"),
+    run = subprocess.run([sys.executable, "-m", "structurelab_hfs.run", str(frozen("w_shape.json")),
                           "--sections", str(CATALOG), "--report", "m.txt", "--pdf", "m.pdf"],
                          cwd=tmp_path, capture_output=True, text=True, encoding="utf-8")
     assert run.returncode == 0, run.stderr
@@ -65,11 +66,21 @@ def test_cli_writes_report_and_pdf_only_on_request(tmp_path):
 
 
 def test_cli_default_report_location_is_ignored_results_folder(tmp_path):
-    run = subprocess.run([sys.executable, "-m", "steel_design.run", str(ROOT / "examples/w_shape.json"),
-                          "--sections", str(CATALOG), "--pdf", "--report"],
+    run = subprocess.run([sys.executable, "-m", "structurelab_hfs.run", str(frozen("w_shape.json")),
+                          "--sections", str(CATALOG), "--pdf", "--report", "--output"],
                          cwd=tmp_path, capture_output=True, text=True, encoding="utf-8")
     assert run.returncode == 0, run.stderr
-    assert sorted(p.name for p in (tmp_path / "results").iterdir()) == ["w_shape.pdf", "w_shape.txt"]
+    folder = tmp_path / "results" / "aisc_360_22" / "acero" / "laminados" / "pruebas" / "w_shape"   # the folders of examples/
+    assert sorted(p.name for p in folder.iterdir()) == ["w_shape.json", "w_shape.pdf", "w_shape.txt"]
+
+
+def test_an_input_outside_examples_gets_its_own_results_folder(tmp_path):
+    source = tmp_path / "mi_viga.json"
+    source.write_text(frozen("channel.json").read_text(encoding="utf-8"), encoding="utf-8")
+    run = subprocess.run([sys.executable, "-m", "structurelab_hfs.run", str(source), "--sections", str(CATALOG), "--report"],
+                         cwd=tmp_path, capture_output=True, text=True, encoding="utf-8")
+    assert run.returncode == 0, run.stderr
+    assert (tmp_path / "results" / "mi_viga" / "mi_viga.txt").is_file()
 
 
 @pytest.mark.parametrize("value, expected", [(1, "1"), (True, "sí"), (2.5, "2.500"), (4.3e12, "4.3000e+12"), (200000.0, "200000.000")])
@@ -119,7 +130,7 @@ CHAPTERS = (
 
 def example_documents():
     engine = load_engine()
-    for path in sorted((ROOT / "examples").glob("*.json")):
+    for path in frozen_all():
         for group in member_groups(execute_payload(json.loads(path.read_text(encoding="utf-8")), engine)):
             yield path.name, group
 
@@ -239,7 +250,7 @@ def test_reference_documents_of_composite_stiffnesses_are_stated(engine):
 
 
 def member_text(engine, example):
-    groups = member_groups(execute_payload(json.loads((ROOT / "examples" / example).read_text(encoding="utf-8")), engine))
+    groups = member_groups(execute_payload(json.loads(frozen(example).read_text(encoding="utf-8")), engine))
     return groups, [render_text(report_blocks(group)) for group in groups]
 
 

@@ -9,10 +9,10 @@ import math
 import pytest
 from conftest import ROOT
 
-from steel_design.codes.aisc_360_22 import compression as eq
-from steel_design.domain.compression import compression_strength
-from steel_design.errors import IncompleteSectionDataError, RuleNotImplementedError
-from steel_design.models import SteelCase
+from structurelab_hfs.codes.aisc_360_22 import compression as eq
+from structurelab_hfs.domain.compression import compression_strength
+from structurelab_hfs.errors import IncompleteSectionDataError, RuleNotImplementedError
+from structurelab_hfs.models import SteelCase
 
 REFERENCE = json.loads((ROOT / "tests/fixtures/chapter_e/reference.json").read_text(encoding="utf-8"))["cases"]
 REL = 1e-9  # float vs 50-digit Decimal of the same closed-form expressions
@@ -148,7 +148,7 @@ def test_single_angle_e4_needs_coincident_geometric_lengths(sections):
 
 
 def test_unequal_angle_shear_center_reproduces_catalog_ro(sections):
-    from steel_design.domain.compression import angle_shear_center
+    from structurelab_hfs.domain.compression import angle_shear_center
     for section in sections.values():
         if section.type == "SINGLE_ANGLE":
             wo, zo = angle_shear_center(section)

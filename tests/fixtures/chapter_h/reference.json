@@ -1,6 +1,6 @@
 {
  "source": "ANSI/AISC 360-22 (a360-22w.pdf) H1, H2, H4; components from the D, E and F oracles",
- "generator": "tests/oracles/chapter_h.py (Decimal; independent of steel_design)",
+ "generator": "tests/oracles/chapter_h.py (Decimal; independent of structurelab_hfs)",
  "cases": {
   "W-H1-1a": {
    "spec": {

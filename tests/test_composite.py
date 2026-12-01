@@ -8,10 +8,10 @@ import json
 import pytest
 from conftest import ROOT, calculation_report
 
-from steel_design.codes.aisc_360_22 import composite as eq
-from steel_design.domain.compression import compression_strength
-from steel_design.execution import execute_payload, overall_status
-from steel_design.models import SteelCase
+from structurelab_hfs.codes.aisc_360_22 import composite as eq
+from structurelab_hfs.domain.compression import compression_strength
+from structurelab_hfs.execution import execute_payload, overall_status
+from structurelab_hfs.models import SteelCase
 
 REFERENCE = json.loads((ROOT / "tests/fixtures/chapter_i/reference.json").read_text(encoding="utf-8"))["cases"]
 REFERENCE_F = json.loads((ROOT / "tests/fixtures/chapter_f/reference.json").read_text(encoding="utf-8"))["cases"]

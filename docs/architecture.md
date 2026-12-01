@@ -1,7 +1,7 @@
 # Arquitectura
 
 ```text
-src/steel_design/
+src/structurelab_hfs/
 ├── models.py                    entrada (SteelCase), resultado (DesignResult), tipos y política de entrada
 ├── errors.py                    errores estructurados
 ├── sections/                    catálogo: loader.py (hojas/cabeceras del Excel → Section, unidades),
@@ -34,11 +34,23 @@ src/steel_design/
 │   └── validation.py            validación de caso y sección
 ├── engine.py                    una comprobación por demanda (D/E por P, F por Mx_3/My_2 o w/z, G por Vy_2/Vx_3),
 │                                interacción H si actúan juntas fuerza axial y flexión → estado
-├── materials.py                 catálogo de aceros src/steel_design/data/Materiales.xlsx (nombre, Fy, Fu)
+├── materials.py                 catálogo de aceros src/structurelab_hfs/data/Materiales.xlsx (nombre, Fy, Fu)
 ├── execution.py                 ejecución en memoria de un caso o un lote (para CLI y web)
 ├── data/                        catálogos del paquete: sections.xlsx y Materiales.xlsx
 ├── reporting/                   memoria de cálculo, sin recalcular: document (modelo), text, pdf y glossary (nombres, unidades y literales)
-└── run.py                       CLI (JSON en stdout; archivos solo con --output, --report, --pdf → results/ ignorado)
+└── run.py                       CLI (JSON en stdout; archivos solo con --output, --report, --pdf; sin ruta → results/)
+```
+
+## Repositorio
+
+```text
+examples/<norma>/<acero|compuestos>/<tipología>/   ejemplos del usuario, LEEME.md y pruebas/ (copia congelada)
+results/                                            salida generada, ignorada: misma estructura de examples/, una carpeta por entrada
+docs/formatos/                                      campos de entrada y salida (acero.md, compuestos.md)
+docs/chapter-*.md, appendix-4.md, design-guides.md  alcance, verificación y decisiones de cada capítulo
+tests/frozen_examples.py                            única fuente de las rutas de los ejemplos congelados
+tests/oracles/, tests/fixtures/                     oráculos independientes y sus referencias congeladas
+references/                                         PDF de la norma y las guías, locales e ignorados
 ```
 
 ## Flujo

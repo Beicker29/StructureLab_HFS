@@ -1,4 +1,4 @@
-"""Read src/steel_design/data/sections.xlsx (AISC v16 metric database layout plus PTE sheets) into Section records.
+"""Read src/structurelab_hfs/data/sections.xlsx (AISC v16 metric database layout plus PTE sheets) into Section records.
 
 Strict: an unknown sheet, a missing required column or a non-numeric value raises
 CatalogSchemaError. Placeholders ("–", "#DIV/0!", ...) mean "no data" and stay None.

@@ -7,7 +7,7 @@ import json
 import pytest
 from conftest import ROOT, calculation_report, steel_case
 
-from steel_design.models import SteelCase
+from structurelab_hfs.models import SteelCase
 
 REFERENCE = json.loads((ROOT / "tests/fixtures/chapter_c/reference.json").read_text(encoding="utf-8"))["cases"]
 CONCRETE = {"fc": 35, "wc": 2320, "lightweight": False}

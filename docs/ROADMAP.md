@@ -45,9 +45,14 @@ ANSI/AISC 360-22, solo por LRFD, y contenidos de AISC Design Guide 6 y 38 que no
 - Contraste con los ejemplos de AISC Design Guide 6 y 38 ([detalle](design-guides.md)).
 - Contraste con 66 casos de los AISC Design Examples v16.0 (D, E, F, G, H, I): coincidencia
   dentro de ±1 % salvo dos diferencias explicadas ([detalle](design-examples.md)).
+- Organización del repositorio como StructureLab_RC:
+  - paquete `structurelab_hfs`;
+  - ejemplos por norma, acero o compuestos y tipología, con `LEEME.md` y copia congelada en `pruebas/`;
+  - campos en `docs/formatos/`;
+  - `results/` con la estructura de `examples/`.
 
 ## Siguiente
 
 1. Revisión ingenieril de las decisiones de [D](chapter-d.md), [E](chapter-e.md), [F](chapter-f.md), [G](chapter-g.md), [H](chapter-h.md) e [I](chapter-i.md);
    corregir en el catálogo la fila IPE 80 y completar los datos de IPE/HEA/HEB.
-2. Aplicación web sobre `steel_design.execution.execute_payload`.
+2. Aplicación web sobre `structurelab_hfs.execution.execute_payload`.

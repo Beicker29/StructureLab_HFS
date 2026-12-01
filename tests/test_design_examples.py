@@ -10,11 +10,11 @@ import math
 import pytest
 from conftest import CATALOG
 
-from steel_design.engine import SteelDesignEngine
-from steel_design.models import SteelCase
-from steel_design.sections.loader import load_sections_from_excel
-from steel_design.sections.models import Section
-from steel_design.sections.repository import SectionRepository
+from structurelab_hfs.engine import SteelDesignEngine
+from structurelab_hfs.models import SteelCase
+from structurelab_hfs.sections.loader import load_sections_from_excel
+from structurelab_hfs.sections.models import Section
+from structurelab_hfs.sections.repository import SectionRepository
 
 IN, KSI, KIP, KIPFT = 25.4, 6.894757293168361, 4.4482216152605, 1.3558179483314004
 FT = 12 * IN

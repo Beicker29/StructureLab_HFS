@@ -1,6 +1,6 @@
 """Independent Appendix 4, Section 4.2.4d hand calculations (ANSI/AISC 360-22, a360-22w.pdf pp.16.1-233..244; errata 2025), LRFD.
 
-Decimal arithmetic; never imports steel_design. Tables A-4.2.1, A-4.2.2 and A-4.2.4 are typed here again from the Specification.
+Decimal arithmetic; never imports structurelab_hfs. Tables A-4.2.1, A-4.2.2 and A-4.2.4 are typed here again from the Specification.
 Regenerates tests/fixtures/chapter_a4/reference.json:
 
     python tests/oracles/chapter_a4.py
@@ -506,8 +506,9 @@ if __name__ == "__main__":
         cid: {"spec": spec, **FUNCTIONS[spec["kind"]](**{k: v for k, v in spec.items() if k != "kind"})} for cid, spec in CASES.items()
     }
     payload = {
-        "source": "ANSI/AISC 360-22 (a360-22w.pdf) Appendix 4, 4.2.3b and 4.2.4d; errata 2025; catalog src/steel_design/data/sections.xlsx",
-        "generator": "tests/oracles/chapter_a4.py (Decimal; independent of steel_design)",
+        "source": "ANSI/AISC 360-22 (a360-22w.pdf) Appendix 4, 4.2.3b and 4.2.4d; errata 2025; "
+                  "catalog src/structurelab_hfs/data/sections.xlsx",
+        "generator": "tests/oracles/chapter_a4.py (Decimal; independent of structurelab_hfs)",
         "cases": _plain(cases),
     }
     target.write_text(json.dumps(payload, indent=1) + "\n", encoding="utf-8")

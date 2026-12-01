@@ -4,16 +4,17 @@ import subprocess
 import sys
 
 import pytest
-from conftest import CATALOG, ROOT
+from conftest import CATALOG
+from frozen_examples import frozen, frozen_all
 
-from steel_design.errors import ValidationError
-from steel_design.execution import execute_payload, overall_status
+from structurelab_hfs.errors import ValidationError
+from structurelab_hfs.execution import execute_payload, overall_status
 
-EXAMPLES = sorted((ROOT / "examples").glob("*.json"))
+EXAMPLES = frozen_all()
 
 
 def cli(*args, cwd):
-    return subprocess.run([sys.executable, "-m", "steel_design.run", *map(str, args), "--sections", str(CATALOG)],
+    return subprocess.run([sys.executable, "-m", "structurelab_hfs.run", *map(str, args), "--sections", str(CATALOG)],
                           cwd=cwd, capture_output=True, text=True, encoding="utf-8")
 
 
@@ -25,7 +26,7 @@ def test_examples_run_in_memory(engine, example):
 
 def test_cli_uses_the_catalogs_of_the_package_from_any_folder(tmp_path):
     run = subprocess.run(
-        [sys.executable, "-m", "steel_design.run", str(ROOT / "examples/channel.json")],
+        [sys.executable, "-m", "structurelab_hfs.run", str(frozen("channel.json"))],
         cwd=tmp_path,
         capture_output=True,
         text=True,
@@ -36,7 +37,7 @@ def test_cli_uses_the_catalogs_of_the_package_from_any_folder(tmp_path):
 
 
 def test_cli_prints_json_and_writes_nothing_by_default(tmp_path):
-    run = cli(ROOT / "examples/channel.json", cwd=tmp_path)
+    run = cli(frozen("channel.json"), cwd=tmp_path)
     assert run.returncode == 0, run.stderr
     output = json.loads(run.stdout)
     compression, tension = output["cases"][:2]
@@ -55,7 +56,7 @@ def test_single_case_payload_prints_one_result(tmp_path):
 
 def test_cli_optional_output_file(tmp_path):
     target = tmp_path / "missing" / "result.json"  # --output creates the folder, like --report and --pdf
-    run = cli(ROOT / "examples/multi_member.json", "--output", target, cwd=tmp_path)
+    run = cli(frozen("multi_member.json"), "--output", target, cwd=tmp_path)
     assert run.returncode == 0, run.stderr
     assert json.loads(target.read_text(encoding="utf-8")) == json.loads(run.stdout)
     assert [c["name"] for c in json.loads(run.stdout)["cases"]] == ["W8X10 — alma esbelta",

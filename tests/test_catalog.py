@@ -1,8 +1,8 @@
-"""src/steel_design/data/sections.xlsx import: families, AISC metric units, B4 ratios and identity."""
+"""src/structurelab_hfs/data/sections.xlsx import: families, AISC metric units, B4 ratios and identity."""
 import pytest
 
-from steel_design.errors import AmbiguousSectionError
-from steel_design.sections.repository import SectionRepository
+from structurelab_hfs.errors import AmbiguousSectionError
+from structurelab_hfs.sections.repository import SectionRepository
 
 
 def test_all_six_catalog_families_are_loaded(catalog):
@@ -51,6 +51,6 @@ def test_section_moduli_follow_s_equals_i_over_c(sections):
 
 
 def test_only_known_catalog_inconsistency_is_ipe_80(catalog):
-    from steel_design.domain.validation import section_inconsistencies
+    from structurelab_hfs.domain.validation import section_inconsistencies
     flagged = {s.name for s in catalog if section_inconsistencies(s)}
     assert flagged == {"IPE 80"}   # Iy is 10x too large (contradicts ry and Sy); fix the catalog row

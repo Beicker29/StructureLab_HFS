@@ -1,4 +1,4 @@
-"""Catalog of structural steels, src/steel_design/data/Materiales.xlsx: name, Fy and Fu (MPa). A JSON input names its material here."""
+"""Catalog of structural steels, src/structurelab_hfs/data/Materiales.xlsx: name, Fy and Fu (MPa). A JSON input names its material here."""
 from functools import lru_cache
 from pathlib import Path
 

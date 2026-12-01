@@ -124,5 +124,5 @@ No recomendados por ahora:
 
 ## Organización
 
-La regla está en [AGENTS.md](../AGENTS.md) y [architecture.md](architecture.md): una fórmula que solo aparece en una guía va en
+La regla está en [CLAUDE.md](../CLAUDE.md) y [architecture.md](architecture.md): una fórmula que solo aparece en una guía va en
 `codes/aisc_dg06/` o `codes/aisc_dg38/`; lo que imprime ANSI/AISC 360-22 sigue en `codes/aisc_360_22/`.

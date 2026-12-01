@@ -28,7 +28,7 @@ def _merge(base: dict, override: dict) -> dict:
 
 
 def _case(data: dict) -> SteelCase:
-    """A JSON input names its material; Fy and Fu come from src/steel_design/data/Materiales.xlsx."""
+    """A JSON input names its material; Fy and Fu come from src/structurelab_hfs/data/Materiales.xlsx."""
     if "material" in data:
         data = {**data, "material": material_by_name(data["material"])}
     stiffeners = data.get("stiffeners")

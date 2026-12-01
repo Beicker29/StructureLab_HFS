@@ -1,6 +1,6 @@
 {
- "source": "ANSI/AISC 360-22 (a360-22w.pdf) E1-E7, B4.1a; catalog src/steel_design/data/sections.xlsx",
- "generator": "tests/oracles/chapter_e.py (Decimal, 50 digits; independent of steel_design)",
+ "source": "ANSI/AISC 360-22 (a360-22w.pdf) E1-E7, B4.1a; catalog src/structurelab_hfs/data/sections.xlsx",
+ "generator": "tests/oracles/chapter_e.py (Decimal, 50 digits; independent of structurelab_hfs)",
  "cases": {
   "RHSS-nonslender": {
    "family": "RECTANGULAR_HSS",
