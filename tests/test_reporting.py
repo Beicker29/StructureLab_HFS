@@ -450,7 +450,8 @@ def test_summary_has_a_card_for_every_review_with_the_governing_interaction(engi
     blocks = report_blocks(groups[0])
     items = next(b for b in blocks if b["kind"] == "summary")["items"]
     table = next(b for b in blocks if b["kind"] == "table" and "Case gobernante" in b["headers"])
-    assert len(items) == len(table["rows"])
+    reviews = [item for item in items if not item[0].startswith(("Costo del perfil", "Peso y área"))]   # plus the quantities card
+    assert len(reviews) == len(table["rows"]) and len(items) == len(reviews) + 1
     interaction = next(lines for title, lines in items if title.startswith("Interacción"))
     assert interaction == ["DCR=0.745"]
 

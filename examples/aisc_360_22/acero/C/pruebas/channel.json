@@ -1,5 +1,6 @@
 {
   "classification": {"member_role": "brace", "seismic_level": "ordinary", "system": "OCBF"},
+  "quantities": {"fabricated_length": 4000},
   "section_name": "C15X50",
   "material": "ASTM A572 Gr 50",
   "lengths": {
@@ -30,8 +31,7 @@
   },
   "tension": {
     "An": 8600,
-    "U": 0.85,
-    "fabricated_length": 4000
+    "U": 0.85
   },
   "flexure": {
     "tension_flange_holes": false

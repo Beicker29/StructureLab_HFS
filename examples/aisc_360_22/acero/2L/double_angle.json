@@ -1,5 +1,6 @@
 {
   "classification": {"member_role": "truss_web", "seismic_level": "none", "system": "GRAVITY"},
+  "quantities": {"fabricated_length": 2000},
   "section_name": "2L4X4X1/4",
   "material": "ASTM A572 Gr 50",
   "heel": {
@@ -38,8 +39,7 @@
   },
   "tension": {
     "An": 2490,
-    "U": 0.87,
-    "fabricated_length": 2000
+    "U": 0.87
   },
   "cases": [
     {

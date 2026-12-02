@@ -33,7 +33,7 @@ documento de su capítulo. Todas las salidas incluyen el resultado en JSON y la 
 | Compuestos rellenos y embebidos | I2 a I5, barras internas, Apéndice 2, anclajes (I8.3), segundo orden (Apéndice 8.1) e incendio | [compuestos](docs/formatos/compuestos.md) |
 | Vigas compuestas | Flexión positiva y negativa, cortante, conectores, construcción, deflexiones e incendio | [compuestos](docs/formatos/compuestos.md) |
 | Muros de placas, muros en C y vigas de acoplamiento | I2.3, I3.5, I4 e I5(c); Guía 38 para los muros en C y las vigas de acoplamiento | [compuestos](docs/formatos/compuestos.md) |
-| Diseño de perfiles del catálogo (hojas W_IPE_HEA_HEB, C y L) | Las N opciones más baratas que cumplen, primero las usualmente disponibles, con una memoria cada una | [diseño](docs/formatos/acero.md#diseño) |
+| Diseño de perfiles del catálogo (hojas W_IPE_HEA_HEB, C, L y 2L; PTE cuando tengan PB) | Las N opciones más baratas que cumplen, primero las usualmente disponibles, con una memoria cada una | [diseño](docs/formatos/acero.md#diseño) |
 | Peso, área superficial y costo | En toda memoria (capítulo 12 y primera hoja), con `quantities` y `cost`; no es norma | [costo](docs/formatos/acero.md#peso-área-superficial-y-costo) |
 
 ## Instalación

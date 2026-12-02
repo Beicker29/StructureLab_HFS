@@ -11,8 +11,8 @@
     "welded_or_two_bolts_min": true,
     "no_intermediate_transverse_loads": true
   },
-  "tension": {"An_Ag": 0.8, "U": 0.6, "fabricated_length": 2500},
-  "quantities": {"length": 2500},
+  "tension": {"An_Ag": 0.8, "U": 0.6},
+  "quantities": {"fabricated_length": 2500},
   "cost": {"currency": "COP", "steel_per_kg": 6500, "surface_treatment_per_m2": 9000, "anticorrosive_per_m2": 18000, "finish_per_m2": 14000},
   "cases": [
     {"name": "Combinación 1 — compresión", "P": -150},

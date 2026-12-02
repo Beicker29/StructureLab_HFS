@@ -29,6 +29,11 @@ def least_radius(section: Section) -> float | None:
     return min(radii) if radii else None
 
 
+def member_length(case: SteelCase) -> float | None:
+    """The member length as fabricated, quantities.fabricated_length: the L of the D1 User Note (also weight and surface area)."""
+    return case.quantities.fabricated_length if case.quantities is not None else None
+
+
 def net_area(case: SteelCase, section: Section) -> float:
     """An of B4.3b: the user's value, or (An/Ag)·Ag of this shape when the input gives the ratio (designs)."""
     tension = cast(TensionBasis, case.tension)
@@ -67,13 +72,13 @@ def tension_strength(case: SteelCase, section: Section) -> dict:
     governing = min(modes, key=lambda k: modes[k]["available_kN"])
 
     notes = []
-    radius, length = least_radius(section), case.tension.fabricated_length
+    radius, length = least_radius(section), member_length(case)
     if length and radius:
         ratio = length / radius
-        notes.append(f"Nota de D1: L/r = {ratio:.1f} (longitud fabricada / radio de giro mínimo); se recomienda ≤ 300"
+        notes.append(f"Nota de D1: L/r = {ratio:.1f} (longitud del miembro / radio de giro mínimo); se recomienda ≤ 300"
                      + (" — supera la recomendación (no es un límite de resistencia)." if ratio > 300 else "."))
     else:
-        notes.append("Nota de D1 (L/r ≤ 300 recomendado) no evaluada: falta tension.fabricated_length.")
+        notes.append("Nota de D1 (L/r ≤ 300 recomendado) no evaluada: falta quantities.fabricated_length (longitud del miembro).")
     if section.type.upper() == "DOUBLE_ANGLE":
         notes.append("D4: las placas de unión y la separación de conectores de miembros armados no se verifican "
                      "(se recomienda esbeltez de cada componente entre conectores ≤ 300).")

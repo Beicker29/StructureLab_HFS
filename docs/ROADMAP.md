@@ -59,13 +59,15 @@ clasificación sísmica del miembro. El Capítulo I anterior sigue en el histori
 - **Ejes y signos de ETABS** en entrada, salida y memoria ([axes.md](axes.md)).
 - **Ejecución en memoria y CLI:** la CLI escribe el resultado y las memorias en `results/` sin imprimir el resultado.
 - **Peso, área superficial y costo:**
-  - se calculan con W y PB del catálogo y `quantities.length`, y el costo con cuatro precios unitarios;
-  - salen en el capítulo 12 y en la primera hoja ([formato](formatos/acero.md#peso-área-superficial-y-costo)).
+  - se calculan con W y PB del catálogo y `quantities.fabricated_length`, y el costo con cuatro precios unitarios;
+  - salen en el capítulo 12 y en la primera hoja ([formato](formatos/acero.md#peso-área-superficial-y-costo));
+  - `quantities.fabricated_length` es también la longitud de la nota de D1.
 - **Diseño:** las N opciones más baratas de una hoja del catálogo que cumplen todas las combinaciones, con una memoria
   cada una ([formato](formatos/acero.md#diseño)).
   - Va primero por los perfiles usualmente disponibles (columna `disponibilidad`).
   - El área neta se da como An/Ag.
   - Las deflexiones se escalan por Ix_ref/Ix desde un perfil de referencia.
+  - Hojas W, C, L y 2L (con `PB` de 2L desde su L componente); PTE cuando tengan `PB`.
 - **Clasificación del miembro:** obligatoria en toda entrada JSON. Declara el tipo de miembro, el nivel sísmico y el
   sistema de AISC 341-22, y se valida la coherencia entre nivel y sistema. Por ahora solo se reporta.
 
@@ -85,7 +87,7 @@ clasificación sísmica del miembro. El Capítulo I anterior sigue en el histori
 
 - **Catálogo:**
   - la fila IPE 80 y los datos incompletos de IPE/HEA/HEB (por ejemplo, el HEA 160 sin Ix);
-  - `PB` en las hojas `2L`, `PTE_RECT` y `PTE_RED` (hoy su costo y su diseño dan error) y `W` en 5 PTE rectangulares;
+  - `PB` en las hojas `PTE_RECT` y `PTE_RED` (lo llena el usuario; hasta entonces su costo y su diseño dan error);
   - la columna `disponibilidad`, que hoy está toda en `No disponible`;
   - 2 perfiles de `W_IPE_HEA_HEB` con nombre repetido, que el diseño excluye.
 - **Cálculo:**
@@ -95,18 +97,23 @@ clasificación sísmica del miembro. El Capítulo I anterior sigue en el histori
   - rigideces de vigas compuestas;
   - torsión (H3).
 - **Diseño:**
-  - solo hojas con `PB` (hoy W, C y L);
+  - solo hojas con `PB` (hoy W, C, L y 2L; PTE cuando tengan `PB`);
+  - en 2L, las variantes de separación del mismo ángulo salen como opciones distintas;
   - no diseña secciones definidas en la entrada (I armadas, cajones, muros);
   - las deflexiones escaladas suponen flexión respecto del eje 3.
+- **Decisiones abiertas del usuario:**
+  - en el diseño de 2L, si cada opción debe ser un ángulo distinto (agrupar las variantes de separación);
+  - si `serviceability` conserva `actual_span` y `effective_span` o pasa a una sola luz con un indicador de voladizo;
+  - si sin `cost` un perfil sin `W` o `PB` debe seguir siendo error (hoy se reporta como no disponible);
+  - la lista de sistemas de AISC 341-22 y su nivel (EBF, BRBF y C-PSW/CF quedaron como especiales).
 
 ## Siguiente
 
 1. **Revisión ingenieril** de las decisiones de [D](chapter-d.md), [E](chapter-e.md), [F](chapter-f.md),
    [G](chapter-g.md), [H](chapter-h.md) e [I](chapter-i.md).
-2. **Catálogo:** completar IPE/HEA/HEB, `PB` de PTE y 2L, y la disponibilidad real de cada perfil.
+2. **Catálogo:** completar IPE/HEA/HEB, `PB` de los PTE y la disponibilidad real de cada perfil.
 3. **Criterios prescriptivos de AISC 341-22** a partir de la clasificación (relaciones ancho-espesor de alta y moderada
    ductilidad, esbeltez de riostras, entre otros). Antes hace falta su PDF en `references/` y una consulta de alcance, y
    se incorporan uno por vez.
-4. **Diseño ampliado:** PTE y 2L cuando tengan `PB`, compuestos con perfil del catálogo y límites opcionales de
-   dimensiones.
+4. **Diseño ampliado:** compuestos con perfil del catálogo y límites opcionales de dimensiones.
 5. **Aplicación web** sobre `structurelab_hfs.execution.execute_payload` y `structurelab_hfs.design.run_design`.

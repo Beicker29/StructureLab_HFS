@@ -7,7 +7,7 @@
     "ultimate": {"Lx_3": 8000, "Ly_2": 2000, "Lz_1": 2000},
     "construction": {"Lx_3": 8000, "Ly_2": 4000, "Lz_1": 4000}
   },
-  "tension": {"An_Ag": 0.85, "U": 0.9, "fabricated_length": 8000},
+  "tension": {"An_Ag": 0.85, "U": 0.9},
   "serviceability": {
     "actual_span": 8000,
     "effective_span": 8000,
@@ -15,7 +15,7 @@
     "deflections": {"live_short": 14.0, "dead_short": 11.0, "total_long": 27.0},
     "limit_divisors": {"live_short": 360, "dead_short": 240, "total_long": 240}
   },
-  "quantities": {"length": 8000},
+  "quantities": {"fabricated_length": 8000},
   "cost": {"currency": "COP", "steel_per_kg": 6500, "surface_treatment_per_m2": 9000, "anticorrosive_per_m2": 18000, "finish_per_m2": 14000},
   "cases": [
     {"name": "Combinación 1 — 1.2D + 1.6L", "Mx_3": 320, "Vy_2": 160},

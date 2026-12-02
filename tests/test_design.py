@@ -44,7 +44,7 @@ def test_catalog_reads_weight_perimeter_and_availability(sections):
 
 def test_quantities_and_cost_by_hand(engine):
     row = catalog_row("W_IPE_HEA_HEB", "W18X35")
-    (_, _, result), = execute_payload({**BEAM, "quantities": {"length": 8000}, "cost": COST}, engine)
+    (_, _, result), = execute_payload({**BEAM, "quantities": {"fabricated_length": 8000}, "cost": COST}, engine)
     q = result.quantities
     weight, area = row["W"] * 8.0, row["PB"] * 8000 / 1e6         # kg, m²
     assert q["weight_kg"] == pytest.approx(weight) and q["area_m2"] == pytest.approx(area)
@@ -62,38 +62,41 @@ def test_without_quantities_only_the_per_metre_values(engine):
 
 
 def test_report_has_the_cost_on_the_first_page_and_in_chapter_12(engine):
-    executions = execute_payload({**BEAM, "quantities": {"length": 8000}, "cost": COST}, engine)
+    executions = execute_payload({**BEAM, "quantities": {"fabricated_length": 8000}, "cost": COST}, engine)
     text = render_text(report_blocks(executions))
     first_page = text.split("## 1.")[0]
     assert "Costo del perfil: 3,189,440.00 COP" in first_page and "Peso=416.000 kg" in first_page
     assert text.rstrip().endswith("Costo total del perfil                                        3,189,440.00")
 
 
-def test_catalog_shape_without_perimeter_is_an_error(engine):
-    payload = frozen_payload("rectangular_hss.json") | {"quantities": {"length": 3000}}
+def test_the_cost_of_a_catalog_shape_without_perimeter_is_an_error(engine):
+    payload = frozen_payload("rectangular_hss.json")                  # quantities.fabricated_length 3000: the D1 note, no cost
+    q = execute_payload(payload, engine)[0][2].quantities
+    assert q["length_mm"] == 3000 and q["weight_kg"] == pytest.approx(q["weight_per_m"] * 3) and q["area_m2"] is None
     with pytest.raises(ValidationError) as error:
-        execute_payload(payload, engine)
+        execute_payload(payload | {"cost": COST}, engine)
     assert error.value.code == "QUANTITIES_DATA_MISSING" and "PB" in str(error.value)
 
 
 def test_catalog_shape_does_not_take_declared_weight(engine):
     with pytest.raises(ValidationError) as error:
-        execute_payload({**BEAM, "quantities": {"length": 8000, "weight_per_m": 50}}, engine)
+        execute_payload({**BEAM, "quantities": {"fabricated_length": 8000, "weight_per_m": 50}}, engine)
     assert error.value.code == "QUANTITIES_FROM_CATALOG"
 
 
 def test_built_up_section_declares_its_weight_and_perimeter(engine):
-    payload = frozen_payload("built_up_i.json") | {"quantities": {"length": 6000}}
+    payload = frozen_payload("built_up_i.json") | {"quantities": {"fabricated_length": 6000}, "cost": COST}
     with pytest.raises(ValidationError) as error:
         execute_payload(payload, engine)
     assert error.value.code == "QUANTITIES_DATA_MISSING"
     payload["quantities"] |= {"weight_per_m": 120.0, "perimeter": 2400.0}
     q = execute_payload(payload, engine)[0][2].quantities
     assert q["weight_kg"] == pytest.approx(720.0) and q["area_m2"] == pytest.approx(14.4) and q["source"] == "declarado en quantities"
+    assert q["total"] == pytest.approx(720.0 * 6500 + 14.4 * 41000)
 
 
 def test_cost_needs_the_length(engine):
-    with pytest.raises(Exception, match="cost requiere quantities.length"):
+    with pytest.raises(Exception, match="cost requiere quantities.fabricated_length"):
         execute_payload({**BEAM, "cost": COST}, engine)
 
 
@@ -134,7 +137,7 @@ def test_invalid_designs(engine, change):
         run_design(payload, engine)
 
 
-@pytest.mark.parametrize("name", ["diseno_columna_w.json", "diseno_canal.json", "diseno_angulo.json"])
+@pytest.mark.parametrize("name", ["diseno_columna_w.json", "diseno_canal.json", "diseno_angulo.json", "diseno_cercha_2l.json"])
 def test_design_examples_find_their_options(engine, name):
     outcome = run_design(frozen_payload(name), engine)
     assert outcome["found"] == outcome["requested"]
@@ -196,3 +199,24 @@ def test_net_area_ratio_of_each_candidate(engine):
         tension = next(r for t, _, r in option["executions"] if "tracción" in t).check("axial").result
         section = engine.repository.get(option["section"])
         assert tension["modes"]["TR"]["An_mm2"] == pytest.approx(0.85 * section.area)
+
+
+def test_double_angle_perimeter_follows_the_separation(sections):
+    """PB of a 2L from its single angle: 2·PB with a spacer; in contact, minus the two faces back to back."""
+    single = catalog_row("L", "L5X3X3/8")
+    assert sections["2L5X3X3/8X3/8LLBB"].perimeter == 2 * single["PB"]
+    assert sections["2L5X3X3/8LLBB"].perimeter == 2 * single["PB"] - 2 * single["d"]       # long legs back to back
+    assert sections["2L5X3X3/8SLBB"].perimeter == 2 * single["PB"] - 2 * single["b"]       # short legs back to back
+
+
+@pytest.mark.parametrize("name", ["diseno_columna_pte_rect.json", "diseno_columna_pte_red.json"])
+def test_hss_design_waits_for_the_perimeter_of_the_catalog(engine, catalog, name):
+    with pytest.raises(ValidationError) as error:                     # PB of the PTE sheets: pending, filled by the user
+        run_design(frozen_payload(name), engine)
+    assert error.value.code == "QUANTITIES_DATA_MISSING"
+    with_perimeter = [s.model_copy(update={"perimeter": 2 * ((s.b_out or 0) + (s.h_out or 0)) if s.od is None else 3.14 * s.od})
+                      if s.source.sheet.startswith("PTE") else s for s in catalog]     # any perimeter: the search works
+    repository = SectionRepository()
+    repository.load(with_perimeter)
+    outcome = run_design(frozen_payload(name), SteelDesignEngine(repository))
+    assert outcome["found"] == outcome["requested"] == 3

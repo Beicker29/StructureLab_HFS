@@ -1,5 +1,6 @@
 {
   "classification": {"member_role": "column", "seismic_level": "special", "system": "SMF"},
+  "quantities": {"fabricated_length": 4000},
   "section_name": "W24X104",
   "material": "ASTM A572 Gr 50",
   "lengths": {
@@ -30,8 +31,7 @@
   },
   "tension": {
     "An": 15000,
-    "U": 0.9,
-    "fabricated_length": 4000
+    "U": 0.9
   },
   "flexure": {
     "Cb": 1.1364,

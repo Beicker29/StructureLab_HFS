@@ -1,5 +1,6 @@
 {
   "classification": {"member_role": "brace", "seismic_level": "none", "system": "NOT_DETAILED"},
+  "quantities": {"fabricated_length": 1000},
   "section_name": "BAR100X20",
   "custom_section": {
     "type": "SOLID_RECTANGULAR",
@@ -35,8 +36,7 @@
   },
   "tension": {
     "An": 2000,
-    "U": 1.0,
-    "fabricated_length": 1000
+    "U": 1.0
   },
   "cases": [
     {

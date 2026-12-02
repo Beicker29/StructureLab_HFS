@@ -1,5 +1,6 @@
 {
   "classification": {"member_role": "brace", "seismic_level": "ordinary", "system": "OCBF"},
+  "quantities": {"fabricated_length": 2000},
   "section_name": "L4X4X1/4",
   "material": "ASTM A36",
   "heel": {
@@ -42,8 +43,7 @@
   },
   "tension": {
     "An": 1100,
-    "U": 0.6,
-    "fabricated_length": 2000
+    "U": 0.6
   },
   "flexure": {
     "lateral_torsional_restraint": "none"

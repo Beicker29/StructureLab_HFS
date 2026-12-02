@@ -11,7 +11,7 @@ las barras macizas definidas en la entrada.
 
 | Disposición | Tratamiento |
 | --- | --- |
-| D1 | Recomendación L/r ≤ 300 (nota, no resistencia) con la longitud fabricada (`tension.fabricated_length`) y el radio de giro mínimo (rz en ángulos simples). Sin longitud fabricada se informa como no evaluada. |
+| D1 | Recomendación L/r ≤ 300 (nota, no resistencia) con la longitud del miembro (`quantities.fabricated_length`, la misma del peso y el costo) y el radio de giro mínimo (rz en ángulos simples). Sin ella se informa como no evaluada. |
 | D2(a) | Fluencia en la sección bruta: Pn = Fy·Ag (D2-1), φt = 0,90. |
 | D2(b) | Rotura en la sección neta: Pn = Fu·Ae (D2-2), φt = 0,75. |
 | D3 | Ae = An·U (D3-1). An (B4.3b) y U (Tabla D3.1) son **datos del usuario** (decisión DD-1). |

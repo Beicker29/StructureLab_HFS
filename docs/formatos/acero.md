@@ -48,7 +48,7 @@ Ejes y signos de ETABS ([detalle](../axes.md)):
 | `Vy_2`, `Vx_3` | Cortantes requeridos (kN), capítulo G. `Vy_2` va a lo largo de y (eje 2), acompaña a `Mx_3` y lo toma el alma. `Vx_3` va a lo largo de x (eje 3) y acompaña a `My_2` ([detalle](../chapter-g.md)). |
 | `lengths.Lx_3/Ly_2/Lz_1` | Longitudes no arriostradas para pandeo respecto de x, de y y torsional, por condición (`ultimate`, `construction`). Obligatorias en compresión. |
 | `factors.Kx_3/Ky_2/Kz_1` | Factores K (1 por defecto). `xa_3` y `ya_2` son el desplazamiento del arriostramiento respecto del centro de corte (E4(d)/(e)). |
-| `tension` | Datos de tracción, que aporta el usuario: `An` (área neta, B4.3b, mm²) o `An_Ag` (relación An/Ag, 0 < An/Ag ≤ 1, con An = (An/Ag)·Ag de cada perfil; obligatoria en diseño), uno solo; `U` (Tabla D3.1) y, opcional, `fabricated_length` (nota de D1). |
+| `tension` | Datos de tracción, que aporta el usuario: `An` (área neta, B4.3b, mm²) o `An_Ag` (relación An/Ag, 0 < An/Ag ≤ 1, con An = (An/Ag)·Ag de cada perfil; obligatoria en diseño), uno solo; y `U` (Tabla D3.1). La longitud de la nota de D1 es `quantities.fabricated_length`. |
 | `heel` | Ángulos con flexión: `axis_2` y `axis_3` (`+`/`-`) dicen a qué lado de cada eje queda el talón. En ángulos dobles, `axis_2` es el lado del dorso. Junto con el signo de los momentos define la parte comprimida. |
 | `single_angle_e5` | Ángulos simples comprimidos sin momentos: configuración E5(a)/(b), ala conectada, `L` entre puntos de trabajo y las condiciones E5(1)–(3). Fuera de E5 se omite: la excentricidad se da como `Mx_3` y `My_2`, que H2 combina en los ejes principales. |
 | `double_angle_e6` | Obligatorio en ángulos dobles (E6.1): `connectors` (`snug_tight`, `welded`, `pretensioned`), separación `a` entre conectores (mm) y `end_connection_welded_or_pretensioned`. El contacto o los separadores se leen del nombre AISC (`2L4X4X1/4` frente a `2L4X4X1/4X3/4`). |
@@ -61,7 +61,7 @@ Ejes y signos de ETABS ([detalle](../axes.md)):
 | `custom_section` | `SOLID_RECTANGULAR` (`H`, `B`), `SOLID_CIRCULAR` (`diameter`) o `I_BUILT_UP`, una I armada soldada con `d`, `tw`, `flange_plus2` y `flange_minus2` (`b` y `t` de las alas de las caras +2 y −2). Sus propiedades salen de las placas ([F4 y F5](../chapter-f.md)). |
 | `tau_b` | Solo miembros compuestos ([compuestos.md](compuestos.md)). En los de acero, τb es siempre 1.0 (C2.3(c)) y otro valor se rechaza. |
 | `composite` | Capítulo I ([compuestos.md](compuestos.md)). |
-| `quantities` | Opcional en verificación, obligatorio en diseño: `length` (longitud del miembro, mm), para el peso y el área superficial. Un perfil del catálogo usa sus columnas `W` (kg/m) y `PB` (perímetro a pintar, mm); si el catálogo no las trae, es un error. Una sección definida en la entrada (`custom_section`, muros, cajones) declara además `weight_per_m` (kg/m) y `perimeter` (mm), que un perfil del catálogo no admite. |
+| `quantities` | Opcional en verificación, obligatorio en diseño: `length`, la longitud del miembro tal como se fabrica (mm), para el peso, el área superficial y la nota de D1 (L/r ≤ 300). Un perfil del catálogo usa sus columnas `W` (kg/m) y `PB` (perímetro a pintar, mm); si faltan y se pide `cost`, es un error; sin `cost`, la memoria las da como no disponibles. Una sección definida en la entrada (`custom_section`, muros, cajones) declara además `weight_per_m` (kg/m) y `perimeter` (mm), que un perfil del catálogo no admite. |
 | `cost` | Opcional en verificación, obligatorio en diseño; requiere `quantities`. `currency` (texto, p. ej. `COP`), `steel_per_kg`, `surface_treatment_per_m2`, `anticorrosive_per_m2` y `finish_per_m2`. |
 
 ## Salida
@@ -142,12 +142,16 @@ AISC 341-22, que no están programados.
 
 No son norma y nunca cambian el estado (decisiones del usuario, 2026-12-01).
 
-- **Peso** = W·L, con `W` (kg/m) del catálogo y L = `quantities.length`.
+- **Peso** = W·L, con `W` (kg/m) del catálogo y L = `quantities.fabricated_length`.
 - **Área superficial** = PB·L, con `PB`, el perímetro de AISC para pintura; no incluye los extremos.
 - **Costo** = peso × `steel_per_kg` + área × (`surface_treatment_per_m2` + `anticorrosive_per_m2` + `finish_per_m2`),
   cada concepto por separado en el capítulo 12.
-- **Datos que faltan:** sin `PB` o `W` en el catálogo, pedir cantidades es un error (`QUANTITIES_DATA_MISSING`), nunca un
-  valor supuesto. Hoy no traen `PB` las hojas `2L`, `PTE_RECT` y `PTE_RED`. En un miembro compuesto solo cuenta el acero del
+- **Datos que faltan:** sin `PB` o `W` en el catálogo, pedir el costo (o diseñar) es un error (`QUANTITIES_DATA_MISSING`),
+  nunca un valor supuesto; con la longitud sola, el peso o el área que no se pueden calcular salen como no disponibles. Hoy
+  no traen `PB` las hojas `PTE_RECT` y `PTE_RED` (los llena el usuario).
+- **`PB` de los ángulos dobles** (hoja `2L`, decisión del usuario, 2026-12-02): sale de la L componente. Con separador
+  (nombre con `X3/8`, `X3/4`...) es 2·PB de la L; en contacto, 2·PB − 2·ancho del ala espalda con espalda (el ala larga
+  en `LLBB` y en alas iguales, la corta en `SLBB`), porque las caras en contacto no se pintan. En un miembro compuesto solo cuenta el acero del
   perfil.
 
 ## Diseño
@@ -162,7 +166,7 @@ un archivo de verificación.
   "material": "ASTM A572 Gr 50",
   "flexure": {"tension_flange_holes": false, "Cb": 1.14},
   "lengths": {"ultimate": {"Lx_3": 8000, "Ly_2": 2000, "Lz_1": 2000}},
-  "quantities": {"length": 8000},
+  "quantities": {"fabricated_length": 8000},
   "cost": {"currency": "COP", "steel_per_kg": 6500, "surface_treatment_per_m2": 9000,
            "anticorrosive_per_m2": 18000, "finish_per_m2": 14000},
   "cases": [{"name": "Combinación 1", "Mx_3": 320, "Vy_2": 160}]
@@ -170,7 +174,8 @@ un archivo de verificación.
 ```
 
 - **`design.family`:** el nombre de una hoja de `sections.xlsx`: `W_IPE_HEA_HEB`, `C`, `L`, `2L`, `PTE_RECT` o `PTE_RED`.
-  Hoy solo se pueden diseñar las que traen `PB` (W, C y L).
+  Se pueden diseñar las que traen `PB`: hoy W, C, L y 2L; `PTE_RECT` y `PTE_RED`, cuando el usuario lo llene. En 2L,
+  las variantes del mismo ángulo con distinta separación son perfiles distintos, y pueden salir juntas.
 - **`design.options`:** cuántas opciones (N); sale una memoria por opción.
 - **Orden de búsqueda:** primero los perfiles usualmente disponibles (columna `disponibilidad` del catálogo, `Disponible` o
   `No disponible`), del más barato al más caro. Solo si no hay N disponibles que cumplan, se completa con los usualmente no

@@ -75,8 +75,8 @@ def test_tension_obligations_are_yielding_and_rupture(engine):
     assert [(o.id, o.satisfied_by) for o in result.obligations] == [("TY", "TY"), ("TR", "TR")]
 
 
-def test_d1_user_note_uses_fabricated_length_and_least_radius(engine, sections):
-    case = tension_case("L4X4X1/4").model_copy(update={"tension": {"An": 1100, "U": 0.6, "fabricated_length": 7000}})
+def test_d1_user_note_uses_the_member_length_and_least_radius(engine, sections):
+    case = tension_case("L4X4X1/4", An=1100, U=0.6, quantities={"fabricated_length": 7000})
     note = engine.run(case).tension["notes"][0]
     assert f"{7000 / sections['L4X4X1/4'].rz:.1f}" in note and "supera" in note   # L/rz = 351.8 > 300
     assert "no evaluada" in engine.run(tension_case("L4X4X1/4", An=1100, U=0.6)).tension["notes"][0]

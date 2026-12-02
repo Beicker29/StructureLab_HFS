@@ -320,7 +320,7 @@ def _classification_meta(case: SteelCase) -> list[tuple[str, str]]:
 
 def _quantity_card(q: dict | None) -> list[tuple[str, list[str]]]:
     """First page: the cost of the member, with its weight and surface area, next to the DCRs."""
-    if not q or q.get("weight_kg") is None:
+    if not q or q.get("weight_kg") is None or q.get("area_m2") is None:
         return []
     amounts = [f"Peso={fmt(q['weight_kg'])} kg", f"Área superficial={fmt(q['area_m2'])} m²"]
     if q.get("total") is None:
@@ -348,12 +348,12 @@ def _quantity_blocks(q: dict | None) -> list[dict]:
         return number if number is not None else missing
 
     absent = "no disponible en el catálogo" if q["source"].startswith("catálogo") else "no declarado (quantities)"
-    no_length = "no declarada (quantities.length)"
+    no_length = "no declarada (quantities.fabricated_length)"
     rows = [
         ["Peso por metro (W)", value(q["weight_per_m"], absent), "kg/m", q["source"]],
         ["Perímetro a pintar (PB)", value(q["perimeter_mm"], absent), "mm", q["source"]],
         ["Área superficial por metro (PB/1000)", value(q["surface_per_m"], absent), "m²/m", "calculado"],
-        ["Longitud del miembro (L)", value(q.get("length_mm"), no_length), "mm", "quantities.length"],
+        ["Longitud del miembro (L)", value(q.get("length_mm"), no_length), "mm", "quantities.fabricated_length"],
         ["Peso del perfil (W·L/1000)", value(q.get("weight_kg"), "–"), "kg", "calculado"],
         ["Área superficial (PB·L/10⁶)", value(q.get("area_m2"), "–"), "m²", "calculado"],
     ]
@@ -361,7 +361,7 @@ def _quantity_blocks(q: dict | None) -> list[dict]:
                {"kind": "table", "headers": ["Concepto", "Valor", "Unidad", "Origen"], "rows": rows},
                {"kind": "h2", "text": "12.2 Costo"}]
     if q.get("total") is None:
-        reason = "declare quantities.length y cost" if q.get("length_mm") is None else "declare cost"
+        reason = "declare quantities.fabricated_length y cost" if q.get("length_mm") is None else "declare cost"
         return blocks + [{"kind": "p", "text": f"Costo no declarado: {reason}."}]
     currency = q["currency"]
     amounts = {"kg": q["weight_kg"], "m²": q["area_m2"]}
@@ -798,8 +798,8 @@ def _tension_data(case: SteelCase) -> list[dict]:
         ["Relación área neta/área bruta (An/Ag)", t.An_Ag, "–", "Dato del usuario; An = (An/Ag)·Ag, B4.3b"],
         ["Factor de rezago de cortante (U)", t.U, "–", "Dato del usuario; D3, Tabla D3.1"],
     ]
-    if t.fabricated_length:
-        rows.append(["Longitud fabricada (L)", t.fabricated_length, "mm", "Nota de D1"])
+    if case.quantities is not None:
+        rows.append(["Longitud del miembro (L)", case.quantities.fabricated_length, "mm", "quantities.fabricated_length; Nota de D1"])
     return [_property_table(rows)]
 
 

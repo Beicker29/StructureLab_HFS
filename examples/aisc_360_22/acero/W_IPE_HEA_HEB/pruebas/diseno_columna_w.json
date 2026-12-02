@@ -7,8 +7,8 @@
     "ultimate": {"Lx_3": 4000, "Ly_2": 4000, "Lz_1": 4000},
     "construction": {"Lx_3": 4000, "Ly_2": 4000, "Lz_1": 4000}
   },
-  "tension": {"An_Ag": 0.85, "U": 0.9, "fabricated_length": 4000},
-  "quantities": {"length": 4000},
+  "tension": {"An_Ag": 0.85, "U": 0.9},
+  "quantities": {"fabricated_length": 4000},
   "cost": {"currency": "COP", "steel_per_kg": 6500, "surface_treatment_per_m2": 9000, "anticorrosive_per_m2": 18000, "finish_per_m2": 14000},
   "cases": [
     {"name": "Combinación 1 — compresión con flexión biaxial", "P": -1800, "Mx_3": 120, "My_2": 30, "Vy_2": 60},

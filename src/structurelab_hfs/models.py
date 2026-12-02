@@ -103,8 +103,6 @@ class TensionBasis(InputModel):
     An_Ag: PositiveNumber | None = Field(
         None, le=1, description="Net to gross area ratio: An = (An/Ag)·Ag of each shape; the way to give An in a design")
     U: PositiveNumber = Field(..., le=1, description="Shear lag factor per Table D3.1 (0 < U <= 1)")
-    fabricated_length: PositiveNumber | None = Field(
-        None, description="Fabricated member length (mm), only for the D1 User Note L/r <= 300")
 
     @model_validator(mode="after")
     def one_net_area(self):
@@ -584,7 +582,8 @@ class Classification(InputModel):
 
 class Quantities(InputModel):
     """Member quantities for weight, paint surface and cost; not AISC 360. W and PB come from the catalog."""
-    length: PositiveNumber = Field(..., description="Member length (mm) for its weight and surface area")
+    fabricated_length: PositiveNumber = Field(
+        ..., description="Member length as fabricated (mm): weight, surface area and the D1 User Note L/r")
     weight_per_m: PositiveNumber | None = Field(
         None, description="Weight (kg/m): only for sections built from the input (custom_section, walls, boxes), never a catalog one")
     perimeter: PositiveNumber | None = Field(
@@ -653,7 +652,7 @@ class SteelCase(InputModel):
         if self.composite is not None and self.custom_section is not None:
             raise ValueError("Un miembro compuesto usa un perfil del catálogo, no custom_section.")
         if self.cost is not None and self.quantities is None:
-            raise ValueError("cost requiere quantities.length (longitud del miembro) para el peso y el área superficial.")
+            raise ValueError("cost requiere quantities.fabricated_length (longitud del miembro) para el peso y el área superficial.")
         composite = self.composite
         self._data_of_the_condition()
         if composite is not None and composite.second_order is not None:

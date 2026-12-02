@@ -41,7 +41,7 @@ def _request(payload) -> tuple[DesignRequest, dict]:
             raise ValidationError("En un diseño las deflexiones dependen del perfil: declare serviceability.reference_section, el "
                                   "perfil con el que se calcularon (se escalan por Ix_ref/Ix).", code="INVALID_DESIGN")
     if "quantities" not in base or "cost" not in base:
-        raise ValidationError("Un diseño requiere quantities.length y cost: el costo ordena las alternativas.",
+        raise ValidationError("Un diseño requiere quantities.fabricated_length y cost: el costo ordena las alternativas.",
                               code="INVALID_DESIGN")
     return request, base
 

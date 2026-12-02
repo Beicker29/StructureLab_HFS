@@ -1,5 +1,6 @@
 {
   "classification": {"member_role": "column", "seismic_level": "intermediate", "system": "IMF"},
+  "quantities": {"fabricated_length": 3000},
   "section_name": "PTE100X100X4MM",
   "material": "ASTM A500 Gr C (SREC)",
   "lengths": {
@@ -30,8 +31,7 @@
   },
   "tension": {
     "An": 1350,
-    "U": 0.8,
-    "fabricated_length": 3000
+    "U": 0.8
   },
   "cases": [
     {

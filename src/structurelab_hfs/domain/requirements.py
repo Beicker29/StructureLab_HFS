@@ -19,7 +19,7 @@ from .composite.encased import encased_geometry, encased_requirements
 from .composite.filled import filled_geometry, filled_requirements
 from .composite.wall import wall_geometry, wall_is_slender, wall_requirements
 from .speedcore import _c_wall_data, _c_wall_requirements
-from .tension import least_radius, net_area
+from .tension import least_radius, member_length, net_area
 
 CUMPLE, NO_CUMPLE, NO_APLICA, FALTA, SIN_DATO = "cumple", "no_cumple", "no_aplica", "falta_implementacion", "sin_dato"
 GUIDE_RECOMMENDATION = "recomendación de la guía, no es norma"
@@ -279,14 +279,16 @@ def _steel_geometry(case, section, checks):
         )
     else:
         rows.append(_absent("Área neta no mayor que el área bruta (An)", "B4.3b", NO_APLICA, "Sin tracción."))
-    if case.tension and case.tension.fabricated_length and least_radius(section):
-        ratio = case.tension.fabricated_length / least_radius(section)
+    length, radius = member_length(case), least_radius(section)
+    if case.tension and length and radius:
+        ratio = length / radius
         rows.append(
             _limit("Esbeltez del miembro fabricado (L/r, recomendación)", ratio, "≤ 300", "Nota de D1", ratio <= 300.0, binding=False)
         )
     else:
         rows.append(
-            _absent("Esbeltez del miembro fabricado (L/r, recomendación)", "Nota de D1", NO_APLICA, "No se indicó la longitud fabricada.")
+            _absent("Esbeltez del miembro fabricado (L/r, recomendación)", "Nota de D1", NO_APLICA,
+                    "No se indicó la longitud del miembro (quantities.fabricated_length).")
         )
     slenderness = [m["Lc_over_r"] for m in modes.values() if "Lc_over_r" in m]
     if "FB-E5" in modes:

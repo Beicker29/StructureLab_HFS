@@ -1,5 +1,6 @@
 {
   "classification": {"member_role": "column", "seismic_level": "none", "system": "GRAVITY"},
+  "quantities": {"fabricated_length": 2500},
   "section_name": "PTER4\"X3.00MM",
   "material": "ASTM A500 Gr C (SRED)",
   "lengths": {
@@ -30,8 +31,7 @@
   },
   "tension": {
     "An": 950,
-    "U": 0.87,
-    "fabricated_length": 2500
+    "U": 0.87
   },
   "cases": [
     {
