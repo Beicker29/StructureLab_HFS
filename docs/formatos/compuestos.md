@@ -1,7 +1,7 @@
 # Formato de entrada: miembros compuestos (capítulo I)
 
-Un miembro compuesto usa los campos comunes de [acero.md](acero.md): perfil, material, longitudes, combinaciones,
-`condition`, `fire` y `serviceability`. Además lleva `tau_b` y el bloque `composite`. La salida es la de
+Un miembro compuesto usa los campos comunes de [acero.md](acero.md): `classification` (obligatoria), perfil, material,
+longitudes, combinaciones, `condition`, `fire`, `serviceability`, `quantities` y `cost`. Además lleva `tau_b` y el bloque `composite`. La salida es la de
 [acero.md](acero.md#salida). Unidades: mm, MPa, kN y kN·m.
 
 Las reglas de cálculo, los requisitos y las decisiones de cada campo están en [chapter-i.md](../chapter-i.md). Las de los

@@ -3,6 +3,7 @@ import re
 from datetime import UTC, datetime
 from typing import Any, NamedTuple
 
+from ..domain.quantities import COST_ITEMS
 from ..execution import overall_status
 from ..models import Check, DesignResult, SteelCase
 from .glossary import (
@@ -10,11 +11,14 @@ from .glossary import (
     FIXED_LITERALS,
     FLEXURE_STATES,
     LIMIT_STATES,
+    MEMBER_ROLES,
     MODE_NAMES,
     PARAMETERS,
     SECTION_PROPERTIES,
+    SEISMIC_LEVELS,
     STATUS_TEXT,
     STIFFNESS_NAMES,
+    SYSTEMS,
     fmt,
     parameter_label,
 )
@@ -225,8 +229,11 @@ def _condition_chapter(number, title, axes, data, executions, notes, limitations
     return blocks
 
 
-def report_blocks(executions: list) -> list[dict]:
-    """Neutral document model of the report of one member: executions are its (name, case, result), one per load case (Spanish)."""
+def report_blocks(executions: list, option: str | None = None) -> list[dict]:
+    """Neutral document model of the report of one member: executions are its (name, case, result), one per load case (Spanish).
+
+    option names a design alternative (e.g. "Opción 1 de 3"); a verification has none.
+    """
     tag, case, result = next((e for e in executions if e[1].condition != "construction"), executions[0])
     results = [r for _, _, r in executions]
     governing = _all_governing(executions)
@@ -248,6 +255,8 @@ def report_blocks(executions: list) -> list[dict]:
                 ("Cases de carga", str(len(executions))),
                 ("Fecha", f"{datetime.now(UTC):%Y-%m-%d %H:%M} UTC"),
                 ("Programa", "StructureLab_HFS"),
+                *_classification_meta(case),
+                *([("Diseño", option)] if option else []),
             ],
             "ratio": ratio,
         }
@@ -263,6 +272,7 @@ def report_blocks(executions: list) -> list[dict]:
         else:
             strength = [f"{_capacity_label(c)}={fmt(c.capacity)} {c.unit}"] if c.capacity is not None else []
             cards.append((f"{prefix}{_check_title(c).split(' (')[0]}:", strength + [dcr]))
+    cards += _quantity_card(result.quantities)
     if cards:
         blocks.append({"kind": "summary", "items": cards})
     notes: list[str] = []
@@ -295,7 +305,72 @@ def report_blocks(executions: list) -> list[dict]:
     blocks += [{"kind": "h1", "text": "10. Revisión de capacidad a momento torsional"},
                {"kind": "p", "text": f"{FALTA}: la entrada no admite momento torsional y la sección H3 no está programada."}]
     blocks += _dcr_blocks(executions, governing, ratio, notes, limitations)
+    blocks += _quantity_blocks(result.quantities)
     return [_with_references(block) for block in blocks]
+
+
+def _classification_meta(case: SteelCase) -> list[tuple[str, str]]:
+    """What the member is and its seismic system; reported only (AISC 341 criteria are not programmed)."""
+    c = case.classification
+    if c is None:
+        return []
+    return [("Clasificación", f"{MEMBER_ROLES[c.member_role].capitalize()}; {c.system}, {SYSTEMS[c.system]}; "
+                              f"nivel sísmico {SEISMIC_LEVELS[c.seismic_level]}")]
+
+
+def _quantity_card(q: dict | None) -> list[tuple[str, list[str]]]:
+    """First page: the cost of the member, with its weight and surface area, next to the DCRs."""
+    if not q or q.get("weight_kg") is None:
+        return []
+    amounts = [f"Peso={fmt(q['weight_kg'])} kg", f"Área superficial={fmt(q['area_m2'])} m²"]
+    if q.get("total") is None:
+        return [("Peso y área del perfil:", amounts + ["costo no declarado"])]
+    return [("Costo del perfil:", [f"{_money(q['total'])} {q['currency']}"] + amounts)]
+
+
+def _money(value: float) -> str:
+    """Costs with thousands separators and two decimals, whatever the currency."""
+    return f"{value:,.2f}"
+
+
+def _quantity_blocks(q: dict | None) -> list[dict]:
+    """12: weight, surface area and cost of the member; office data, not AISC 360-22, that never change the status."""
+    blocks: list[dict[str, Any]] = [
+        {"kind": "h1", "text": "12. Peso, área superficial y costo del perfil"},
+        {"kind": "p", "text": "Datos de oficina, no de la norma: no cambian el estado. Área superficial = PB·L, sin los extremos."},
+    ]
+    if q is None:
+        return blocks + [{"kind": "p", "text": f"{NO_APLICA}: sin datos del perfil."}]
+    if q["steel_only"]:
+        blocks.append({"kind": "p", "text": "Solo el perfil de acero: no incluye concreto, barras ni conectores."})
+
+    def value(number, missing):
+        return number if number is not None else missing
+
+    absent = "no disponible en el catálogo" if q["source"].startswith("catálogo") else "no declarado (quantities)"
+    no_length = "no declarada (quantities.length)"
+    rows = [
+        ["Peso por metro (W)", value(q["weight_per_m"], absent), "kg/m", q["source"]],
+        ["Perímetro a pintar (PB)", value(q["perimeter_mm"], absent), "mm", q["source"]],
+        ["Área superficial por metro (PB/1000)", value(q["surface_per_m"], absent), "m²/m", "calculado"],
+        ["Longitud del miembro (L)", value(q.get("length_mm"), no_length), "mm", "quantities.length"],
+        ["Peso del perfil (W·L/1000)", value(q.get("weight_kg"), "–"), "kg", "calculado"],
+        ["Área superficial (PB·L/10⁶)", value(q.get("area_m2"), "–"), "m²", "calculado"],
+    ]
+    blocks += [{"kind": "h2", "text": "12.1 Peso y área superficial"},
+               {"kind": "table", "headers": ["Concepto", "Valor", "Unidad", "Origen"], "rows": rows},
+               {"kind": "h2", "text": "12.2 Costo"}]
+    if q.get("total") is None:
+        reason = "declare quantities.length y cost" if q.get("length_mm") is None else "declare cost"
+        return blocks + [{"kind": "p", "text": f"Costo no declarado: {reason}."}]
+    currency = q["currency"]
+    amounts = {"kg": q["weight_kg"], "m²": q["area_m2"]}
+    cost_rows: list[list[Any]] = [
+        [title, f"{fmt(amounts[unit])} {unit}", f"{_money(q['unit_costs'][price])} {currency}/{unit}", _money(q["costs"][key])]
+        for key, title, price, unit in COST_ITEMS]
+    cost_rows.append(["Costo total del perfil", "", "", _money(q["total"])])
+    return blocks + [{"kind": "table", "headers": ["Concepto", "Cantidad", "Costo unitario", f"Costo ({currency})"],
+                      "rows": cost_rows, "highlight": len(cost_rows) - 1}]
 
 
 _REFERENCE_HEADERS = {
@@ -480,7 +555,7 @@ def _geometry_blocks(case: SteelCase, result: DesignResult, tag: str | None, exe
                     "Catálogo" if source else "Entrada",
                 ]
                 for k, v in result.section_data.items()
-                if k not in {"name", "type", "source"}
+                if k not in {"name", "type", "source", "weight", "perimeter", "available"}   # quantities: chapter 12
             ],
         },
     ]
@@ -619,11 +694,16 @@ def _demand_blocks(executions: list) -> list[dict]:
     basis = executions[0][1].serviceability
     if basis:
         d = basis.deflections
-        blocks.append(_property_table([["Luz real", basis.actual_span, "mm", "Dato del usuario"],
-                                       ["Luz efectiva (deflexiones), L", basis.effective_span, "mm", "Dato del usuario"],
-                                       ["Deflexión por carga viva a corto plazo", d.live_short, "mm", "Dato del usuario"],
-                                       ["Deflexión por carga muerta a corto plazo", d.dead_short, "mm", "Dato del usuario"],
-                                       ["Deflexión por carga viva + muerta a largo plazo", d.total_long, "mm", "Dato del usuario"]]))
+        of = f" (con {basis.reference_section})" if basis.reference_section else ""
+        rows = [["Luz real", basis.actual_span, "mm", "Dato del usuario"],
+                ["Luz efectiva (deflexiones), L", basis.effective_span, "mm", "Dato del usuario"],
+                [f"Deflexión por carga viva a corto plazo{of}", d.live_short, "mm", "Dato del usuario"],
+                [f"Deflexión por carga muerta a corto plazo{of}", d.dead_short, "mm", "Dato del usuario"],
+                [f"Deflexión por carga viva + muerta a largo plazo{of}", d.total_long, "mm", "Dato del usuario"]]
+        if basis.reference_section:
+            rows.append(["Perfil de referencia de las deflexiones", basis.reference_section, "–",
+                         "Dato del usuario; se escalan por Ix_ref/Ix"])
+        blocks.append(_property_table(rows))
     else:
         blocks.append({"kind": "p", "text": f"{NO_APLICA}: la entrada no indica deflexiones (serviceability)."})
     return blocks
@@ -642,6 +722,12 @@ def _service_blocks(result: DesignResult, governing: list) -> list[dict]:
                 "Exceder un límite se reporta y no cambia el estado.",
             }
         )
+        scale = result.serviceability[0]["scaling"]
+        if scale and scale["factor"] is not None:
+            blocks.append({"kind": "p", "text": (
+                f"Deflexiones del análisis con {scale['reference']}, escaladas por la rigidez: δ = δ_ref·Ix_ref/Ix = "
+                f"δ_ref·{fmt(scale['Ix_ref_mm4'])}/{fmt(scale['Ix_mm4'])} = δ_ref·{fmt(scale['factor'])} "
+                "(flexión elástica respecto del eje 3; decisión del usuario).")})
         blocks.append(
             {
                 "kind": "table",
@@ -649,11 +735,11 @@ def _service_blocks(result: DesignResult, governing: list) -> list[dict]:
                 "rows": [
                     [
                         r["description"],
-                        r["value_mm"],
+                        r["value_mm"] if r["value_mm"] is not None else "sin Ix del perfil",
                         r["divisor"],
                         r["limit_mm"],
                         "Capítulo L; límite del usuario",
-                        "CUMPLE" if r["satisfied"] else "NO CUMPLE (no cambia el estado)",
+                        {True: "CUMPLE", False: "NO CUMPLE (no cambia el estado)", None: "NO EVALUADA"}[r["satisfied"]],
                     ]
                     for r in result.serviceability
                 ],
@@ -708,7 +794,8 @@ def _tension_data(case: SteelCase) -> list[dict]:
     if not t:
         return []
     rows = [
-        ["Área neta (An)", t.An, "mm²", "Dato del usuario; B4.3b"],
+        ["Área neta (An)", t.An, "mm²", "Dato del usuario; B4.3b"] if t.An is not None else
+        ["Relación área neta/área bruta (An/Ag)", t.An_Ag, "–", "Dato del usuario; An = (An/Ag)·Ag, B4.3b"],
         ["Factor de rezago de cortante (U)", t.U, "–", "Dato del usuario; D3, Tabla D3.1"],
     ]
     if t.fabricated_length:

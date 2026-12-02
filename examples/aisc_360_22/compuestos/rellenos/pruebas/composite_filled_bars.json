@@ -1,4 +1,5 @@
 {
+  "classification": {"member_role": "column", "seismic_level": "intermediate", "system": "C-IMF"},
   "tau_b": 0.8,
   "section_name": "PTER8\"X5.00MM",
   "material": "ASTM A500 Gr C (SRED)",

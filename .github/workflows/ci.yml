@@ -50,4 +50,4 @@ jobs:
           cd "$RUNNER_TEMP"
           export PYTHONPATH="$RUNNER_TEMP/site"
           python -c "import pathlib, structurelab_hfs; assert pathlib.Path(structurelab_hfs.__file__).parents[1].name == 'site'"
-          python -m structurelab_hfs.run "$GITHUB_WORKSPACE/examples/aisc_360_22/acero/laminados/pruebas/channel.json" > /dev/null
+          python -m structurelab_hfs.run "$GITHUB_WORKSPACE/examples/aisc_360_22/acero/C/pruebas/channel.json" > /dev/null

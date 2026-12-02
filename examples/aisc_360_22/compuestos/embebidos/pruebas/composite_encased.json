@@ -1,4 +1,5 @@
 {
+  "classification": {"member_role": "column", "seismic_level": "special", "system": "C-SMF"},
   "tau_b": 0.8,
   "section_name": "W10X45",
   "material": "ASTM A572 Gr 50",

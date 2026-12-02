@@ -98,11 +98,19 @@ class DoubleAngleE6Basis(InputModel):
 
 
 class TensionBasis(InputModel):
-    """Net section data for Chapter D, supplied by the user (not computed by the program)."""
-    An: PositiveNumber = Field(..., description="Net area per B4.3b (mm2); An = Ag for members without holes")
+    """Net section data for Chapter D, supplied by the user (not computed by the program): An, or An/Ag in a design."""
+    An: PositiveNumber | None = Field(None, description="Net area per B4.3b (mm2); An = Ag for members without holes")
+    An_Ag: PositiveNumber | None = Field(
+        None, le=1, description="Net to gross area ratio: An = (An/Ag)·Ag of each shape; the way to give An in a design")
     U: PositiveNumber = Field(..., le=1, description="Shear lag factor per Table D3.1 (0 < U <= 1)")
     fabricated_length: PositiveNumber | None = Field(
         None, description="Fabricated member length (mm), only for the D1 User Note L/r <= 300")
+
+    @model_validator(mode="after")
+    def one_net_area(self):
+        if (self.An is None) == (self.An_Ag is None):
+            raise ValueError("tension: indique An (mm²) o An_Ag (relación An/Ag), uno solo.")
+        return self
 
 
 class FlexureBasis(InputModel):
@@ -542,6 +550,54 @@ class Serviceability(InputModel):
     effective_span: PositiveNumber = Field(..., description="Effective span for deflections (mm): the L of the limits L/n")
     deflections: Deflections
     limit_divisors: DeflectionDivisors
+    reference_section: NonBlankString | None = Field(
+        None, description="Catalog shape the deflections were computed with; each shape scales them by Ix_ref/Ix (required in a design)")
+
+
+# Seismic force-resisting systems of AISC 341-22 and the design level each one implies; GRAVITY admits any level.
+SYSTEM_LEVEL = {
+    "SMF": "special", "IMF": "intermediate", "OMF": "ordinary", "STMF": "special",
+    "SCBF": "special", "OCBF": "ordinary", "EBF": "special", "BRBF": "special", "SPSW": "special",
+    "C-SMF": "special", "C-IMF": "intermediate", "C-OMF": "ordinary", "C-SCBF": "special", "C-OCBF": "ordinary",
+    "C-EBF": "special", "C-BRBF": "special", "C-SPW": "special", "C-PSW/CF": "special",
+    "NOT_DETAILED": "none", "GRAVITY": None,
+}
+
+
+class Classification(InputModel):
+    """What the member is and the seismic system it belongs to. Reported only, for the future prescriptive criteria of
+    AISC 341; it changes no strength. Required in every JSON input (user's decision of 2026-12-01)."""
+    member_role: Literal["beam", "column", "brace", "link", "collector", "truss_chord", "truss_web", "purlin", "girt", "wall",
+                         "coupling_beam"]
+    seismic_level: Literal["special", "intermediate", "ordinary", "none"] = Field(
+        ..., description="Seismic design level of the system: special (DES), intermediate or moderate (DMO), ordinary (DMI), none")
+    system: Literal["SMF", "IMF", "OMF", "STMF", "SCBF", "OCBF", "EBF", "BRBF", "SPSW", "C-SMF", "C-IMF", "C-OMF", "C-SCBF",
+                    "C-OCBF", "C-EBF", "C-BRBF", "C-SPW", "C-PSW/CF", "NOT_DETAILED", "GRAVITY"]
+
+    @model_validator(mode="after")
+    def level_of_the_system(self):
+        level = SYSTEM_LEVEL[self.system]
+        if level is not None and level != self.seismic_level:
+            raise ValueError(f"classification: el sistema {self.system} es de nivel {level}, no {self.seismic_level}.")
+        return self
+
+
+class Quantities(InputModel):
+    """Member quantities for weight, paint surface and cost; not AISC 360. W and PB come from the catalog."""
+    length: PositiveNumber = Field(..., description="Member length (mm) for its weight and surface area")
+    weight_per_m: PositiveNumber | None = Field(
+        None, description="Weight (kg/m): only for sections built from the input (custom_section, walls, boxes), never a catalog one")
+    perimeter: PositiveNumber | None = Field(
+        None, description="Perimeter to paint (mm): only for sections built from the input; never with a catalog shape")
+
+
+class Costs(InputModel):
+    """Unit costs of the member, in the currency the user names: steel by weight and three surface items by area."""
+    currency: NonBlankString = Field(..., description="Currency label, e.g. COP or USD")
+    steel_per_kg: NonNegativeNumber = Field(..., description="Steel supplied and fabricated, per kg")
+    surface_treatment_per_m2: NonNegativeNumber = Field(..., description="Surface preparation, per m2")
+    anticorrosive_per_m2: NonNegativeNumber = Field(..., description="Anticorrosive scheme, per m2")
+    finish_per_m2: NonNegativeNumber = Field(..., description="Finish coat, per m2")
 
 
 class SteelCase(InputModel):
@@ -578,6 +634,9 @@ class SteelCase(InputModel):
     )
     custom_section: CustomSection | None = None
     composite: CompositeBasis | None = None
+    classification: Classification | None = Field(None, description="Member role, seismic level and system; required in a JSON input")
+    quantities: Quantities | None = Field(None, description="Length (and, for sections built from the input, W and perimeter)")
+    cost: Costs | None = Field(None, description="Unit costs; they need quantities")
 
     @model_validator(mode="before")
     @classmethod
@@ -593,6 +652,8 @@ class SteelCase(InputModel):
     def demand(self):
         if self.composite is not None and self.custom_section is not None:
             raise ValueError("Un miembro compuesto usa un perfil del catálogo, no custom_section.")
+        if self.cost is not None and self.quantities is None:
+            raise ValueError("cost requiere quantities.length (longitud del miembro) para el peso y el área superficial.")
         composite = self.composite
         self._data_of_the_condition()
         if composite is not None and composite.second_order is not None:
@@ -702,6 +763,7 @@ class DesignResult(BaseModel):
     )
     requirements: dict = Field(default_factory=dict, description="Technical requirements by mechanical and geometric properties")
     interaction_diagrams: list = Field(default_factory=list, description="Interaction diagrams of Manual Tables 6-2a to 6-4; informative")
+    quantities: dict | None = Field(None, description="Weight, surface area and cost of the member; not AISC 360, no effect on the status")
     scope: str = (
         "Resistencia del miembro según ANSI/AISC 360-22 (LRFD): Capítulos D (tracción), E (compresión), "
         "F (flexión), G (cortante), H (interacción H1, H2 en ángulos simples y H4) e I (miembros compuestos: I2, I3, I4, "

@@ -1,0 +1,68 @@
+{
+  "classification": {"member_role": "truss_web", "seismic_level": "none", "system": "GRAVITY"},
+  "section_name": "2L4X4X1/4",
+  "material": "ASTM A572 Gr 50",
+  "heel": {
+    "axis_2": "+"
+  },
+  "lengths": {
+    "ultimate": {
+      "Lx_3": 2000,
+      "Ly_2": 2000,
+      "Lz_1": 2000
+    },
+    "construction": {
+      "Lx_3": 2000,
+      "Ly_2": 1000,
+      "Lz_1": 1000
+    }
+  },
+  "serviceability": {
+    "actual_span": 2000,
+    "effective_span": 2000,
+    "deflections": {
+      "live_short": 4.0,
+      "dead_short": 5.0,
+      "total_long": 6.7
+    },
+    "limit_divisors": {
+      "live_short": 360,
+      "dead_short": 240,
+      "total_long": 240
+    }
+  },
+  "double_angle_e6": {
+    "connectors": "welded",
+    "a": 500,
+    "end_connection_welded_or_pretensioned": true
+  },
+  "tension": {
+    "An": 2490,
+    "U": 0.87,
+    "fabricated_length": 2000
+  },
+  "cases": [
+    {
+      "name": "Combinación 1 — compresión",
+      "P": -100
+    },
+    {
+      "name": "Combinación 2 — tracción",
+      "P": 600
+    },
+    {
+      "name": "Combinación 3 — flexión x (alas verticales en tracción)",
+      "Mx_3": 10
+    },
+    {
+      "name": "Combinación 4 — flexión x (alas verticales en compresión)",
+      "Mx_3": -8
+    },
+    {
+      "name": "Construcción — montaje",
+      "condition": "construction",
+      "Mx_3": 5,
+      "Vy_2": 24
+    }
+  ]
+}

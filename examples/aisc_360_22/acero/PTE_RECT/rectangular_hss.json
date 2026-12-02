@@ -1,0 +1,71 @@
+{
+  "classification": {"member_role": "column", "seismic_level": "intermediate", "system": "IMF"},
+  "section_name": "PTE100X100X4MM",
+  "material": "ASTM A500 Gr C (SREC)",
+  "lengths": {
+    "ultimate": {
+      "Lx_3": 3000,
+      "Ly_2": 3000,
+      "Lz_1": 3000
+    },
+    "construction": {
+      "Lx_3": 3000,
+      "Ly_2": 1500,
+      "Lz_1": 1500
+    }
+  },
+  "serviceability": {
+    "actual_span": 3000,
+    "effective_span": 3000,
+    "deflections": {
+      "live_short": 6.0,
+      "dead_short": 7.5,
+      "total_long": 10.0
+    },
+    "limit_divisors": {
+      "live_short": 360,
+      "dead_short": 240,
+      "total_long": 240
+    }
+  },
+  "tension": {
+    "An": 1350,
+    "U": 0.8,
+    "fabricated_length": 3000
+  },
+  "cases": [
+    {
+      "name": "Combinación 1 — compresión",
+      "P": -150
+    },
+    {
+      "name": "Combinación 2 — tracción",
+      "P": 200
+    },
+    {
+      "name": "Combinación 3 — flexión x",
+      "Mx_3": 8
+    },
+    {
+      "name": "Combinación 4 — flexión y",
+      "My_2": 8
+    },
+    {
+      "name": "Construcción — montaje",
+      "condition": "construction",
+      "Mx_3": 4.7,
+      "Vy_2": 12
+    },
+    {
+      "name": "Incendio a 500 °C",
+      "condition": "fire",
+      "fire": {
+        "steel_temperature": 500
+      },
+      "P": -30,
+      "Mx_3": 2,
+      "My_2": 2,
+      "Vy_2": 10
+    }
+  ]
+}

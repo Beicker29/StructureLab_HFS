@@ -27,14 +27,16 @@ def gross_area(family, name):
     raise KeyError(name)
 
 
-def case(family, name, Fy, Fu, An, U):
-    ag, fy, fu, an, u = gross_area(family, name), D(Fy), D(Fu), D(An), D(U)
+def case(family, name, Fy, Fu, U, An=None, An_Ag=None):
+    ag, fy, fu, u = gross_area(family, name), D(Fy), D(Fu), D(U)
+    an = D(An) if An is not None else D(An_Ag) * ag      # a design gives An/Ag: An = (An/Ag)·Ag of the shape
     ty = fy * ag / 1000                     # D2-1 (kN)
     ae = an * u                             # D3-1
     tr = fu * ae / 1000                     # D2-2 (kN)
     modes = {"TY": {"Pn_kN": ty, "LRFD_kN": D("0.90") * ty, "area_mm2": ag},     # phi_t = 0.90
              "TR": {"Pn_kN": tr, "LRFD_kN": D("0.75") * tr, "area_mm2": ae}}     # phi_t = 0.75
-    return {"family": family, "section": name, "Fy": Fy, "Fu": Fu, "An": An, "U": U, "modes": modes,
+    net = {"An": An} if An is not None else {"An_Ag": An_Ag}
+    return {"family": family, "section": name, "Fy": Fy, "Fu": Fu, **net, "U": U, "modes": modes,
             "LRFD_kN": min(m["LRFD_kN"] for m in modes.values()),
             "governing": min(modes, key=lambda n: modes[n]["LRFD_kN"])}
 
@@ -49,6 +51,8 @@ CASES = {
     "2L-welded": dict(family="DOUBLE_ANGLE", name="2L4X4X1/4", Fy=345, Fu=450, An=2490, U="0.87"),
     "RHSS-slotted": dict(family="RECTANGULAR_HSS", name="PTE100X100X4MM", Fy=345, Fu=450, An=1350, U="0.80"),
     "CHSS-slotted": dict(family="CIRCULAR_HSS", name='PTER4"X3.00MM', Fy=345, Fu=450, An=950, U="0.87"),
+    "W-net-ratio": dict(family="W", name="W14X90", Fy=345, Fu=450, An_Ag="0.85", U="0.9"),
+    "L-net-ratio": dict(family="SINGLE_ANGLE", name="L4X4X1/4", Fy=250, Fu=400, An_Ag="0.8", U="0.6"),
 }
 
 

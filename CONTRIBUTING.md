@@ -29,7 +29,8 @@ La CI (`.github/workflows/ci.yml`) ejecuta lo mismo en Windows y Ubuntu con Pyth
 | `tests/test_engine.py` | Obligaciones independientes; frontera PASS/FAIL; INCOMPLETE ante dominios bloqueados; barra maciza a mano |
 | `tests/test_inputs.py` | Rechazo de entradas inválidas o incompletas |
 | `tests/test_catalog.py` | Importación del Excel: familias, unidades, relaciones B4 |
-| `tests/test_interfaces.py` | CLI (sin escritura por defecto, `--output`, errores), lotes y ejemplos congelados |
+| `tests/test_interfaces.py` | CLI (sin resultado en consola, los tres archivos por defecto, `--output`, errores), lotes y ejemplos congelados |
+| `tests/test_design.py` | Peso, área y costo contra cuentas a mano con W y PB leídos del Excel; diseño: opciones más baratas (contraste por fuerza bruta), prioridad de los disponibles, An/Ag y deflexiones escaladas por Ix, errores y CLI; clasificación obligatoria y coherente |
 | `tests/test_reporting.py` | Memoria de cálculo: contenido trazable al resultado, caso bloqueado sin resistencia, PDF y CLI (rutas de `results/`) |
 
 ## Oráculo independiente
@@ -56,13 +57,13 @@ razón normativa documentada, nunca para que pase el software.
 
 ## Ejemplos congelados
 
-Cada carpeta de `examples/<norma>/<acero|compuestos>/<tipología>/` tiene una copia congelada de sus ejemplos en `pruebas/`.
+Cada carpeta de `examples/<norma>/acero/<hoja de sections.xlsx>/` (o `armados/`, `macizos/`) y de `examples/<norma>/compuestos/<tipología>/` tiene una copia congelada de sus ejemplos en `pruebas/`.
 Las pruebas y la CI leen solo esa copia, a través de `tests/frozen_examples.py` (`frozen("w_shape.json")`,
 `frozen_all()`). Los ejemplos junto a `pruebas/` son del usuario, que los cambia para iterar, y ninguna prueba los lee.
 
 - La copia congelada solo cambia con un cambio de cálculo o de formato que lo justifique, y en el mismo cambio que la
   prueba afectada.
-- Un ejemplo nuevo va en su carpeta y en su `pruebas/`, con una fila en el `LEEME.md` de la carpeta. Si es una tipología
+- Un ejemplo nuevo va en su carpeta y en su `pruebas/`, con una fila en el `LEEME.md` de la carpeta. Si es una familia o tipología
   nueva, va en una carpeta nueva con su `LEEME.md` y una fila en `examples/README.md`.
 - Los campos de entrada y salida se documentan una sola vez, en `docs/formatos/`.
 

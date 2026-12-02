@@ -31,20 +31,22 @@ src/structurelab_hfs/
 │   ├── interaction_diagram.py   diagramas P-M de I5 con las Tablas 6-2a a 6-4 del Manual; informativos
 │   ├── requirements.py          requerimientos técnicos de materiales y geometría; uno obligatorio incumplido impide el PASS
 │   ├── coverage.py              obligaciones de D, E, F, G y H derivadas del texto, independientes
+│   ├── quantities.py            peso (W·L), área superficial (PB·L) y costo del miembro; no es norma
 │   └── validation.py            validación de caso y sección
 ├── engine.py                    una comprobación por demanda (D/E por P, F por Mx_3/My_2 o w/z, G por Vy_2/Vx_3),
 │                                interacción H si actúan juntas fuerza axial y flexión → estado
 ├── materials.py                 catálogo de aceros src/structurelab_hfs/data/Materiales.xlsx (nombre, Fy, Fu)
-├── execution.py                 ejecución en memoria de un caso o un lote (para CLI y web)
+├── execution.py                 ejecución en memoria de un caso o un lote (para CLI y web), con sus cantidades
+├── design.py                    diseño: las N opciones más baratas de una hoja que cumplen, verificadas con execution
 ├── data/                        catálogos del paquete: sections.xlsx y Materiales.xlsx
 ├── reporting/                   memoria de cálculo, sin recalcular: document (modelo), text, pdf y glossary (nombres, unidades y literales)
-└── run.py                       CLI (JSON en stdout; archivos solo con --output, --report, --pdf; sin ruta → results/)
+└── run.py                       CLI (escribe JSON, memoria y PDF en results/; --output, --report, --pdf eligen; consola: solo rutas)
 ```
 
 ## Repositorio
 
 ```text
-examples/<norma>/<acero|compuestos>/<tipología>/   ejemplos del usuario, LEEME.md y pruebas/ (copia congelada)
+examples/<norma>/acero/<hoja>/, compuestos/<tipo>/  ejemplos del usuario, LEEME.md y pruebas/ (copia congelada)
 results/                                            salida generada, ignorada: misma estructura de examples/, una carpeta por entrada
 docs/formatos/                                      campos de entrada y salida (acero.md, compuestos.md)
 docs/chapter-*.md, appendix-4.md, design-guides.md  alcance, verificación y decisiones de cada capítulo

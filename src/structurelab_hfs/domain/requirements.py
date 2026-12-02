@@ -19,7 +19,7 @@ from .composite.encased import encased_geometry, encased_requirements
 from .composite.filled import filled_geometry, filled_requirements
 from .composite.wall import wall_geometry, wall_is_slender, wall_requirements
 from .speedcore import _c_wall_data, _c_wall_requirements
-from .tension import least_radius
+from .tension import least_radius, net_area
 
 CUMPLE, NO_CUMPLE, NO_APLICA, FALTA, SIN_DATO = "cumple", "no_cumple", "no_aplica", "falta_implementacion", "sin_dato"
 GUIDE_RECOMMENDATION = "recomendación de la guía, no es norma"
@@ -271,10 +271,10 @@ def _steel_geometry(case, section, checks):
         rows.append(
             _limit(
                 "Área neta no mayor que el área bruta (An)",
-                case.tension.An,
+                net_area(case, section),
                 f"≤ Ag = {section.area:.1f} mm²",
                 "B4.3b",
-                case.tension.An <= section.area,
+                net_area(case, section) <= section.area,
             )
         )
     else:

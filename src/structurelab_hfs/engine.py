@@ -143,7 +143,7 @@ class SteelDesignEngine:
             checks = self._steel_checks(steel, section, inconsistent)
             return DesignResult(section=section.name, family=section.type, status=self._status(checks), condition=case.condition,
                                 checks=checks, requirements={"materials": [], "geometry": []},
-                                serviceability=deflection_checks(case.serviceability),
+                                serviceability=deflection_checks(case.serviceability, section, self._catalog),
                                 section_data=section.model_dump(mode="json", exclude_none=True))
         if case.condition == "fire":
             return self._result(case, section, self._fire_checks(case, section, inconsistent), inconsistent)
@@ -338,7 +338,7 @@ class SteelDesignEngine:
             checks=checks,
             stiffness=stiffness,
             requirements=requirements,
-            serviceability=deflection_checks(case.serviceability),
+            serviceability=deflection_checks(case.serviceability, section, self._catalog),
             interaction_diagrams=interaction_diagrams(case, section, checks),
             fire=fire_summary(case),
             section_data=section.model_dump(mode="json", exclude_none=True),

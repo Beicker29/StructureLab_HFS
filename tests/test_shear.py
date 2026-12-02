@@ -6,7 +6,7 @@ Expected values: tests/fixtures/chapter_g/reference.json from tests/oracles/chap
 import json
 
 import pytest
-from conftest import ROOT, calculation_report
+from conftest import CLASSIFICATION, ROOT, calculation_report
 
 from structurelab_hfs.codes.aisc_360_22 import shear as eq
 from structurelab_hfs.models import SteelCase
@@ -196,7 +196,7 @@ def test_tension_field_in_fire_uses_fy_at_temperature(engine):
 
 def test_stiffener_material_comes_from_the_catalog():
     from structurelab_hfs.execution import prepare_cases
-    payload = {"section_name": "W14X90", "material": "ASTM A36", "Vy_2": 10,
+    payload = {**CLASSIFICATION, "section_name": "W14X90", "material": "ASTM A36", "Vy_2": 10,
                "stiffeners": {"a": 600, "b": 100, "t": 10, "arrangement": "pair", "material": "ASTM A572 Gr 50"}}
     case = prepare_cases(payload)[0][1]
     assert case.stiffeners.material.Fy == 345 and case.stiffeners.material.name == "ASTM A572 Gr 50"

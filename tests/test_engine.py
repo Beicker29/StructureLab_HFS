@@ -2,7 +2,7 @@
 import math
 
 import pytest
-from conftest import steel_case
+from conftest import CLASSIFICATION, steel_case
 
 from structurelab_hfs.domain.coverage import discharge, required_obligations
 from structurelab_hfs.engine import SteelDesignEngine
@@ -116,7 +116,8 @@ def test_second_order_on_a_member_of_another_family_is_incomplete(engine):
 
 
 def test_governing_is_the_check_with_the_largest_ratio(engine):
-    data = {"section_name": "W14X90", "material": "ASTM A572 Gr 50", "lengths": {"Lx_3": 4000, "Ly_2": 4000, "Lz_1": 4000},
+    data = {**CLASSIFICATION, "section_name": "W14X90", "material": "ASTM A572 Gr 50",
+            "lengths": {"Lx_3": 4000, "Ly_2": 4000, "Lz_1": 4000},
             "cases": [{"name": "leve", "P": -100}, {"name": "fuerte", "P": -2500}]}
     executions = execute_payload(data, engine)
     top = governing(executions)

@@ -6,7 +6,7 @@ Expected values: tests/fixtures/chapter_a4/reference.json from tests/oracles/cha
 import json
 
 import pytest
-from conftest import ROOT
+from conftest import CLASSIFICATION, ROOT
 from frozen_examples import frozen
 
 from structurelab_hfs.codes.aisc_360_22 import appendix_4 as a4
@@ -567,6 +567,7 @@ def test_a_steel_member_rejects_the_concrete_temperature_through_the_json(engine
     with pytest.raises(ValueError):
         execute_payload(
             {
+                **CLASSIFICATION,
                 "section_name": "W14X90",
                 "material": "ASTM A36",
                 "condition": "fire",

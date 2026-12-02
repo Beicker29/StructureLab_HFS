@@ -11,6 +11,8 @@ from structurelab_hfs.sections.repository import SectionRepository
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "src/structurelab_hfs/data/sections.xlsx"
+# Every JSON input declares its classification (user's decision of 2026-12-01); the tests use a neutral one.
+CLASSIFICATION = {"classification": {"member_role": "column", "seismic_level": "none", "system": "GRAVITY"}}
 
 
 @pytest.fixture(scope="session")

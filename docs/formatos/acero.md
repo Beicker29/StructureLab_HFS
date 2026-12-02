@@ -20,12 +20,12 @@ Ejes y signos de ETABS ([detalle](../axes.md)):
   `lengths: {ultimate: {Lx_3, Ly_2, Lz_1}, construction: {Lx_3, Ly_2, Lz_1}}`.
 - **Combinaciones:** `cases` las lista. Cada una aporta su demanda (`name`, `P`, `Mx_3`, `My_2`, `Vy_2`, `Vx_3`) y
   puede sobrescribir cualquier dato del miembro.
-- **Varios perfiles:** cada combinación puede llevar su propio `section_name` (`multi_member.json`).
 - **Segundo orden:** Pr y Mr deben venir de un análisis de segundo orden (capítulo C, decisión DH-3), salvo con
   `composite.second_order`.
 
 ```json
 {
+  "classification": {"member_role": "column", "seismic_level": "special", "system": "SMF"},
   "section_name": "W14X90",
   "material": "ASTM A572 Gr 50",
   "flexure": {"tension_flange_holes": false},
@@ -40,6 +40,7 @@ Ejes y signos de ETABS ([detalle](../axes.md)):
 
 | Campo | Descripción |
 | --- | --- |
+| `classification` | Obligatoria en toda entrada JSON ([detalle](#clasificación-del-miembro)): `member_role`, `seismic_level` y `system`. |
 | `section_name` | Nombre del catálogo `src/structurelab_hfs/data/sections.xlsx` (base AISC v16 métrica + PTE), o un nombre libre con `custom_section` o con un compuesto que construye su sección (`wall`, `c_wall`, `box`, `coupling_beam`). |
 | `material` | Nombre de un acero de `src/structurelab_hfs/data/Materiales.xlsx`, por ejemplo `"ASTM A36"`; de él salen Fy y Fu. Un JSON no admite Fy ni Fu numéricos, ni un nombre que no esté en el catálogo. Las barras (`Fysr`) y los pernos (`Fu`) se indican en su propio bloque. |
 | `P` | Fuerza axial requerida de la combinación LRFD (kN). `> 0` es tracción (capítulo D) y `< 0` compresión (capítulo E). |
@@ -47,26 +48,29 @@ Ejes y signos de ETABS ([detalle](../axes.md)):
 | `Vy_2`, `Vx_3` | Cortantes requeridos (kN), capítulo G. `Vy_2` va a lo largo de y (eje 2), acompaña a `Mx_3` y lo toma el alma. `Vx_3` va a lo largo de x (eje 3) y acompaña a `My_2` ([detalle](../chapter-g.md)). |
 | `lengths.Lx_3/Ly_2/Lz_1` | Longitudes no arriostradas para pandeo respecto de x, de y y torsional, por condición (`ultimate`, `construction`). Obligatorias en compresión. |
 | `factors.Kx_3/Ky_2/Kz_1` | Factores K (1 por defecto). `xa_3` y `ya_2` son el desplazamiento del arriostramiento respecto del centro de corte (E4(d)/(e)). |
-| `tension` | Datos de tracción, que aporta el usuario: `An` (área neta, B4.3b, mm²), `U` (Tabla D3.1) y, opcional, `fabricated_length` (nota de D1). |
+| `tension` | Datos de tracción, que aporta el usuario: `An` (área neta, B4.3b, mm²) o `An_Ag` (relación An/Ag, 0 < An/Ag ≤ 1, con An = (An/Ag)·Ag de cada perfil; obligatoria en diseño), uno solo; `U` (Tabla D3.1) y, opcional, `fabricated_length` (nota de D1). |
 | `heel` | Ángulos con flexión: `axis_2` y `axis_3` (`+`/`-`) dicen a qué lado de cada eje queda el talón. En ángulos dobles, `axis_2` es el lado del dorso. Junto con el signo de los momentos define la parte comprimida. |
 | `single_angle_e5` | Ángulos simples comprimidos sin momentos: configuración E5(a)/(b), ala conectada, `L` entre puntos de trabajo y las condiciones E5(1)–(3). Fuera de E5 se omite: la excentricidad se da como `Mx_3` y `My_2`, que H2 combina en los ejes principales. |
 | `double_angle_e6` | Obligatorio en ángulos dobles (E6.1): `connectors` (`snug_tight`, `welded`, `pretensioned`), separación `a` entre conectores (mm) y `end_connection_welded_or_pretensioned`. El contacto o los separadores se leen del nombre AISC (`2L4X4X1/4` frente a `2L4X4X1/4X3/4`). |
 | `condition` | Condición de la combinación: `ultimate` (por defecto), `construction` (acero solo; solo Mu y Vu) o `fire` (con `fire`). |
 | `fire` | Temperaturas de una combinación de incendio (°C, Apéndice 4, 4.2.4d): siempre `steel_temperature` y, según el miembro, `concrete_temperature` o su perfil y `bar_temperature`. Cada material presente es obligatorio ([detalle](../appendix-4.md)). |
-| `serviceability` | Deflexiones: `actual_span`, `effective_span` (la L de los límites), `deflections` y `limit_divisors` con `live_short`, `dead_short` y `total_long`. Exceder L/n se reporta pero no cambia el estado. |
+| `serviceability` | Deflexiones: `actual_span`, `effective_span` (la L de los límites), `deflections` y `limit_divisors` con `live_short`, `dead_short` y `total_long`. Opcional `reference_section` (obligatorio en diseño): el perfil del catálogo con el que se calcularon; cada perfil las escala por Ix_ref/Ix (flexión elástica respecto del eje 3). Exceder L/n se reporta pero no cambia el estado. |
 | `flexure` | `Cb` (1.0 si se omite). Lb sale de `lengths`: en el eje x es min(Ly_2, Lz_1) y en el eje y, min(Lx_3, Lz_1). `tension_flange_holes` es obligatorio en I y canales en el eje x; `Afn` en mm². En ángulos simples, `lateral_torsional_restraint` (`none`, `at_max_moment`, `continuous`; ejes geométricos). `tension_cb_amplification` (H1.2) es opcional. |
 | `shear` | `Lv` (mm, opcional; PTE redondos, G5-2a) y `panel` (`interior`/`end`, obligatorio con rigidizadores y a/h ≤ 3: G2.2 o G2.3). |
 | `stiffeners` | Rigidizadores transversales del alma de I y canales: `a`, `b`, `t`, `arrangement` (`pair`/`single`), `material` (nombre del catálogo) y, para el panel extremo, `end` (`b`, `t`, `arrangement`, `e`). Activan kv de G2-5, el campo de tensión y los requisitos de G2.4 ([detalle](../chapter-g.md)). |
 | `custom_section` | `SOLID_RECTANGULAR` (`H`, `B`), `SOLID_CIRCULAR` (`diameter`) o `I_BUILT_UP`, una I armada soldada con `d`, `tw`, `flange_plus2` y `flange_minus2` (`b` y `t` de las alas de las caras +2 y −2). Sus propiedades salen de las placas ([F4 y F5](../chapter-f.md)). |
 | `tau_b` | Solo miembros compuestos ([compuestos.md](compuestos.md)). En los de acero, τb es siempre 1.0 (C2.3(c)) y otro valor se rechaza. |
 | `composite` | Capítulo I ([compuestos.md](compuestos.md)). |
+| `quantities` | Opcional en verificación, obligatorio en diseño: `length` (longitud del miembro, mm), para el peso y el área superficial. Un perfil del catálogo usa sus columnas `W` (kg/m) y `PB` (perímetro a pintar, mm); si el catálogo no las trae, es un error. Una sección definida en la entrada (`custom_section`, muros, cajones) declara además `weight_per_m` (kg/m) y `perimeter` (mm), que un perfil del catálogo no admite. |
+| `cost` | Opcional en verificación, obligatorio en diseño; requiere `quantities`. `currency` (texto, p. ej. `COP`), `steel_per_kg`, `surface_treatment_per_m2`, `anticorrosive_per_m2` y `finish_per_m2`. |
 
 ## Salida
 
-`python -m structurelab_hfs.run <entrada.json>` imprime el resultado en JSON. Las opciones `--output`, `--report` y
-`--pdf` lo escriben en un archivo: con ruta, en esa ruta; sin ella, en `results/` con la estructura de carpetas de
-`examples/`. Por ejemplo, `results/aisc_360_22/acero/laminados/w_shape/w_shape.json`, `.txt` y `.pdf`; una entrada fuera
-de `examples/` va a `results/<nombre>/`.
+`python -m structurelab_hfs.run <entrada.json>` escribe el resultado en JSON y la memoria en texto y PDF en `results/`,
+con la estructura de carpetas de `examples/`: por ejemplo, `results/aisc_360_22/acero/W_IPE_HEA_HEB/w_shape/w_shape.json`,
+`.txt` y `.pdf`. Una entrada fuera de `examples/` va a `results/<nombre>/`. El resultado no se imprime: la consola solo
+muestra las rutas escritas. Con `--output`, `--report` o `--pdf` se escribe solo lo pedido, en `results/` o en la ruta
+indicada.
 
 ### Resultado
 
@@ -88,7 +92,7 @@ de `examples/` va a `results/<nombre>/`.
 
 Una memoria por miembro, no por combinación: cada revisión muestra la combinación de mayor DCR y dice cuál es.
 
-- **Capítulos (siempre once):**
+- **Capítulos (siempre doce):**
   1. propiedades de los materiales;
   2. propiedades geométricas (geometría y rigideces elásticas, efectivas y para método directo);
   3. solicitaciones (últimas, construcción, incendio y deflexiones);
@@ -99,9 +103,12 @@ Una memoria por miembro, no por combinación: cada revisión muestra la combinac
   8. cortante;
   9. flexión;
   10. torsión;
-  11. índices DCR, con la interacción de I5 y el diagrama de interacción de los compuestos.
+  11. índices DCR, con la interacción de I5 y el diagrama de interacción de los compuestos;
+  12. peso, área superficial y costo del perfil (datos de oficina, no de la norma).
 
   Cortante y flexión se dan en construcción, últimas e incendio, respecto de los ejes X e Y.
+- **Primera hoja:** el resultado, el DCR de cada revisión y, con `quantities` y `cost`, el costo del perfil con su peso y
+  su área superficial.
 - **Requerimientos:** un requerimiento obligatorio que no se cumple impide el PASS.
 - **Lo que no se calcula:** lo que no corresponde al miembro dice «No aplica»; lo que el programa no calcula dice «Falta
   implementación».
@@ -109,6 +116,77 @@ Una memoria por miembro, no por combinación: cada revisión muestra la combinac
   de referencia.
 - **PDF:** necesita el extra `pdf` (`pip install -e ".[pdf]"`, incluido en `dev`). Usa una fuente Unicode del sistema
   (DejaVu Sans, Segoe UI o Arial) para φ, λ y Σ; sin ella, usa Helvetica con los símbolos escritos en letras.
+
+## Clasificación del miembro
+
+Obligatoria en toda entrada JSON, de verificación o de diseño (decisión del usuario, 2026-12-01). Por ahora solo se valida
+y se reporta en la primera hoja de la memoria: no cambia ninguna resistencia. Servirá para los criterios prescriptivos de
+AISC 341-22, que no están programados.
+
+| Campo | Valores |
+| --- | --- |
+| `member_role` | `beam`, `column`, `brace`, `link` (enlace de EBF), `collector`, `truss_chord`, `truss_web`, `purlin`, `girt`, `wall`, `coupling_beam` |
+| `seismic_level` | `special` (especial, DES), `intermediate` (intermedio o moderado, DMO), `ordinary` (ordinario, DMI), `none` (sin requisitos sísmicos) |
+| `system` | Acero: `SMF`, `IMF`, `OMF`, `STMF`, `SCBF`, `OCBF`, `EBF`, `BRBF`, `SPSW`. Compuestos: `C-SMF`, `C-IMF`, `C-OMF`, `C-SCBF`, `C-OCBF`, `C-EBF`, `C-BRBF`, `C-SPW`, `C-PSW/CF`. Además `NOT_DETAILED` (sistema no detallado sísmicamente, R = 3) y `GRAVITY` (miembro fuera del sistema de resistencia sísmica) |
+
+- **Coherencia:** el nivel debe ser el del sistema.
+  - Especial: SMF, STMF, SCBF, EBF, BRBF, SPSW y sus compuestos, C-SPW y C-PSW/CF.
+  - Intermedio: IMF y C-IMF.
+  - Ordinario: OMF, OCBF, C-OMF y C-OCBF.
+  - `none`: NOT_DETAILED.
+  - `GRAVITY` admite cualquier nivel, el del edificio.
+- **Error:** una combinación incoherente, o la falta de la clasificación, se rechaza (`CLASSIFICATION_REQUIRED`).
+- **API de Python:** construir `SteelCase` directamente no la exige.
+
+## Peso, área superficial y costo
+
+No son norma y nunca cambian el estado (decisiones del usuario, 2026-12-01).
+
+- **Peso** = W·L, con `W` (kg/m) del catálogo y L = `quantities.length`.
+- **Área superficial** = PB·L, con `PB`, el perímetro de AISC para pintura; no incluye los extremos.
+- **Costo** = peso × `steel_per_kg` + área × (`surface_treatment_per_m2` + `anticorrosive_per_m2` + `finish_per_m2`),
+  cada concepto por separado en el capítulo 12.
+- **Datos que faltan:** sin `PB` o `W` en el catálogo, pedir cantidades es un error (`QUANTITIES_DATA_MISSING`), nunca un
+  valor supuesto. Hoy no traen `PB` las hojas `2L`, `PTE_RECT` y `PTE_RED`. En un miembro compuesto solo cuenta el acero del
+  perfil.
+
+## Diseño
+
+Un archivo de diseño es uno de verificación sin `section_name` y con `design`. Propone las N opciones más baratas de una
+hoja del catálogo que cumplen (PASS) todas las combinaciones; no tiene fórmulas propias: cada opción se verifica igual que
+un archivo de verificación.
+
+```json
+{
+  "design": {"family": "W_IPE_HEA_HEB", "options": 3},
+  "material": "ASTM A572 Gr 50",
+  "flexure": {"tension_flange_holes": false, "Cb": 1.14},
+  "lengths": {"ultimate": {"Lx_3": 8000, "Ly_2": 2000, "Lz_1": 2000}},
+  "quantities": {"length": 8000},
+  "cost": {"currency": "COP", "steel_per_kg": 6500, "surface_treatment_per_m2": 9000,
+           "anticorrosive_per_m2": 18000, "finish_per_m2": 14000},
+  "cases": [{"name": "Combinación 1", "Mx_3": 320, "Vy_2": 160}]
+}
+```
+
+- **`design.family`:** el nombre de una hoja de `sections.xlsx`: `W_IPE_HEA_HEB`, `C`, `L`, `2L`, `PTE_RECT` o `PTE_RED`.
+  Hoy solo se pueden diseñar las que traen `PB` (W, C y L).
+- **`design.options`:** cuántas opciones (N); sale una memoria por opción.
+- **Orden de búsqueda:** primero los perfiles usualmente disponibles (columna `disponibilidad` del catálogo, `Disponible` o
+  `No disponible`), del más barato al más caro. Solo si no hay N disponibles que cumplan, se completa con los usualmente no
+  disponibles, también por costo. La búsqueda para en cuanto tiene N opciones.
+- **Datos que dependen del perfil:** se declaran de forma que valgan para todos los candidatos.
+  - La tracción usa `tension.An_Ag`; se rechaza `An` en mm².
+  - Las deflexiones llevan `serviceability.reference_section`, el perfil con el que salieron del análisis; cada
+    candidato las escala por Ix_ref/Ix.
+  - Los demás datos (longitudes de construcción, combinaciones de construcción e incendio, `flexure`, E5/E6) se
+    declaran igual que en una verificación.
+- **Lo que no admite:** `section_name`, `custom_section` y los compuestos que construyen su sección (`box`, `wall`,
+  `c_wall`, `coupling_beam`). `quantities` y `cost` son obligatorios.
+- **Salida:** `results/<carpetas>/<nombre>/<nombre>.json` con el resumen (`requested`, `found`, `evaluated`, `candidates` y
+  cada opción con su perfil, disponibilidad, costo y resultado completo), y una memoria por opción,
+  `<nombre>_opcion<k>_<perfil>.txt` y `.pdf`. La primera hoja de cada memoria dice qué opción es y si el perfil es
+  usualmente disponible. Si ningún perfil cumple, el resumen sale con `found = 0`, sin memorias, y la consola lo avisa.
 
 ## Desde Python
 

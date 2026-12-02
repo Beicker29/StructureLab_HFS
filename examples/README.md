@@ -7,18 +7,23 @@ Dos copias de cada ejemplo:
 
 - **Para iterar**: los archivos de cada carpeta. Se pueden cambiar libremente para probar perfiles, cargas o datos: ninguna
   prueba los lee.
-- **Para las pruebas**: `pruebas/` dentro de cada carpeta, una copia congelada que leen las pruebas y la CI
+- **Diseños**: los `diseno_*.json` proponen las N opciones más baratas de una hoja del catálogo, con una memoria cada una;
+  los demás son verificaciones de un perfil dado.
+- **Para las pruebas**: `pruebas/` dentro de cada carpeta, una copia congelada que leen las pruebas, la CI y las huellas
   (`tests/frozen_examples.py`). Solo cambia con un cambio de cálculo o de formato registrado.
 
 ```text
 examples/
 └── aisc_360_22/             ANSI/AISC 360-22, LRFD
-    ├── acero/
-    │   ├── laminados/       W y canal; varios perfiles en un archivo
-    │   ├── armados/         I armadas soldadas (F4, F5) y almas con rigidizadores (G2.2, G2.3)
-    │   ├── tubulares/       PTE rectangulares (compacto y esbelto) y redondos
-    │   ├── angulos/         ángulo simple y doble
-    │   └── macizos/         barra rectangular
+    ├── acero/               una carpeta por hoja de sections.xlsx, más armados y macizos
+    │   ├── W_IPE_HEA_HEB/   perfiles W (también IPE, HEA, HEB)
+    │   ├── C/               canales
+    │   ├── L/               ángulo simple
+    │   ├── 2L/              ángulo doble
+    │   ├── PTE_RECT/        PTE rectangulares (compacto y esbelto)
+    │   ├── PTE_RED/         PTE redondos
+    │   ├── armados/         I armadas soldadas (F4, F5) y almas con rigidizadores (G2.2, G2.3); sin hoja en el catálogo
+    │   └── macizos/         barra rectangular definida en la entrada; sin hoja en el catálogo
     └── compuestos/
         ├── rellenos/        PTE y cajones rellenos: con barras, alta resistencia, método 2, factor de forma
         ├── embebidos/       W embebido, anclaje (I8.3) y segundo orden (Apéndice 8.1)
@@ -27,16 +32,19 @@ examples/
 ```
 
 Las salidas van a `results/`, con la misma estructura de carpetas y una carpeta con el nombre de cada ejemplo:
-`results/aisc_360_22/acero/laminados/w_shape/w_shape.json`, `.txt` y `.pdf`. `results/` es salida generada e ignorada por
+`results/aisc_360_22/acero/W_IPE_HEA_HEB/w_shape/w_shape.json`, `.txt` y `.pdf`. `results/` es salida generada e ignorada por
 Git; el motor nunca la lee. Los comandos se corren desde la raíz del repositorio, con el entorno activado (en VS Code se
 activa solo al abrir una terminal).
 
 | Carpeta | Instructivo |
 | --- | --- |
-| `aisc_360_22/acero/laminados` | [LEEME.md](aisc_360_22/acero/laminados/LEEME.md) |
+| `aisc_360_22/acero/W_IPE_HEA_HEB` | [LEEME.md](aisc_360_22/acero/W_IPE_HEA_HEB/LEEME.md) |
+| `aisc_360_22/acero/C` | [LEEME.md](aisc_360_22/acero/C/LEEME.md) |
+| `aisc_360_22/acero/L` | [LEEME.md](aisc_360_22/acero/L/LEEME.md) |
+| `aisc_360_22/acero/2L` | [LEEME.md](aisc_360_22/acero/2L/LEEME.md) |
+| `aisc_360_22/acero/PTE_RECT` | [LEEME.md](aisc_360_22/acero/PTE_RECT/LEEME.md) |
+| `aisc_360_22/acero/PTE_RED` | [LEEME.md](aisc_360_22/acero/PTE_RED/LEEME.md) |
 | `aisc_360_22/acero/armados` | [LEEME.md](aisc_360_22/acero/armados/LEEME.md) |
-| `aisc_360_22/acero/tubulares` | [LEEME.md](aisc_360_22/acero/tubulares/LEEME.md) |
-| `aisc_360_22/acero/angulos` | [LEEME.md](aisc_360_22/acero/angulos/LEEME.md) |
 | `aisc_360_22/acero/macizos` | [LEEME.md](aisc_360_22/acero/macizos/LEEME.md) |
 | `aisc_360_22/compuestos/rellenos` | [LEEME.md](aisc_360_22/compuestos/rellenos/LEEME.md) |
 | `aisc_360_22/compuestos/embebidos` | [LEEME.md](aisc_360_22/compuestos/embebidos/LEEME.md) |
@@ -47,6 +55,6 @@ Todos los ejemplos (sin `pruebas/`):
 
 ```powershell
 Get-ChildItem examples -Recurse -Filter *.json | Where-Object { $_.DirectoryName -notlike '*pruebas*' } | ForEach-Object {
-    python -m structurelab_hfs.run $_.FullName --output --report --pdf | Out-Null
+    python -m structurelab_hfs.run $_.FullName | Out-Null
 }
 ```

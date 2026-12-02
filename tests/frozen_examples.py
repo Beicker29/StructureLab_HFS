@@ -18,3 +18,8 @@ def frozen(name: str) -> Path:
 def frozen_all(pattern: str = "*.json") -> list[Path]:
     """Every frozen example."""
     return sorted(EXAMPLES.glob(f"**/pruebas/{pattern}"))
+
+
+def frozen_verifications() -> list[Path]:
+    """Every frozen verification: the design examples (with a design block) go through tests/test_design.py."""
+    return [path for path in frozen_all() if '"design"' not in path.read_text(encoding="utf-8")]

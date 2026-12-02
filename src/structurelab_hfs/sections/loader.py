@@ -68,7 +68,11 @@ COLUMNS = {
     "h_tw_ratio": "h/tw",
     "h_tdes_ratio": "h/tdes",
     "d_t_ratio": "D/t",
+    "weight": "W",
+    "perimeter": "PB",
 }
+AVAILABILITY = "disponibilidad"   # column added by the user's office: Disponible / No disponible
+AVAILABILITY_VALUES = {"DISPONIBLE": True, "NO DISPONIBLE": False}
 
 # AISC v16 metric database units: 10^6 mm4 (Ix, Iy, Iw, Iz), 10^3 mm4 (J), 10^3 mm3 (S, Z), 10^9 mm6 (Cw).
 SCALE = {"ix": 1e6, "iy": 1e6, "iw": 1e6, "iz": 1e6, "j": 1e3, "cw": 1e9, "sx": 1e3, "sy": 1e3, "zx": 1e3, "zy": 1e3,
@@ -90,6 +94,15 @@ def _number(value, *, section, field, row, scale):
     except (TypeError, ValueError, PydanticValidationError) as exc:
         raise CatalogSchemaError("El valor del catálogo debe ser un número finito.",
                                  details={"section": section, "field": field, "value": repr(value), "row": row}) from exc
+
+
+def _availability(value, *, section, row) -> bool:
+    """Disponible or No disponible; any other value (also empty) is a catalog error, nothing is assumed."""
+    key = str(value).strip().upper() if value is not None else ""
+    if key not in AVAILABILITY_VALUES:
+        raise CatalogSchemaError("La disponibilidad del catálogo debe ser 'Disponible' o 'No disponible'.",
+                                 details={"section": section, "row": row, "value": repr(value)})
+    return AVAILABILITY_VALUES[key]
 
 
 def _derive_ratios(values: dict, family: str) -> None:
@@ -137,6 +150,8 @@ def load_sections_from_excel(filepath: str | Path) -> list[Section]:
             if values["area"] is None:
                 raise CatalogSchemaError("Falta el área A, obligatoria.", details={"section": name, "row": row_number})
             _derive_ratios(values, family)
+            if AVAILABILITY in headers:
+                values["available"] = _availability(row[headers.index(AVAILABILITY)], section=name, row=row_number)
             try:
                 sections.append(Section(
                     name=name, type=family,

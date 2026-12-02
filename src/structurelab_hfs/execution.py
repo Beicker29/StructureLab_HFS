@@ -5,6 +5,7 @@ No filesystem access; a future web API calls execute_payload directly.
 import copy
 from typing import cast
 
+from .domain.quantities import member_quantities
 from .engine import SteelDesignEngine
 from .errors import ValidationError
 from .materials import material_by_name
@@ -28,7 +29,10 @@ def _merge(base: dict, override: dict) -> dict:
 
 
 def _case(data: dict) -> SteelCase:
-    """A JSON input names its material; Fy and Fu come from src/structurelab_hfs/data/Materiales.xlsx."""
+    """A JSON input names its material (Fy and Fu come from src/structurelab_hfs/data/Materiales.xlsx) and its classification."""
+    if "classification" not in data:
+        raise ValidationError("Declare classification: member_role, seismic_level y system (obligatoria en toda entrada JSON).",
+                              code="CLASSIFICATION_REQUIRED")
     if "material" in data:
         data = {**data, "material": material_by_name(data["material"])}
     stiffeners = data.get("stiffeners")
@@ -53,6 +57,8 @@ def prepare_cases(payload: dict) -> list[tuple[str | None, SteelCase]]:
 def execute_payload(payload: dict, engine: SteelDesignEngine) -> list[tuple[str | None, SteelCase, DesignResult]]:
     """Run every case; returns (name or None, validated input case, result)."""
     executions = [(tag, case, engine.run(case)) for tag, case in prepare_cases(payload)]
+    for _, case, result in executions:
+        result.quantities = member_quantities(case, engine.section_for(case))
     for group in member_groups(executions):
         _require_construction_case(group)
     return executions

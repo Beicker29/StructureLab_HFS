@@ -38,3 +38,9 @@ class SectionRepository:
                 },
             )
         return records[0].model_copy(deep=True) if records else None
+
+    def sheet(self, name: str) -> list[Section]:
+        """The shapes of one catalog sheet (a family, e.g. W_IPE_HEA_HEB) whose identity is unique, in catalog order."""
+        found = [records[0] for records in self._sections.values()
+                 if len(records) == 1 and records[0].source is not None and records[0].source.sheet.strip() == name]
+        return [record.model_copy(deep=True) for record in sorted(found, key=lambda r: r.source.row)]   # type: ignore[union-attr]

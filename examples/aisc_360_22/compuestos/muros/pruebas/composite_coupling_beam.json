@@ -1,4 +1,5 @@
 {
+  "classification": {"member_role": "coupling_beam", "seismic_level": "special", "system": "C-PSW/CF"},
   "section_name": "VIGA-ACOPLE",
   "material": "ASTM A572 Gr 50",
   "serviceability": {

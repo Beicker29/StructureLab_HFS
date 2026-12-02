@@ -78,6 +78,11 @@ class Section(InputModel):
     h_tdes_ratio: NonNegativeNumber | None = Field(None, alias="h/tdes", description="h/tdes slenderness")
     d_t_ratio: NonNegativeNumber | None = Field(None, alias="D/t", description="D/t slenderness")
 
+    # Quantities (not AISC 360): weight and paint perimeter of the catalog, and whether the shape is usually available
+    weight: NonNegativeNumber | None = Field(None, alias="W", description="Nominal weight (kg/m), catalog column W")
+    perimeter: NonNegativeNumber | None = Field(None, alias="PB", description="Shape perimeter for paint (mm), catalog column PB")
+    available: bool | None = Field(None, description="Usually available on the market: catalog column disponibilidad")
+
     model_config = ConfigDict(populate_by_name=True)
 
 

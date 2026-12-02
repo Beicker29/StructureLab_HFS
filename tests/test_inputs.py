@@ -1,5 +1,6 @@
 """Input contract: invalid or ambiguous cases are rejected before any calculation."""
 import pytest
+from conftest import CLASSIFICATION
 from pydantic import ValidationError
 
 from structurelab_hfs.errors import SteelDesignError
@@ -57,7 +58,7 @@ CATALOG = {"ASTM A572 Gr 50": (345, 448), "ASTM A36": (248, 410), "ASTM A709 Gr 
 
 @pytest.mark.parametrize("name, values", CATALOG.items())
 def test_json_material_is_a_name_of_the_catalog(name, values):
-    (_, case), = prepare_cases({"section_name": "W14X90", "material": name, "Vy_2": 1})
+    (_, case), = prepare_cases({**CLASSIFICATION, "section_name": "W14X90", "material": name, "Vy_2": 1})
     assert (case.material.Fy, case.material.Fu) == values and case.material.name == name
 
 
@@ -76,18 +77,19 @@ def test_catalog_has_exactly_the_expected_materials():
 )
 def test_json_rejects_other_materials_and_numeric_values(material, code):
     with pytest.raises(SteelDesignError) as error:
-        prepare_cases({"section_name": "W14X90", "material": material, "Vy_2": 1})
+        prepare_cases({**CLASSIFICATION, "section_name": "W14X90", "material": material, "Vy_2": 1})
     assert error.value.code == code
 
 
 def test_a_load_case_can_name_another_material():
     cases = prepare_cases(
-        {"section_name": "W14X90", "material": "ASTM A36", "cases": [{"Vy_2": 1}, {"Vy_2": 1, "material": "ASTM A572 Gr 50"}]}
+        {**CLASSIFICATION, "section_name": "W14X90", "material": "ASTM A36",
+         "cases": [{"Vy_2": 1}, {"Vy_2": 1, "material": "ASTM A572 Gr 50"}]}
     )
     assert [c.material.Fy for _, c in cases] == [248, 345]
 
 
 def test_a_named_material_meets_the_row_of_table_a31(engine):
-    (_, case), = prepare_cases({"section_name": "W14X90", "material": "ASTM A36", "Vy_2": 1})
+    (_, case), = prepare_cases({**CLASSIFICATION, "section_name": "W14X90", "material": "ASTM A36", "Vy_2": 1})
     row = next(r for r in engine.run(case).requirements["materials"] if r["provision"] == "A3.1a")
     assert row["status"] == "cumple" and row["value"] == "ASTM A36"

@@ -4,6 +4,10 @@
 
 - El repositorio implementa los capítulos D, E, F, G, H (H1, H2 en ángulos simples, H4) e I (etapas 1 y 2), con los Apéndices 2, 4 (método simple, 4.2.4d) y 8.1, de ANSI/AISC 360-22, solo LRFD (no añadir ASD), y contenidos de las Design Guides 6 y 38 que no son norma. Los demás
   se reincorporan en el orden de la [hoja de ruta](docs/ROADMAP.md), uno por vez.
+- El diseño (`design.py`: búsqueda de perfiles por costo en una hoja del catálogo) y el peso, área superficial y costo
+  (`domain/quantities.py`) no son norma: no tienen fórmulas de resistencia propias y nunca cambian el estado.
+- La clasificación del miembro (`classification`: tipo, nivel sísmico y sistema de AISC 341-22) es obligatoria en toda
+  entrada JSON y solo se reporta; los criterios de AISC 341 no están en el alcance hasta que la hoja de ruta los incorpore.
 - Fuente normativa: `a360-22w.pdf` y las erratas (PDF locales en `references/`, ignorada por Git; no versionar PDF). Las Design Guides y los Design Examples sirven para
   contrastar e interpretar, no son norma ([guías](docs/design-guides.md)). Alcance,
   decisiones y consultas abiertas: [D](docs/chapter-d.md), [E](docs/chapter-e.md), [F](docs/chapter-f.md),
@@ -39,7 +43,7 @@
 
 ## Ejemplos, formatos y salidas
 
-- Ejemplos en `examples/<norma>/<acero|compuestos>/<tipología>/`, cada carpeta con su `LEEME.md` (ejemplos y comandos)
+- Ejemplos en `examples/<norma>/acero/<hoja de sections.xlsx>/` (`armados/` y `macizos/` para secciones sin hoja) y `examples/<norma>/compuestos/<tipología>/`, cada carpeta con su `LEEME.md` (ejemplos y comandos)
   y su copia congelada en `pruebas/`; índice en [examples/README.md](examples/README.md).
 - Las pruebas y la CI leen solo `pruebas/` (`tests/frozen_examples.py`). Los ejemplos de trabajo son del
   usuario: no se corrigen para hacer pasar una prueba.

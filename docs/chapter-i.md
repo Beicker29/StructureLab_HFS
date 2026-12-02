@@ -218,7 +218,7 @@ ejemplos de AISC Design Guide 6 y 38, incluidos los muros, en [design-guides.md]
   obligatorio y la separación declarada, no derivada de `count`. Por I8.1, I8.3 no aplica a vigas: sigue disponible en `composite.anchor` para
   rellenos, embebidos y muros, y el ejemplo `composite_anchor.json` se retiró (lo muestra `composite_encased.json`).
 - **DI-27** Ejemplos (indicación del usuario, 2026-10-31): perfiles de acero, viga compuesta, rellenos, cajón y embebido llevan deflexiones y un case de construcción; la viga de
-  acoplamiento, solo deflexiones; los muros y `multi_member`, ninguno. Sus valores son ilustrativos. La construcción de módulos de muro vacíos da INCOMPLETO: el Capítulo F no cubre esas secciones.
+  acoplamiento, solo deflexiones; los muros, ninguno. Sus valores son ilustrativos. La construcción de módulos de muro vacíos da INCOMPLETO: el Capítulo F no cubre esas secciones.
 - **DI-26** Casos por condición (indicación del usuario, 2026-10-31): cada case declara `condition` (`ultimate`, `construction`, `fire`). Construcción: acero solo, con sus
   longitudes, Mu y Vu únicamente. Incendio: Apéndice 4, 4.2.4d, con `fire` ([detalle](appendix-4.md)). Deflexiones (`serviceability`): datos del
   usuario frente a L/n con la luz efectiva; exceder un límite se reporta y no cambia el estado. Una sola memoria por sección, con el case de mayor DCR en cada revisión.

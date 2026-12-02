@@ -33,6 +33,8 @@ documento de su capítulo. Todas las salidas incluyen el resultado en JSON y la 
 | Compuestos rellenos y embebidos | I2 a I5, barras internas, Apéndice 2, anclajes (I8.3), segundo orden (Apéndice 8.1) e incendio | [compuestos](docs/formatos/compuestos.md) |
 | Vigas compuestas | Flexión positiva y negativa, cortante, conectores, construcción, deflexiones e incendio | [compuestos](docs/formatos/compuestos.md) |
 | Muros de placas, muros en C y vigas de acoplamiento | I2.3, I3.5, I4 e I5(c); Guía 38 para los muros en C y las vigas de acoplamiento | [compuestos](docs/formatos/compuestos.md) |
+| Diseño de perfiles del catálogo (hojas W_IPE_HEA_HEB, C y L) | Las N opciones más baratas que cumplen, primero las usualmente disponibles, con una memoria cada una | [diseño](docs/formatos/acero.md#diseño) |
+| Peso, área superficial y costo | En toda memoria (capítulo 12 y primera hoja), con `quantities` y `cost`; no es norma | [costo](docs/formatos/acero.md#peso-área-superficial-y-costo) |
 
 ## Instalación
 
@@ -50,16 +52,16 @@ terminal nueva (`.vscode/settings.json`); si la terminal ya estaba abierta, cié
 ## Uso
 
 ```powershell
-python -m structurelab_hfs.run <entrada.json> --output --report --pdf
+python -m structurelab_hfs.run <entrada.json>
 ```
 
-Deja el resultado y las memorias en `results/`, con la misma estructura de `examples/` (sin opciones, el resultado se
-imprime en pantalla y no se escribe nada). `python -m structurelab_hfs.run --help` lista las opciones; los campos de
+Deja el resultado en JSON y la memoria en texto y PDF en `results/`, con la misma estructura de `examples/`; la
+consola solo muestra las rutas escritas. `python -m structurelab_hfs.run --help` lista las opciones; los campos de
 entrada y salida están en [docs/formatos/](docs/formatos/) y los comandos de cada ejemplo, en el `LEEME.md` de su carpeta.
 
 ## Ejemplos
 
-En [examples/](examples/README.md), por norma, acero o compuestos y tipología. Cada carpeta tiene un `LEEME.md` con sus
+En [examples/](examples/README.md), por norma; los de acero, por hoja de `sections.xlsx` (familia), y los compuestos, por tipología. Cada carpeta tiene un `LEEME.md` con sus
 ejemplos y sus comandos, y una copia congelada en `pruebas/`, la única que leen las pruebas y la CI. `results/` es salida
 generada y no se versiona.
 

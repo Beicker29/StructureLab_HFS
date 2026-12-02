@@ -1,4 +1,5 @@
 {
+  "classification": {"member_role": "brace", "seismic_level": "none", "system": "NOT_DETAILED"},
   "section_name": "BAR100X20",
   "custom_section": {
     "type": "SOLID_RECTANGULAR",

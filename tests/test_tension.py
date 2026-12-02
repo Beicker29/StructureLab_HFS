@@ -15,8 +15,8 @@ REFERENCE = json.loads((ROOT / "tests/fixtures/chapter_d/reference.json").read_t
 REL = 1e-12
 
 
-def tension_case(name, *, P=100, Fy=345, Fu=450, An=None, U=1.0, **extra):
-    tension = {"An": An, "U": U} if An is not None else None
+def tension_case(name, *, P=100, Fy=345, Fu=450, An=None, U=1.0, An_Ag=None, **extra):
+    tension = {"An": An, "U": U} if An is not None else {"An_Ag": An_Ag, "U": U} if An_Ag is not None else None
     return SteelCase(tau_b=1.0, section_name=name, material={"Fy": Fy, "Fu": Fu}, P=P,
                      tension=tension, **extra)
 
@@ -24,8 +24,8 @@ def tension_case(name, *, P=100, Fy=345, Fu=450, An=None, U=1.0, **extra):
 @pytest.mark.parametrize("case_id", sorted(REFERENCE))
 def test_catalog_profiles_match_independent_calculation(engine, case_id):
     ref = REFERENCE[case_id]
-    result = engine.run(tension_case(ref["section"], Fy=ref["Fy"], Fu=ref["Fu"], An=float(ref["An"]),
-                                     U=float(ref["U"])))
+    net = {"An": float(ref["An"])} if "An" in ref else {"An_Ag": float(ref["An_Ag"])}
+    result = engine.run(tension_case(ref["section"], Fy=ref["Fy"], Fu=ref["Fu"], U=float(ref["U"]), **net))
     t = result.tension
     assert result.chapter == "D" and result.family == ref["family"]
     for mode, expected in ref["modes"].items():

@@ -5,8 +5,8 @@ import subprocess
 import sys
 
 import pytest
-from conftest import CATALOG, calculation_report, steel_case
-from frozen_examples import frozen, frozen_all
+from conftest import CATALOG, CLASSIFICATION, calculation_report, steel_case
+from frozen_examples import frozen, frozen_verifications
 
 from structurelab_hfs.execution import execute_payload, load_engine, member_groups
 from structurelab_hfs.models import SteelCase
@@ -62,7 +62,7 @@ def test_cli_writes_report_and_pdf_only_on_request(tmp_path):
     assert text.count("# Memoria de cálculo") == 1 and "\f" not in text
     assert "Combinación 1 — compresión" in text and "Combinación 2 — tracción" in text
     assert (tmp_path / "m.pdf").read_bytes().startswith(b"%PDF")
-    assert json.loads(run.stdout)["status"] == "PASS"
+    assert run.stdout.splitlines() == ["m.txt", "m.pdf"] and sorted(p.name for p in tmp_path.iterdir()) == ["m.pdf", "m.txt"]
 
 
 def test_cli_default_report_location_is_ignored_results_folder(tmp_path):
@@ -70,7 +70,7 @@ def test_cli_default_report_location_is_ignored_results_folder(tmp_path):
                           "--sections", str(CATALOG), "--pdf", "--report", "--output"],
                          cwd=tmp_path, capture_output=True, text=True, encoding="utf-8")
     assert run.returncode == 0, run.stderr
-    folder = tmp_path / "results" / "aisc_360_22" / "acero" / "laminados" / "pruebas" / "w_shape"   # the folders of examples/
+    folder = tmp_path / "results" / "aisc_360_22" / "acero" / "W_IPE_HEA_HEB" / "pruebas" / "w_shape"   # the folders of examples/
     assert sorted(p.name for p in folder.iterdir()) == ["w_shape.json", "w_shape.pdf", "w_shape.txt"]
 
 
@@ -130,7 +130,7 @@ CHAPTERS = (
 
 def example_documents():
     engine = load_engine()
-    for path in frozen_all():
+    for path in frozen_verifications():
         for group in member_groups(execute_payload(json.loads(path.read_text(encoding="utf-8")), engine)):
             yield path.name, group
 
@@ -256,7 +256,10 @@ def member_text(engine, example):
 
 def test_one_report_per_member_however_many_load_cases(engine):
     assert [len(g) for g in member_text(engine, "w_shape.json")[0]] == [10]
-    assert [len(g) for g in member_text(engine, "multi_member.json")[0]] == [1, 1]
+    two_sections = {**CLASSIFICATION, "material": "ASTM A572 Gr 50", "lengths": {"ultimate": {"Lx_3": 3000, "Ly_2": 3000, "Lz_1": 3000}},
+                    "cases": [{"name": "a", "section_name": "W8X10", "P": -100},
+                              {"name": "b", "section_name": "W14X90", "P": -2000}]}
+    assert [len(g) for g in member_groups(execute_payload(two_sections, engine))] == [1, 1]   # one report per section
 
 
 def test_each_review_reports_the_case_with_the_largest_dcr(engine):
@@ -276,7 +279,8 @@ def test_each_review_reports_the_case_with_the_largest_dcr(engine):
 
 
 def test_a_load_case_without_strength_is_not_hidden_by_a_larger_dcr(engine):
-    data = {"section_name": "W14X90", "material": "ASTM A572 Gr 50", "flexure": {"tension_flange_holes": False}, "cases": [
+    data = {**CLASSIFICATION, "section_name": "W14X90", "material": "ASTM A572 Gr 50", "flexure": {"tension_flange_holes": False},
+            "cases": [
         {"name": "Con datos", "Mx_3": 100, "lengths": {"Lx_3": 3000, "Ly_2": 3000, "Lz_1": 3000}},
         {"name": "Sin datos", "Mx_3": 10}]}
     group = member_groups(execute_payload(data, engine))[0]

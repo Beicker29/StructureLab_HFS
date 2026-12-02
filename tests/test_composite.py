@@ -6,7 +6,7 @@ Expected values: tests/fixtures/chapter_i/reference.json from tests/oracles/chap
 import json
 
 import pytest
-from conftest import ROOT, calculation_report
+from conftest import CLASSIFICATION, ROOT, calculation_report
 
 from structurelab_hfs.codes.aisc_360_22 import composite as eq
 from structurelab_hfs.domain.compression import compression_strength
@@ -365,7 +365,8 @@ def test_negative_flexure_does_not_ask_for_anchor_detailing(engine):
 
 
 def test_unshored_beam_needs_a_construction_case(engine):
-    (_, _, result), = execute_payload({**beam(shored=False).model_dump(exclude_none=True), "material": "ASTM A572 Gr 50"}, engine)
+    (_, _, result), = execute_payload({**beam(shored=False).model_dump(exclude_none=True), **CLASSIFICATION,
+                                         "material": "ASTM A572 Gr 50"}, engine)
     assert result.check("flexure_x_3").status.value == "INCOMPLETE" and result.status.value == "INCOMPLETE"
     assert "I3.1b" in result.check("flexure_x_3").errors[-1]["provision"]
 
@@ -376,6 +377,7 @@ def construction_bundle(moment, shored=False):
         data.pop(field)
     return {
         **data,
+        **CLASSIFICATION,
         "material": "ASTM A572 Gr 50",
         "cases": [{"name": "Última", "Mx_3": 100}, {"name": "Vaciado", "condition": "construction", "Mx_3": moment, "Vy_2": 10}],
     }
@@ -390,6 +392,7 @@ def test_unshored_beam_fails_when_the_steel_section_is_short(engine):
 def test_construction_uses_the_steel_section_alone(engine):
     ref = REFERENCE_F["W-F2-inelastic-LTB"]             # W18X50, Lb = 4000 mm, independent calculation of Chapter F
     data = {
+        **CLASSIFICATION,
         "section_name": "W18X50",
         "material": "ASTM A572 Gr 50",
         "flexure": {"tension_flange_holes": False},

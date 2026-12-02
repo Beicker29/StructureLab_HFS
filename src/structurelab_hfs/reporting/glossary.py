@@ -425,3 +425,23 @@ def fmt(value) -> str:
     if value != 0 and (abs(value) >= 1e7 or abs(value) < 1e-3):
         return f"{value:.4e}"
     return f"{value:.3f}"
+
+
+MEMBER_ROLES = {"beam": "viga", "column": "columna", "brace": "arriostramiento", "link": "enlace de pórtico excéntrico",
+                "collector": "colector o puntal", "truss_chord": "cordón de cercha", "truss_web": "diagonal o montante de cercha",
+                "purlin": "correa de cubierta", "girt": "correa de fachada", "wall": "muro", "coupling_beam": "viga de acoplamiento"}
+SEISMIC_LEVELS = {"special": "especial (DES)", "intermediate": "intermedio o moderado (DMO)", "ordinary": "ordinario (DMI)",
+                  "none": "sin requisitos sísmicos"}
+SYSTEMS = {
+    "SMF": "pórtico especial resistente a momento", "IMF": "pórtico intermedio resistente a momento",
+    "OMF": "pórtico ordinario resistente a momento", "STMF": "pórtico especial resistente a momento con cerchas",
+    "SCBF": "pórtico especial arriostrado concéntricamente", "OCBF": "pórtico ordinario arriostrado concéntricamente",
+    "EBF": "pórtico arriostrado excéntricamente", "BRBF": "pórtico con riostras de pandeo restringido",
+    "SPSW": "muro especial de placa de acero", "C-SMF": "pórtico compuesto especial resistente a momento",
+    "C-IMF": "pórtico compuesto intermedio resistente a momento", "C-OMF": "pórtico compuesto ordinario resistente a momento",
+    "C-SCBF": "pórtico compuesto especial arriostrado concéntricamente",
+    "C-OCBF": "pórtico compuesto ordinario arriostrado concéntricamente", "C-EBF": "pórtico compuesto arriostrado excéntricamente",
+    "C-BRBF": "pórtico compuesto con riostras de pandeo restringido", "C-SPW": "muro compuesto especial de placa",
+    "C-PSW/CF": "muro compuesto de placas relleno de concreto", "NOT_DETAILED": "sistema no detallado sísmicamente (R = 3)",
+    "GRAVITY": "miembro de gravedad, fuera del sistema de resistencia sísmica",
+}

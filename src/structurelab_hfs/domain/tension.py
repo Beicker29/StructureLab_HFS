@@ -9,7 +9,7 @@ from typing import cast
 
 from ..codes.aisc_360_22 import tension as eq
 from ..errors import RuleNotImplementedError, incomplete_error
-from ..models import SteelCase
+from ..models import SteelCase, TensionBasis
 from ..sections.models import Section
 from .fire import steel_at_temperature, with_fire
 
@@ -29,13 +29,19 @@ def least_radius(section: Section) -> float | None:
     return min(radii) if radii else None
 
 
+def net_area(case: SteelCase, section: Section) -> float:
+    """An of B4.3b: the user's value, or (An/Ag)·Ag of this shape when the input gives the ratio (designs)."""
+    tension = cast(TensionBasis, case.tension)
+    return tension.An if tension.An is not None else cast(float, tension.An_Ag) * section.area
+
+
 def tension_strength(case: SteelCase, section: Section) -> dict:
     """Nominal and available tensile strength of one member (Chapter D)."""
     if case.tension is None:
         _incomplete("La tracción requiere tension: An (B4.3b) y U (Tabla D3.1).", section, ["tension.An", "tension.U"])
     if case.material.Fu is None:
         _incomplete("La rotura en tracción (D2-2) requiere Fu.", section, ["material.Fu"])
-    ag, an, u = section.area, case.tension.An, case.tension.U
+    ag, an, u = section.area, net_area(case, section), case.tension.U
     if not (isinstance(ag, (int, float)) and math.isfinite(ag) and ag > 0):
         _incomplete("La tracción requiere el área bruta Ag.", section, ["section.area"])
     if an > ag:
