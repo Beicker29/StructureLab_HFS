@@ -9,9 +9,10 @@ Las pruebas leen solo la copia congelada en `pruebas/`.
 | `Element Forces - Servicio.xlsx` | La misma tabla con 10 combinaciones de servicio. Todavía no se usa. |
 | `Combinaciones.xlsx` | Hoja `Combinaciones`: las 15 últimas y las 10 de servicio, con `Tipo` y `Usar`. |
 
-Plantillas que los usan, en `examples/aisc_360_22/acero/W_IPE_HEA_HEB/`:
+Plantillas que los usan (Cb de F1-1 por combinación y tramo, calculado con estos momentos):
 
 ```powershell
 python -m structurelab_hfs.run examples/aisc_360_22/acero/W_IPE_HEA_HEB/viga_etabs.json
 python -m structurelab_hfs.run examples/aisc_360_22/acero/W_IPE_HEA_HEB/diseno_viga_etabs.json
+python -m structurelab_hfs.run examples/aisc_360_22/acero/C/diseno_canal_etabs.json
 ```

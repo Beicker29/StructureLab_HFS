@@ -2,7 +2,7 @@
   "classification": {"member_role": "beam", "seismic_level": "none", "system": "GRAVITY"},
   "design": {"family": "W_IPE_HEA_HEB", "options": 3},
   "material": "ASTM A36",
-  "flexure": {"tension_flange_holes": false, "Cb": 1.0},
+  "flexure": {"tension_flange_holes": false},
   "lengths": {"ultimate": {"Lx_3": 2580, "Ly_2": 2580, "Lz_1": 2580}},
   "tension": {"An_Ag": 1.0, "U": 1.0},
   "quantities": {"fabricated_length": 2580},

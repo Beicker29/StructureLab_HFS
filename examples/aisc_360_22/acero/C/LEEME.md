@@ -5,6 +5,7 @@ Ejemplos de `examples/aisc_360_22/acero/C/`. Campos de entrada y salida: [docs/f
 | Ejemplo | Qué muestra |
 | --- | --- |
 | `channel.json` | Canal C15X50 con compresión (pandeo flexotorsional), tracción, flexión, construcción e incendio. |
+| `diseno_canal_etabs.json` | Plantilla de ETABS de diseño: 3 canales que cumplen las 460 estaciones del Unique Name 351, con arriostramiento a media luz (Cb de F1-1 por tramo). |
 | `diseno_canal.json` | Diseño: 3 opciones de una correa de cubierta (gravedad), L = 6 m, con flexión positiva y negativa (succión), construcción y deflexiones escaladas desde C10X15.3. |
 
 ## Comandos
@@ -13,6 +14,7 @@ Uno, con su resultado y sus memorias en `results/aisc_360_22/acero/C/<ejemplo>/`
 
 ```powershell
 python -m structurelab_hfs.run examples/aisc_360_22/acero/C/channel.json
+python -m structurelab_hfs.run examples/aisc_360_22/acero/C/diseno_canal_etabs.json
 python -m structurelab_hfs.run examples/aisc_360_22/acero/C/diseno_canal.json
 ```
 

@@ -111,6 +111,16 @@ class TensionBasis(InputModel):
         return self
 
 
+class CbFromMoments(InputModel):
+    """The moments of F1-1 that gave Cb, written by the ETABS import (|M3| of the diagram of one combination)."""
+    Mmax: PositiveNumber = Field(..., description="Largest |M| of the unbraced segment (kN*m)")
+    MA: NonNegativeNumber = Field(..., description="|M| at its quarter point (kN*m)")
+    MB: NonNegativeNumber = Field(..., description="|M| at its center (kN*m)")
+    MC: NonNegativeNumber = Field(..., description="|M| at its three-quarter point (kN*m)")
+    segment_start: NonNegativeNumber = Field(..., description="Start of the unbraced segment, from station 0 (m)")
+    segment_end: NonNegativeNumber = Field(..., description="End of the unbraced segment (m)")
+
+
 class FlexureBasis(InputModel):
     """Member data for Chapter F (supplied by the user)."""
     Cb: PositiveNumber = Field(1.0, description="LTB modification factor (F1); 1.0 when not given (lower bound of F1-1)")
@@ -122,6 +132,7 @@ class FlexureBasis(InputModel):
     tension_cb_amplification: StrictBool = Field(
         False, description="H1.2: multiply Cb by sqrt(1 + Pr/Pey) when axial tension acts with flexure "
                            "(doubly symmetric members only)")
+    Cb_F1_1: CbFromMoments | None = Field(None, description="Moments of F1-1 behind Cb, written by the ETABS import")
 
     @model_validator(mode="after")
     def holes_need_net_area(self):

@@ -419,3 +419,11 @@ def f13_tension_flange(*, Fy, Fu, Afg, Afn, Sx) -> dict:
     if Fu * Afn >= yt * Fy * Afg:
         return {**out, "applies": False, "reason": "Fu·Afn ≥ Yt·Fy·Afg: la rotura del ala traccionada no aplica (F13.1(a))."}
     return {**out, "applies": True, "Mn": Fu * Afn / Afg * Sx, "equation": "F13-1"}
+
+
+def cb_f1_1(*, Mmax, MA, MB, MC) -> dict:
+    """F1-1: Cb = 12.5·Mmax / (2.5·Mmax + 3·MA + 4·MB + 3·MC), absolute values of the moments of the unbraced segment
+    (maximum, and at its quarter, center and three-quarter points)."""
+    _positive(Mmax=Mmax)
+    cb = 12.5 * Mmax / (2.5 * Mmax + 3 * MA + 4 * MB + 3 * MC)
+    return {"Cb": cb, "equation": "F1-1"}

@@ -356,3 +356,15 @@ def test_f13_3_replaces_f13_4_with_stiffeners_at_a_over_h_up_to_1_5(engine):
     rows = engine.run(girder(1500, 6, (400, 25), (400, 25), Mx_3=10, stiffeners=stiffeners)).requirements["geometry"]
     provisions = {r["provision"]: r for r in rows if r["provision"].startswith("F13.2")}
     assert provisions["F13.2 (F13-3)"]["status"] == "cumple" and "F13.2" not in provisions        # 260 is for unstiffened girders
+
+
+CB_REFERENCE = json.loads((ROOT / "tests/fixtures/chapter_f/reference.json").read_text(encoding="utf-8"))["cb_f1_1"]
+
+
+@pytest.mark.parametrize("case_id", sorted(CB_REFERENCE))
+def test_cb_of_f1_1_over_a_segment_matches_independent_calculation(case_id):
+    from structurelab_hfs.domain.flexure import segment_cb
+    ref = CB_REFERENCE[case_id]
+    cb = segment_cb(ref["stations"], ref["moments"], float(ref["start"]), float(ref["end"]))
+    for key in ("Cb", "Mmax", "MA", "MB", "MC"):
+        assert cb[key] == pytest.approx(float(ref[key]), rel=1e-12)

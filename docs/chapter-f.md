@@ -160,7 +160,7 @@ los estados límite con tolerancia relativa 1e-9. Mn en kN·m:
 ## Decisiones
 
 - **DF-1** Etapa 1 sin ángulos (indicación del usuario); F9 y F10 implementados en la etapa 2.
-- **DF-2** Cb es dato del usuario; si no se indica, 1,0, límite inferior de F1-1 en
+- **DF-2** Cb es dato del usuario (salvo en plantillas de ETABS, DF-21); si no se indica, 1,0, límite inferior de F1-1 en
   miembros doblemente simétricos (indicación del usuario). La memoria lo señala.
 - **DF-3** La presencia de agujeros en el ala traccionada (F13.1) debe declararse en I
   y canales sobre el eje x_3; sin declaración, INCOMPLETO (indicación del usuario). Afg = bf·tf.
@@ -209,6 +209,12 @@ los estados límite con tolerancia relativa 1e-9. Mn en kN·m:
   de inercia de las alas; los Ejemplos E.14B y F.11C se reproducen con esta entrada.
 - **DF-19** F6 con alas distintas (indicación del usuario, 2026-11-03): se clasifican las dos alas y FLB usa el mayor
   b/tf con Sy y Zy de la sección; F6 no dice qué ala usar.
+- **DF-21** Cb con las solicitaciones de ETABS (indicación del usuario, 2026-12-02): en una plantilla de ETABS sin
+  `flexure.Cb`, cada case lleva el Cb de F1-1 de su combinación (y paso Max/Min) en el tramo no arriostrado que contiene su
+  estación. Los tramos tienen longitud Lb = min(Ly_2, Lz_1) de las longitudes últimas (DF-13) y se cuentan desde la
+  estación 0 de ETABS. Mmax es el mayor |Mx_3| de las estaciones del tramo y de sus extremos; MA, MB y MC salen de
+  interpolar linealmente entre estaciones. Un `flexure.Cb` declarado manda. F1 da Cb = 1,0 en voladizos con el extremo
+  libre sin arriostrar; la tabla no lo muestra, así que el analista declara entonces `flexure.Cb = 1`.
 - **DF-12** |βw| (F10-4) se lee de la columna `βw` de la hoja L del catálogo, en mm (indicación del usuario,
   2026-10-31): sustituye al dato `flexure.beta_w`, que se retiró. Positivo con el ala corta comprimida y negativo con la
   larga (Commentary F10); 0 en alas iguales. Se contrastó con la Tabla C-F10.1 (promedios, diferencia máxima 1,8 %) y con

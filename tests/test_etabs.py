@@ -144,8 +144,9 @@ def test_the_verification_template_passes(engine):
     assert overall_status([r for _, _, r in execute_payload(payload, engine)]) is Status.PASS
 
 
-def test_each_design_option_meets_every_station(engine):
-    payload, element_of, _ = expand_template(*template("diseno_viga_etabs.json"))
+@pytest.mark.parametrize("name", ["diseno_viga_etabs.json", "diseno_canal_etabs.json"])
+def test_each_design_option_meets_every_station(engine, name):
+    payload, element_of, _ = expand_template(*template(name))
     outcome = run_design(payload, engine)
     assert outcome["found"] == 3
     for option in outcome["options"]:
@@ -161,3 +162,39 @@ def test_cli_reports_the_element(tmp_path):
     text = (tmp_path / report).read_text(encoding="utf-8")
     assert "Solicitaciones: ETABS, elemento 351 (1 de 1: 351, unificados en un mismo miembro por el analista)" in text
     assert "Advertencia: 460 filas de ETABS tienen torsión T" in run.stderr
+
+
+def test_each_case_has_the_cb_of_its_segment_and_combination():
+    data, folder = template()
+    payload, _, _ = expand_template(data, folder)
+    headers, rows = table_rows()
+    first = payload["cases"][0]
+    diagram = [(r[6], r[headers.index("M3")]) for r in rows if r[3] == rows[0][3] and r[5] == rows[0][5]]
+    stations, moments = zip(*diagram)
+    from structurelab_hfs.domain.flexure import segment_cb  # Lb = 2580 mm: one segment holds the element
+    expected = segment_cb(list(stations), list(moments), 0.0, 2.58)
+    assert first["flexure"]["Cb"] == pytest.approx(expected["Cb"]) and first["flexure"]["Cb_F1_1"]["segment_end"] == max(stations)
+    assert 1.1 < first["flexure"]["Cb"] < 1.2                              # a near-parabolic diagram, Commentary F1: 1.14
+
+
+def test_a_declared_cb_rules():
+    data, folder = template()
+    payload, _, _ = expand_template({**data, "flexure": {**data["flexure"], "Cb": 1.0}}, folder)
+    assert all("flexure" not in case for case in payload["cases"])
+
+
+def test_segments_of_lb_from_station_zero():
+    data, folder = template()
+    data["lengths"] = {"ultimate": {"Lx_3": 2580, "Ly_2": 1000, "Lz_1": 1200}}           # Lb = 1000 mm
+    payload, _, _ = expand_template(data, folder)
+    segments = {(c["flexure"]["Cb_F1_1"]["segment_start"], c["flexure"]["Cb_F1_1"]["segment_end"]) for c in payload["cases"]
+                if "flexure" in c}
+    assert {(0.075, 1.0), (1.0, 2.0), (2.0, 2.505)} <= segments
+
+
+def test_the_report_shows_f1_1(engine):
+    from structurelab_hfs.reporting.document import report_blocks
+    from structurelab_hfs.reporting.text import render_text
+    payload, element_of, _ = expand_template(*template())
+    text = render_text(report_blocks(execute_payload(payload, engine)))
+    assert "F1-1 con |Mx_3| de ETABS, tramo 0.075–2.505 m" in text

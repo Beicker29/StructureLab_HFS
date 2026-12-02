@@ -498,6 +498,34 @@ CASES = {
 }
 
 
+def cb_segment(stations, moments, start, end):
+    """F1-1 over [start, end] of a diagram given at stations: |M| linear between stations; Mmax at stations and ends."""
+    xs, ms = [D(str(x)) for x in stations], [D(str(m)) for m in moments]
+    start, end = max(D(str(start)), xs[0]), min(D(str(end)), xs[-1])
+
+    def at(x):
+        for i in range(len(xs) - 1):
+            if xs[i] <= x <= xs[i + 1]:
+                return abs(ms[i] + (ms[i + 1] - ms[i]) * (x - xs[i]) / (xs[i + 1] - xs[i]))
+        return abs(ms[-1])
+    mmax = max([abs(m) for x, m in zip(xs, ms) if start <= x <= end] + [at(start), at(end)])
+    ma, mb, mc = (at(start + f * (end - start)) for f in (D("0.25"), D("0.5"), D("0.75")))
+    cb = D("12.5") * mmax / (D("2.5") * mmax + 3 * ma + 4 * mb + 3 * mc)     # F1-1
+    return {"stations": stations, "moments": moments, "start": start, "end": end,
+            "Mmax": mmax, "MA": ma, "MB": mb, "MC": mc, "Cb": cb}
+
+
+# Diagrams of known Cb (Commentary F1, Table C-F1.1): uniform moment 1.0; parabola of a uniform load 1.14; linear to
+# zero 1.67; and a segment that is only part of the diagram, with stations not at its quarter points.
+CB_CASES = {
+    "uniform": dict(stations=[0, 1, 2, 3, 4], moments=[10, 10, 10, 10, 10], start=0, end=4),
+    "parabola": dict(stations=[i / 8 for i in range(9)], moments=[4 * (i / 8) * (1 - i / 8) for i in range(9)], start=0, end=1),
+    "linear-to-zero": dict(stations=[0, 0.5, 1, 1.5, 2], moments=[8, 6, 4, 2, 0], start=0, end=2),
+    "part-of-span": dict(stations=[0.075, 0.318, 0.43, 0.6, 0.9, 1.29, 1.7, 2.1, 2.505],
+                         moments=[0, 0.22, 0.31, 0.45, 0.66, 0.84, 0.72, 0.41, 0.0], start=0.5, end=1.79),
+}
+
+
 def build(spec):
     kind = spec["kind"]
     args = {k: v for k, v in spec.items() if k != "kind"}
@@ -516,6 +544,7 @@ if __name__ == "__main__":
     target.parent.mkdir(parents=True, exist_ok=True)
     payload = {"source": "ANSI/AISC 360-22 (a360-22w.pdf) F1-F13, B4.1b, errata E25-02; catalog src/structurelab_hfs/data/sections.xlsx",
                "generator": "tests/oracles/chapter_f.py (Decimal; independent of structurelab_hfs)",
-               "cases": _plain({cid: build(spec) for cid, spec in CASES.items()})}
+               "cases": _plain({cid: build(spec) for cid, spec in CASES.items()}),
+               "cb_f1_1": _plain({cid: cb_segment(**spec) for cid, spec in CB_CASES.items()})}
     target.write_text(json.dumps(payload, indent=1) + "\n", encoding="utf-8")
     print(target)

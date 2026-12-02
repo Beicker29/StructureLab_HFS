@@ -333,3 +333,30 @@ def test_single_angle_yielding_is_not_reduced_by_080(examples_engine):
     assert modes["Y"]["Mn_kNm"] / KIPFT == pytest.approx(6.44, rel=TOL)
     assert modes["LTB"]["Mn_kNm"] / KIPFT == pytest.approx(4.10, rel=TOL)
     assert modes["LLB"]["Mn_kNm"] / KIPFT == pytest.approx(4.42, rel=TOL)
+
+
+# F1-1 (Cb) against the Design Examples. F.1-2B prints the moments of both segments of a uniformly loaded simple beam
+# braced at the third points; F.1-3A (midspan bracing) and F.10/F.11 (no intermediate bracing) print Cb from Manual
+# Table 3-1 for the same diagram.
+@pytest.mark.parametrize("moments, printed", [
+    ((1.00, 0.972, 1.00, 0.972), 1.01),           # F.1-2B, center segment
+    ((0.889, 0.306, 0.556, 0.750), 1.46),         # F.1-2B, end segments
+])
+def test_f1_1_with_the_moments_printed_in_f_1_2b(moments, printed):
+    from structurelab_hfs.codes.aisc_360_22.flexure import cb_f1_1
+    mmax, ma, mb, mc = moments
+    assert cb_f1_1(Mmax=mmax, MA=ma, MB=mb, MC=mc)["Cb"] == pytest.approx(printed, abs=0.005)
+
+
+@pytest.mark.parametrize("start, end, printed, example", [
+    (0.0, 1.0, 1.14, "F.10, F.11: sin arriostramiento intermedio"),
+    (0.0, 0.5, 1.30, "F.1-3A: arriostrada a media luz"),
+    (1 / 3, 2 / 3, 1.01, "F.1-2A, F.1-2B: tramo central, arriostrada a los tercios"),
+    (0.0, 1 / 3, 1.46, "F.1-2B: tramo extremo, arriostrada a los tercios"),
+])
+def test_cb_of_a_segment_of_a_uniformly_loaded_beam(start, end, printed, example):
+    """The diagram given at 12 stations, as an ETABS table, that do not fall on the quarter points of the segments."""
+    from structurelab_hfs.domain.flexure import segment_cb
+    stations = [i / 11 for i in range(12)]
+    moments = [4 * x * (1 - x) for x in stations]                      # M/Mmax of a uniform load on a simple span
+    assert segment_cb(stations, moments, start, end)["Cb"] == pytest.approx(printed, rel=TOL), example

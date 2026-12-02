@@ -526,8 +526,13 @@ def _single_angle(case, section, basis, E, Fy, axis):
 
 
 def _notes(case, section, basis, axis, hot_instability):
-    notes = [f"Cb = {basis.Cb:g}" + (" (dato del usuario)." if case.flexure and "Cb" in case.flexure.model_fields_set
-                                      else " (valor por defecto, límite inferior de F1-1).")]
+    f1_1 = case.flexure.Cb_F1_1 if case.flexure else None
+    if f1_1 is not None:
+        notes = [f"Cb = {basis.Cb:.3f}, F1-1 con los momentos Mx_3 de ETABS en el tramo {f1_1.segment_start:.3f}–"
+                 f"{f1_1.segment_end:.3f} m: Mmax = {f1_1.Mmax:.3f}, MA = {f1_1.MA:.3f}, MB = {f1_1.MB:.3f}, MC = {f1_1.MC:.3f} kN·m."]
+    else:
+        notes = [f"Cb = {basis.Cb:g}" + (" (dato del usuario)." if case.flexure and "Cb" in case.flexure.model_fields_set
+                                          else " (valor por defecto, límite inferior de F1-1).")]
     if section.type.upper() == "I_BUILT_UP":
         notes.append("I armada soldada: propiedades de las placas sin radios de soldadura; J, Cw y centro de corte de pared delgada "
                      "(decisión DF-17).")
@@ -599,3 +604,30 @@ def flexure_strength(case: SteelCase, section: Section, axis: str,
                         and not gov["equation"].startswith("A-4")),
         "limitations": list(_LIMITATIONS),
     }, hot, "4.2.4d(e)")
+
+
+def _moment_at(stations: list[float], moments: list[float], x: float) -> float:
+    """|M| at x, interpolated linearly between the two stations around it."""
+    for (x0, m0), (x1, m1) in zip(zip(stations, moments), zip(stations[1:], moments[1:])):
+        if x0 <= x <= x1:
+            return abs(m0 + (m1 - m0) * (x - x0) / (x1 - x0)) if x1 > x0 else max(abs(m0), abs(m1))
+    return abs(moments[0] if x < stations[0] else moments[-1])
+
+
+def segment_cb(stations: list[float], moments: list[float], start: float, end: float) -> dict | None:
+    """Cb of F1-1 for the unbraced segment [start, end] of a moment diagram given at stations (ETABS, m and kN·m).
+
+    Mmax is the largest |M| at the stations of the segment and at its ends; MA, MB and MC are |M| at its quarter points,
+    interpolated linearly between stations. None when the segment has no moment.
+    """
+    order = sorted(range(len(stations)), key=lambda i: stations[i])
+    xs, ms = [stations[i] for i in order], [moments[i] for i in order]
+    start, end = max(start, xs[0]), min(end, xs[-1])
+    inside = [abs(m) for x, m in zip(xs, ms) if start <= x <= end]
+    mmax = max(inside + [_moment_at(xs, ms, start), _moment_at(xs, ms, end)])
+    if mmax <= 0:
+        return None
+    quarter = [_moment_at(xs, ms, start + f * (end - start)) for f in (0.25, 0.5, 0.75)]
+    cb = eq.cb_f1_1(Mmax=mmax, MA=quarter[0], MB=quarter[1], MC=quarter[2])
+    return {"Cb": cb["Cb"], "Mmax": mmax, "MA": quarter[0], "MB": quarter[1], "MC": quarter[2],
+            "segment_start": start, "segment_end": end}

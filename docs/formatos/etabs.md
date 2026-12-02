@@ -56,6 +56,12 @@ elementos.
   | `Vy_2`, `Vx_3` | V2, V3 |
   | `My_2`, `Mx_3` | M2, M3 |
 
+- **Cb:** si la plantilla no declara `flexure.Cb`, cada case lleva el Cb de F1-1 de su combinación (y paso) en el
+  tramo no arriostrado que contiene su estación.
+  - Los tramos tienen longitud Lb = min(Ly_2, Lz_1) de las longitudes últimas y se cuentan desde la estación 0.
+  - Mmax es el mayor |Mx_3| del tramo; MA, MB y MC salen de interpolar entre estaciones.
+  - La memoria muestra el tramo y los cuatro momentos.
+  - Un `flexure.Cb` declarado manda; en un voladizo con el extremo libre sin arriostrar, declare `flexure.Cb = 1` (F1).
 - **Torsión:** `T` no se usa, porque H3 no está programada. Si alguna fila la trae, una advertencia da cuántas filas son y el
   máximo |T|.
 - **Servicio:** la tabla de fuerzas de servicio todavía no se usa.

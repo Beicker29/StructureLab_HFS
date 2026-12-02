@@ -92,6 +92,25 @@ razón para el Método 2 completo: el valor esperado se calculó a mano con sus 
 | I.11-M2 | igual, Método 2 (valor esperado obtenido de los puntos impresos) | 0.870 | 0.8699 | -0.01 % | M2 |
 | I.12 | Perno de 3/4 in, Quv = 10.4 kips, Qut = 15.6 kips (I8-5) | 0.962 | 0.9615 | -0.05 % | Q |
 
+## Cb de F1-1
+
+Los ejemplos de flexión toman Cb de la Tabla 3-1 del Manual para una viga simplemente apoyada con carga uniforme. F.1-2B,
+además, imprime los momentos de F1-1 de sus dos tramos. Se contrastan F1-1 (`codes/aisc_360_22/flexure.cb_f1_1`) y el
+cálculo por tramo con interpolación entre estaciones (`domain/flexure.segment_cb`, el que usan las plantillas de ETABS,
+DF-21). En el segundo, el diagrama se da en 12 estaciones, como una tabla de ETABS, que no caen en los cuartos de los
+tramos. Prueba: `tests/test_design_examples.py`.
+
+| Ejemplo | Diagrama y tramo | Cb del ejemplo | Programa | Diferencia |
+| --- | --- | --- | --- | --- |
+| F.1-2B | F1-1 con Mmax = 1.00, MA = 0.972, MB = 1.00, MC = 0.972 (tramo central) | 1.01 | 1.0136 | +0.36 % |
+| F.1-2B | F1-1 con Mmax = 0.889, MA = 0.306, MB = 0.556, MC = 0.750 (tramo extremo) | 1.46 | 1.4594 | -0.04 % |
+| F.10, F.11 | Carga uniforme, sin arriostramiento intermedio, 12 estaciones | 1.14 | 1.1364 | -0.32 % |
+| F.1-3A | Carga uniforme, arriostrada a media luz, 12 estaciones | 1.30 | 1.2987 | -0.10 % |
+| F.1-2A | Carga uniforme, tramo central arriostrado a los tercios, 12 estaciones | 1.01 | 1.0135 | +0.35 % |
+| F.1-2B | Carga uniforme, tramo extremo arriostrado a los tercios, 12 estaciones | 1.46 | 1.4599 | -0.01 % |
+
+Las diferencias son el redondeo a dos cifras del ejemplo; la interpolación entre estaciones no las aumenta.
+
 ## Diferencias explicadas
 
 - **F.8B (+1,9 %):** el ejemplo descuenta el ancho no efectivo en ambas alas, simplificación

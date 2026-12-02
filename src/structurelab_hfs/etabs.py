@@ -8,13 +8,16 @@ compared, and a difference is a warning (user's decision of 2026-12-02). Every r
 every listed element is a case: all the stations, and Max and Min as two states (user's decision of
 2026-12-02). The ETABS axes and signs are those of the
 program (docs/axes.md): P, V2 -> Vy_2, V3 -> Vx_3, M2 -> My_2, M3 -> Mx_3. T is not used (H3 is not programmed): a
-warning says how many rows have it. The service table is not used yet.
+warning says how many rows have it. The service table is not used yet. Unless the template declares flexure.Cb, each
+case gets the Cb of F1-1 of its unbraced segment (domain/flexure.segment_cb).
 """
+import math
 import unicodedata
 from pathlib import Path
 
 import openpyxl
 
+from .domain.flexure import segment_cb
 from .errors import ValidationError
 
 SHEETS = ("Element Forces - Beams", "Element Forces - Columns", "Element Forces - Braces")
@@ -143,8 +146,47 @@ def expand_template(template: dict, folder: Path) -> tuple[dict, dict[str, str],
     if torsion:
         warnings.append(f"{torsion} filas de ETABS tienen torsión T (máximo |T| = {largest_torque:.4f} kN·m): no se evalúa "
                         "(H3 no está programada).")
+    if "Cb" not in (template.get("flexure") or {}):       # a declared Cb rules (user's decision of 2026-12-02)
+        _with_cb(cases, rows, combinations, _unbraced_length_m(template))
     payload = {k: v for k, v in template.items() if k != "etabs"} | {"cases": cases}
     return payload, element_of, warnings
+
+
+def _unbraced_length_m(template: dict) -> float | None:
+    """Lb of the major axis, min(Ly_2, Lz_1) of the ultimate lengths (DF-13), in m; None without lengths."""
+    lengths = template.get("lengths") or {}
+    lengths = lengths.get("ultimate", lengths)
+    given = [lengths[k] for k in ("Ly_2", "Lz_1") if isinstance(lengths.get(k), (int, float))]
+    return min(given) / 1000 if given else None
+
+
+def _with_cb(cases: list[dict], rows: list[dict], combinations: set[str], lb: float | None) -> None:
+    """Cb of F1-1 for each case: the |M3| diagram of its element, combination and step, over the unbraced segment of
+    length Lb that holds its station, counted from station 0 (user's decision of 2026-12-02)."""
+    if not lb:
+        return
+    diagrams: dict[tuple, tuple[list[float], list[float]]] = {}
+    keys = []
+    for row in rows:
+        combination = str(row["Output Case"]).strip()
+        if combination not in combinations:
+            continue
+        key = (str(row["Unique Name"]), combination, str(row["Step Type"]))
+        stations, moments = diagrams.setdefault(key, ([], []))
+        stations.append(float(row["Station"]))
+        moments.append(float(row["M3"] or 0.0))
+        keys.append((key, float(row["Station"])))
+    found: dict[tuple, dict | None] = {}
+    for case, (key, x) in zip(cases, keys):
+        stations, moments = diagrams[key]
+        last = max(stations)
+        k = min(math.floor(x / lb + 1e-12), math.floor((last - 1e-9) / lb)) if last > 0 else 0
+        if (key, k) not in found:
+            found[(key, k)] = segment_cb(stations, moments, k * lb, (k + 1) * lb)
+        cb = found[(key, k)]
+        if cb is not None:
+            case["flexure"] = {"Cb": cb["Cb"], "Cb_F1_1": {name: cb[name] for name in
+                                                          ("Mmax", "MA", "MB", "MC", "segment_start", "segment_end")}}
 
 
 def element_groups(executions: list, element_of: dict[str, str]) -> dict[str, list]:

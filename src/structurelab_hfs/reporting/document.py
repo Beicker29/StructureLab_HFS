@@ -812,13 +812,24 @@ def _shear_data(case: SteelCase) -> list[dict]:
     return [_property_table([["Distancia del cortante máximo al cortante nulo (Lv)", case.shear.Lv, "mm", "Dato del usuario; G5"]])]
 
 
+def _cb_source(fl) -> str:
+    """Where Cb comes from: F1-1 with the moments of ETABS, the user, or the lower bound."""
+    if fl is None or ("Cb" not in fl.model_fields_set and fl.Cb_F1_1 is None):
+        return "F1: 1,0 por defecto, límite inferior de F1-1"
+    m = fl.Cb_F1_1
+    if m is None:
+        return "Dato del usuario; F1"
+    return (f"F1-1 con |Mx_3| de ETABS, tramo {m.segment_start:.3f}–{m.segment_end:.3f} m: Mmax = {fmt(m.Mmax)}, "
+            f"MA = {fmt(m.MA)}, MB = {fmt(m.MB)}, MC = {fmt(m.MC)} kN·m")
+
+
 def _flexure_data(case: SteelCase, check) -> list[dict]:
     fl = case.flexure
     holes = "no declarado" if not fl or fl.tension_flange_holes is None else fmt(fl.tension_flange_holes)
     lb = ((check.result or {}).get("inputs") or {}).get("Lb_mm")
     rule = "min(Ly_2, Lz_1)" if check.id in {"flexure_x_3", "flexure_w"} else "min(Lx_3, Lz_1)"
     rows = [["Longitud no arriostrada lateralmente (Lb)", lb if lb else NO_APLICA, "mm", f"{rule}, de las longitudes de la condición"],
-            ["Factor de modificación por pandeo lateral-torsional (Cb)", fl.Cb if fl else 1.0, "–", "F1, Ec. F1-1"],
+            ["Factor de modificación por pandeo lateral-torsional (Cb)", fl.Cb if fl else 1.0, "–", _cb_source(fl)],
             ["Agujeros en el ala traccionada", holes, "–", "F13.1"]]
     if fl and fl.Afn:
         rows.append(["Área neta del ala traccionada (Afn)", fl.Afn, "mm²", "Dato del usuario; F13.1"])
