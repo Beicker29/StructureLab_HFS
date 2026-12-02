@@ -25,12 +25,15 @@ def test_report_shows_inputs_modes_and_governing_values(engine):
     c = result.compression
     assert "RESULTADO: PASS" in text and "catálogo C fila" in text
     for heading in ("## 6. Revisión de capacidad a carga de compresión", "### 6.1 Compresión (Capítulo E); case gobernante: única",
-                    "#### Clasificación de elementos (B4.1a)", "#### Disposiciones aplicadas", "#### Estados límite",
-                    "#### Resistencia", "#### Obligaciones del Capítulo E", "### 11.4 Notas y limitaciones"):
+                    "Clasificación de elementos (B4.1a):", "#### 6.1.1 Respecto de x, eje 3", "#### 6.1.2 Respecto de y, eje 2",
+                    "#### 6.1.3 Torsional, respecto del eje 1", "##### 6.1.1.1 ELR #1: Pandeo por flexión (FB)",
+                    "##### 6.1.3.1 ELR #1: Pandeo flexotorsional (FTB)", "Resistencia:",
+                    "Obligaciones del Capítulo E (comprobación independiente):", "### 11.4 Notas y limitaciones"):
         assert heading in text
-    for name, mode in c["modes"].items():
-        assert f"Modo {name}:" in text and fmt(mode["Pn_kN"]) in text and mode["Fe_equation"] in text
-    assert "Modo gobernante: FTB" in text
+    assert "Disposiciones aplicadas" not in text and "Estados límite" not in text      # each ELR has its own table
+    for mode in c["modes"].values():
+        assert fmt(mode["Pn_kN"]) in text and mode["Fe_equation"] in text
+    assert "Estado límite gobernante: FTB" in text and "Resultado: CUMPLE" in text
     assert fmt(c["available_kN"]) in text and "Pn/Ω" not in text and "ASD" not in text
     assert fmt(result.ratio) in text
 
@@ -45,7 +48,7 @@ def test_report_of_blocked_case_has_no_strength(engine):
     case = steel_case("2L4X4X1/4")
     text = calculation_report(case, engine.run(case))
     assert "RESULTADO: INCOMPLETE" in text and "Comprobación INCOMPLETA" in text
-    assert "#### Resistencia" not in text and "double_angle_e6" in text
+    assert "Resistencia:" not in text and "double_angle_e6" in text
 
 
 def test_pdf_is_built_in_memory(engine):
@@ -161,8 +164,9 @@ def test_symbols_are_named_in_words(engine):
     text = calculation_report(case, engine.run(case))
     for words in ("Área bruta (Ag)", "Momento de inercia respecto de x (eje 3) (Ix)", "Esfuerzo de fluencia mínimo especificado (Fy)",
                   "Lx_3: para pandeo por flexión respecto de x, eje 3", "Ly_2: para pandeo por flexión respecto de y, eje 2",
-                  "Lz_1: para pandeo torsional respecto del eje 1", "Esfuerzo de pandeo elástico, Fe (MPa)"):
+                  "Lz_1: para pandeo torsional respecto del eje 1"):
         assert words in text
+    assert any(line.startswith("Esfuerzo de pandeo elástico") and " Fe " in line for line in text.splitlines())
 
 
 def test_every_calculated_parameter_has_words_unit_and_literal():
@@ -170,19 +174,20 @@ def test_every_calculated_parameter_has_words_unit_and_literal():
     for name, group in example_documents():
         tag = group[0][0]
         for block in report_blocks(group):
-            if block["kind"] == "table" and block["headers"][0] == "Parámetro":
-                for label, _, unit, literal in block["rows"]:
+            if block["kind"] == "table" and block["headers"][:2] == ["Parámetro", "Símbolo"]:
+                for label, symbol, _, unit, literal in block["rows"]:
                     seen += 1
-                    assert "_" not in label and unit and literal and literal != "–", (name, tag, label)
+                    assert "_" not in label and symbol and unit and literal and literal != "–", (name, tag, label)
     assert seen > 400
 
 
 def test_literals_come_from_the_equation_applied(engine):
     case = steel_case("W14X90", L=4000)
     blocks = report_blocks([(None, case, engine.run(case))])
-    rows = [row for b in blocks if b["kind"] == "table" and b["headers"][0] == "Parámetro" for row in b["rows"]]
-    assert ["Longitud efectiva (Lc)", 4000.0, "mm", "AISC 360-22 E2"] in rows
-    assert any(row[0].startswith("Resistencia nominal (Pn") and row[3] == "AISC 360-22 E3, Ec. E3-1" for row in rows)
+    rows = [row for b in blocks if b["kind"] == "table" and b["headers"][:2] == ["Parámetro", "Símbolo"] for row in b["rows"]]
+    assert ["Longitud efectiva", "Lc", 4000.0, "mm", "AISC 360-22 E2"] in rows
+    assert ["Resistencia nominal axial", "Pn"] in [row[:2] for row in rows if row[4] == "AISC 360-22 E3, Ec. E3-1"]
+    assert all(row[4] == "AISC 360-22 E1" for row in rows if row[1] == "φ·Rn")      # φc of E1, not of the mode
 
 
 def test_elastic_stiffness_of_bare_steel_by_hand(engine):
@@ -356,18 +361,19 @@ def test_pdf_text_stays_inside_its_cell_and_the_page(engine, monkeypatch):
 
 
 def test_pdf_header_data_are_one_per_line(engine, monkeypatch):
+    """Each datum of the title in its own line: the label in one cell, the value next to it (two columns, as RC)."""
     fpdf = pytest.importorskip("fpdf")
-    original, lines = fpdf.FPDF.multi_cell, []
+    original, cells = fpdf.FPDF.cell, []
 
-    def recorded(self, w, h=None, text="", *args, **kwargs):
-        lines.append(text)
+    def recorded(self, w=None, h=None, text="", *args, **kwargs):
+        cells.append(str(text))
         return original(self, w, h, text, *args, **kwargs)
 
-    monkeypatch.setattr(fpdf.FPDF, "multi_cell", recorded)
+    monkeypatch.setattr(fpdf.FPDF, "cell", recorded)
     case = steel_case("W14X90", L=4000)
     pdf_bytes([report_blocks([(None, case, engine.run(case))])])
-    for start in ("Norma:", "Método:", "Cases de carga:", "Fecha:", "Programa:"):
-        assert any(str(line).startswith(start) and " · " not in str(line) for line in lines), start
+    for label in ("Norma", "Método", "Cases de carga", "Fecha", "Programa"):
+        assert label in cells, label
 
 
 def test_pdf_columns_hold_their_longest_word(monkeypatch):

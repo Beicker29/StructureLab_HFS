@@ -27,6 +27,10 @@ def render_text(blocks: list[dict]) -> str:
             out += ["", f"### {b['text']}"]
         elif kind == "h3":
             out += ["", f"#### {b['text']}"]
+        elif kind == "h4":
+            out += ["", f"##### {b['text']}"]
+        elif kind == "caption":
+            out += ["", f"{b['text']}:"]
         elif kind == "kv":
             out += [("  " if b.get("compact") else "") + f"{k}: {v}" for k, v in b["items"]]
         elif kind == "table":

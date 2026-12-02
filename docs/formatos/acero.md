@@ -92,6 +92,24 @@ indicada.
 
 Una memoria por miembro, no por combinación: cada revisión muestra la combinación de mayor DCR y dice cuál es.
 
+- **Revisiones de los capítulos 6 a 9** (compresión, tracción, cortante y flexión):
+  - **Segundo nivel, la condición:** 6.1 últimas, 6.2 incendio; en 8 y 9, también construcción.
+  - **Tercer nivel, la dirección:** respecto de x (eje 3), de y (eje 2), torsional (eje 1), axial (eje 1) o pandeo local.
+    En cortante y flexión, la dirección es el eje de la revisión.
+  - **Cuarto nivel, cada estado límite revisado:** «6.1.1.1 ELR #1: Pandeo por flexión (FB)». La numeración ELR
+    reinicia en cada dirección.
+  - **Tabla de cada ELR**, con todos sus parámetros calculados, en cinco columnas: parámetro, símbolo, valor, unidad y
+    referencia normativa (el literal o la ecuación del documento con que se calculó).
+  - **Cierre de cada revisión:** estado límite gobernante, resistencia de diseño, verificación (demanda/capacidad) y
+    resultado. Siguen las obligaciones del capítulo.
+  - **Lo que no se repite:** no hay «Disposiciones aplicadas» ni tabla resumen de estados límite, porque cada ELR trae
+    su detalle.
+- **PDF:** el aspecto de StructureLab_RC.
+  - Segoe UI (o la fuente TrueType disponible), con tamaños de 14 (título), 11, 9, 8 y 7,5 puntos (títulos) y 7 (cuerpo).
+  - Un azul oscuro de acento para los títulos, las reglas y el encabezado de las tablas, con filas alternas sombreadas y
+    bordes finos.
+  - Barra de resultado a todo el ancho y resumen de la primera hoja en viñetas.
+
 - **Capítulos (siempre doce):**
   1. propiedades de los materiales;
   2. propiedades geométricas (geometría y rigideces elásticas, efectivas y para método directo);

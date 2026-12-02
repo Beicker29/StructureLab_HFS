@@ -19,6 +19,8 @@ Una decisión nueva se agrega en su sección con su fecha. Si sustituye a otra, 
 | O-3 | `results/` reproduce la estructura de `examples/`, con una carpeta por entrada; se ignora en Git y el motor nunca la lee. | 2026-12-01 |
 | O-4 | La CLI no imprime el resultado; para eso están el JSON y la memoria en PDF. Sin opciones, escribe el JSON, la memoria en texto y el PDF en `results/`; con `--output`, `--report` o `--pdf`, solo lo pedido. La consola muestra únicamente las rutas escritas, las advertencias y los errores, en UTF-8. | 2026-12-01 |
 | O-5 | En VS Code, el entorno `.venv` se activa solo en cada terminal (`.vscode/settings.json`). | 2026-12-01 |
+| O-7 | En los capítulos 6 a 9 de la memoria: la condición en el segundo nivel, la dirección en el tercero y cada estado límite revisado («ELR #n», numerado de nuevo en cada dirección) en el cuarto, con una tabla de cinco columnas (parámetro, símbolo, valor, unidad, referencia normativa). Se eliminan «Disposiciones aplicadas» y la tabla resumen de estados límite. | 2026-12-02 |
+| O-8 | El PDF de la memoria tiene el aspecto de StructureLab_RC: fuente, tamaños, colores, espaciado y tablas. | 2026-12-02 |
 | O-6 | Ejes y signos de ETABS en entrada, salida y memoria; nombres dobles como `Lx_3` o `My_2` ([axes.md](axes.md)). | 2026-11-06 |
 
 ### Entrada (E)

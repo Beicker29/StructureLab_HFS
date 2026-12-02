@@ -70,15 +70,32 @@ def _literal(key: str, mode: dict) -> str:
     return f"{provision}, Ec. {equation}" if equation else provision
 
 
-def _parameters(mode: dict, skip: set) -> dict:
-    """Parameter, value, unit and literal of every scalar of one limit state."""
+_ELR_HEADERS = ["Parámetro", "Símbolo", "Valor", "Unidad", "Referencia normativa"]
+# Results of a limit state, at the end of its table; raw N·mm and N values (Mn, Vn) are printed in kN·m and kN.
+_RESULT_ORDER = ("Fe_mpa", "Fn_mpa", "stress_mpa", "area_mm2", "Pn_kN", "Mn_kNm", "Vn_kN", "phi_t", "phi_v",
+                 "available_kN", "design_kNm")
+_NOT_PARAMETERS = {"limit_state", "provision", "axis", "applies", "reason", "e7_exempt", "area_basis", "effective_area",
+                   "equation", "Mn", "Vn"}
+
+
+def _elr_table(mode: dict, skip: frozenset = frozenset(), literals: dict | None = None) -> dict:
+    """Every value of one limit state: parameter, symbol, value, unit and the literal or equation of its document
+    (literals: the literal of a value that its chapter defines elsewhere, e.g. the resistance factor of E1)."""
+    keys = [k for k in mode if k not in skip and k not in _NOT_PARAMETERS and not k.endswith("_equation")]
+    keys = [k for k in keys if k not in _RESULT_ORDER] + [k for k in _RESULT_ORDER if k in keys]
     rows = []
-    for key, value in mode.items():
-        if key in skip or key.endswith("_equation") or isinstance(value, bool) or not isinstance(value, (int, float, str)):
+    for key in keys:
+        value = mode[key]
+        if isinstance(value, bool) or not isinstance(value, (int, float, str)) or (isinstance(value, str) and key not in PARAMETERS):
             continue
-        unit = PARAMETERS.get(key, ("", "", "–"))[2]
-        rows.append([parameter_label(key), value, unit, _literal(key, mode)])
-    return {"kind": "table", "headers": ["Parámetro", "Valor", "Unidad", "Literal"], "rows": rows}
+        name, symbol, unit = PARAMETERS.get(key, (key, "", "–"))
+        literal = (literals or {}).get(key) or _literal(key, mode)
+        if key == "area_mm2" and mode.get("area_basis"):
+            symbol = str(mode["area_basis"])
+            if symbol == "Ae" and mode.get("Ae_equation"):        # Ae = An·U of D3
+                literal = f"D3, Ec. {mode['Ae_equation']}"
+        rows.append([name, symbol or "–", value, unit, literal])
+    return {"kind": "table", "headers": _ELR_HEADERS, "rows": rows}
 
 
 NO_APLICA = "No aplica"
@@ -101,50 +118,68 @@ def _nested(blocks: list[dict]) -> list[dict]:
     return [{**b, "kind": "h3"} if b["kind"] == "h2" else b for b in blocks]
 
 
-def _check_blocks(case: SteelCase, check, notes: list, limitations: list) -> list[dict]:
+def _caption(text: str) -> dict:
+    """A title without a number inside a review (classification, strength, obligations)."""
+    return {"kind": "caption", "text": text}
+
+
+def _check_parts(case: SteelCase, check, notes: list, limitations: list) -> tuple[list, list, list]:
+    """One review as (blocks before its limit states, [(direction, [(ELR title, blocks)])], blocks after them)."""
     r = check.result
     if r is None:
-        blocks: list[dict[str, Any]] = [{"kind": "alert", "text": f"{error.get('code')}: {error.get('message')}",
-                   "detail": str(error["details"]) if error.get("details") else None} for error in check.errors]
-        return blocks + [{"kind": "p", "text": "Comprobación INCOMPLETA: no se informa ninguna resistencia supuesta."}]
+        alerts: list[dict[str, Any]] = [{"kind": "alert", "text": f"{error.get('code')}: {error.get('message')}",
+                                         "detail": str(error["details"]) if error.get("details") else None} for error in check.errors]
+        return alerts + [{"kind": "p", "text": "Comprobación INCOMPLETA: no se informa ninguna resistencia supuesta."}], [], []
     fire = r.get("fire")
-    temperature = (
-        [
-            {
-                "kind": "kv",
-                "items": [
-                    (
-                        "Propiedades a temperatura elevada (Apéndice 4, 4.2.3b)",
-                        f"T = {fmt(fire['T_C'])} °C; Fy(T) = {fmt(fire['Fy_T_mpa'])} MPa; E(T) = {fmt(fire['E_T_mpa'])} MPa",
-                    )
-                ],
-            }
-        ]
-        if fire
-        else []
-    )
-    if check.chapter == "E":
-        blocks = _compression_blocks(case, check, r)
-    elif check.chapter == "D":
-        blocks = _tension_blocks(case, check, r)
-    elif check.chapter == "G":
-        blocks = _shear_blocks(case, check, r)
-    elif check.chapter == "H":
-        blocks = _interaction_blocks(case, check, r)
-    elif check.chapter == "I":
-        blocks = _composite_blocks(check, r)
+    pre: list[dict[str, Any]] = [{"kind": "kv", "items": [(
+        "Propiedades a temperatura elevada (Apéndice 4, 4.2.3b)",
+        f"T = {fmt(fire['T_C'])} °C; Fy(T) = {fmt(fire['Fy_T_mpa'])} MPa; E(T) = {fmt(fire['E_T_mpa'])} MPa")]}] if fire else []
+    builder = {"E": _compression_parts, "D": _tension_parts, "G": _shear_parts, "I": _composite_parts}.get(check.chapter, _flexure_parts)
+    groups: list = []
+    post: list = []
+    if check.chapter == "H":
+        own = _interaction_blocks(case, check, r)
     else:
-        blocks = _flexure_blocks(case, check, r)
-    blocks = temperature + blocks
-    blocks.append({"kind": "h2", "text": f"Obligaciones del Capítulo {check.chapter} (comprobación independiente)"})
-    blocks.append({"kind": "table", "headers": ["Obligación", "Disposición", "Atendida por"],
-                   "rows": [[o.id, o.provision, o.satisfied_by or "NO ATENDIDA"] for o in check.obligations]})
-    for error in check.errors:
-        blocks.append({"kind": "alert", "text": f"{error.get('code')}: {error.get('id', '')} "
-                                                f"{error.get('message', '')}".strip(), "detail": None})
+        own, groups, post = builder(case, check, r)
+    post = list(post) + [_caption(f"Obligaciones del Capítulo {check.chapter} (comprobación independiente)"),
+                         {"kind": "table", "headers": ["Obligación", "Disposición", "Atendida por"],
+                          "rows": [[o.id, o.provision, o.satisfied_by or "NO ATENDIDA"] for o in check.obligations]}]
+    post += [{"kind": "alert", "text": f"{e.get('code')}: {e.get('id', '')} {e.get('message', '')}".strip(), "detail": None}
+             for e in check.errors]
     notes += [n for n in r["notes"] if n not in notes]
     limitations += [x for x in r["limitations"] if x not in limitations]
-    return blocks
+    return pre + own, groups, post
+
+
+def _numbered_check(case: SteelCase, check, notes: list, limitations: list, number: str, *, directions: bool,
+                    start: int = 1) -> tuple[list[dict], int]:
+    """The review under its numbered title: directions at the next level and each ELR below (or the ELRs right below,
+    when the title already names the direction). Returns the blocks and the number of the next ELR."""
+    pre, groups, post = _check_parts(case, check, notes, limitations)
+    blocks = list(pre)
+    if directions:
+        for d, (direction, elrs) in enumerate(groups, start=1):
+            blocks.append({"kind": "h3", "text": f"{number}.{d} {direction}"})
+            for n, (title, body) in enumerate(elrs, start=1):
+                blocks += [{"kind": "h4", "text": f"{number}.{d}.{n} ELR #{n}: {title}"}, *body]
+    else:
+        n = start - 1
+        for _, elrs in groups:
+            for title, body in elrs:
+                n += 1
+                blocks += [{"kind": "h4", "text": f"{number}.{n} ELR #{n}: {title}"}, *body]
+        start = n + 1
+    return blocks + post, start
+
+
+def _check_blocks(case: SteelCase, check, notes: list, limitations: list) -> list[dict]:
+    """A review without numbers (chapter 11): its limit states one after the other."""
+    pre, groups, post = _check_parts(case, check, notes, limitations)
+    blocks = list(pre)
+    for direction, elrs in groups:
+        for n, (title, body) in enumerate(elrs, start=1):
+            blocks += [{"kind": "h2", "text": f"ELR #{n}: {title}" + (f" ({direction.lower()})" if direction else "")}, *body]
+    return blocks + post
 
 
 class _Governing(NamedTuple):
@@ -201,14 +236,15 @@ def _axial_review(number, title, tension, executions, data, absent, notes, limit
     if not found:
         return blocks + [{"kind": "p", "text": f"{NO_APLICA}: {absent}"}]
     for index, (governing, suffix) in enumerate(found, start=1):
-        blocks += data(governing.case)
         blocks.append(
             {
                 "kind": "h2",
                 "text": f"{number}.{index} {_check_title(governing.check)}{suffix}; case gobernante: {_case_name(governing.tag)}",
             }
         )
-        blocks += _nested(_check_blocks(governing.case, governing.check, notes, limitations))
+        given = data(governing.case)
+        blocks += ([_caption("Datos de la revisión")] + given) if given else []
+        blocks += _numbered_check(governing.case, governing.check, notes, limitations, f"{number}.{index}", directions=True)[0]
     return blocks
 
 
@@ -222,10 +258,14 @@ def _condition_chapter(number, title, axes, data, executions, notes, limitations
             found = [g for g in (_governing(executions, i, condition=condition) for i in check_ids) if g]
             if not found:
                 blocks.append({"kind": "p", "text": f"{NO_APLICA}: ningún case en {_CONDITION_TITLE[label].lower()} tiene {demand}."})
+            elr = 1
             for governing in found:
                 blocks.append({"kind": "p", "text": f"{_check_title(governing.check)}; case gobernante: {_case_name(governing.tag)}."})
-                blocks += data(governing)
-                blocks += _nested(_check_blocks(governing.case, governing.check, notes, limitations))
+                given = data(governing)
+                blocks += ([_caption("Datos de la revisión")] + given) if given else []
+                more, elr = _numbered_check(governing.case, governing.check, notes, limitations,
+                                            f"{number}.{index}.{axis_index}", directions=False, start=elr)
+                blocks += more
     return blocks
 
 
@@ -377,6 +417,7 @@ def _quantity_blocks(q: dict | None) -> list[dict]:
 
 
 _REFERENCE_HEADERS = {
+    "Referencia normativa": "Referencia normativa",
     "Literal": "Referencia literal",
     "Disposición": "Referencia literal",
     "Literal u observación": "Referencia literal u observación",
@@ -957,206 +998,134 @@ def _verification(check) -> tuple:
                             f"= {fmt(check.ratio)}")
 
 
-def _tension_blocks(case: SteelCase, check, c: dict) -> list[dict]:
-    blocks: list[dict[str, Any]] = [{"kind": "h2", "text": "Área neta efectiva (D3)"},
-              {"kind": "p", "text": f"Área neta efectiva: Ae = An·U = {fmt(c['inputs']['An_mm2'])} · {fmt(c['inputs']['U'])} = "
-                                    f"{fmt(c['modes']['TR']['area_mm2'])} mm² (D3, Ec. D3-1)"},
-              {"kind": "h2", "text": "Disposiciones aplicadas"},
-              {"kind": "p", "text": ", ".join(c["provisions"])},
-              {"kind": "h2", "text": "Estados límite (D2)"}]
-    rows = []
-    for name, m in c["modes"].items():
-        rows.append(
-            [
-                name,
-                LIMIT_STATES.get(m["limit_state"], m["limit_state"]),
-                f"{m['provision']}, Ec. {m['Pn_equation']}",
-                f"{'Fy' if name == 'TY' else 'Fu'}{'(T)' if c.get('fire') else ''} = {fmt(m['stress_mpa'])}",
-                f"{m['area_basis']} = {fmt(m['area_mm2'])}",
-                m["Pn_kN"],
-                f"{m['phi_t']:.2f}",
-                m["available_kN"],
-            ]
-        )
-    blocks.append(
-        {
-            "kind": "table",
-            "headers": [
-                "Modo",
-                "Estado límite",
-                "Literal",
-                "Esfuerzo resistente (MPa)",
-                "Área resistente (mm²)",
-                "Resistencia nominal, Pn (kN)",
-                "Factor de resistencia, φt",
-                "Resistencia de diseño, φt·Pn (kN)",
-            ],
-            "rows": rows,
-            "highlight": list(c["modes"]).index(c["governing_mode"]),
-        }
-    )
-    blocks.append({"kind": "p", "text": "Cada estado límite tiene su propio factor (D2), por lo que gobierna la menor "
-                                        "resistencia de diseño φt·Pn, no la menor Pn."})
+def _result(check) -> tuple:
+    return ("Resultado", STATUS_TEXT[check.status.value])
+
+
+def _state_name(name: str, mode: dict) -> str:
+    """Words of one limit state, from its result: Pandeo por flexión, Fluencia (momento plástico)..."""
+    words = (LIMIT_STATES.get(str(mode.get("limit_state"))) or MODE_NAMES.get(name) or FLEXURE_STATES.get(name)
+             or str(mode.get("limit_state") or name).replace("_", " "))
+    return words[:1].upper() + words[1:]
+
+
+def _elr_title(name: str, mode: dict) -> str:
+    code = "FB" if name.startswith("FB") else name
+    return f"{_state_name(name, mode)} ({code})"
+
+
+def _direction(name: str, mode: dict) -> str:
+    """The direction of one axial limit state: the axis about which the member buckles, or the axial force itself."""
+    axis = str(mode.get("axis"))
+    if name.startswith("FB-x") or axis == "x_3":
+        return "Respecto de x, eje 3"
+    if name.startswith("FB-y") or axis == "y_2":
+        return "Respecto de y, eje 2"
+    if name in {"TB", "FTB"} or axis in {"z", "x+z", "y+z"}:
+        return "Torsional, respecto del eje 1"
+    if name == "FB-E5":
+        return "Esbeltez equivalente del ángulo (E5)"
+    if name == "LB":
+        return "Pandeo local de los elementos"
+    if name in {"TY", "TR"}:
+        return "Axial, a lo largo del eje 1"
+    return "Pandeo por flexión del miembro"
+
+
+def _by_direction(modes: dict, body) -> list:
+    """[(direction, [(ELR title, blocks)])] in the order of the modes."""
+    groups: dict[str, list] = {}
+    for name, m in modes.items():
+        groups.setdefault(_direction(name, m), []).append((_elr_title(name, m), body(name, m)))
+    return list(groups.items())
+
+
+def _tension_parts(case: SteelCase, check, c: dict) -> tuple[list, list, list]:
+    groups = [("Axial, a lo largo del eje 1", [(_elr_title(name, m), [_elr_table(m)]) for name, m in c["modes"].items()])]
     gov = c["modes"][c["governing_mode"]]
-    blocks += [{"kind": "h2", "text": "Resistencia"},
-               {"kind": "kv", "items": [
-                   ("Modo gobernante", f"{c['governing_mode']} — {LIMIT_STATES.get(gov['limit_state'], gov['limit_state'])}"),
-                   ("Resistencia de diseño (D2)", f"min(φt·Pn) = {fmt(c['available_kN'])} kN ({c['governing_mode']})"),
-                   _verification(check)]}]
+    post = [_caption("Resistencia"),
+            {"kind": "kv", "items": [
+                ("Estado límite gobernante", f"{c['governing_mode']} — {_state_name(c['governing_mode'], gov)}"),
+                ("Resistencia de diseño (D2)", f"min(φt·Pn) = {fmt(c['available_kN'])} kN ({c['governing_mode']})"),
+                _verification(check), _result(check)]},
+            {"kind": "note", "text": "Cada estado límite tiene su propio factor (D2), por lo que gobierna la menor "
+                                     "resistencia de diseño φt·Pn, no la menor Pn."}]
+    return [], groups, post
+
+
+def _compression_body(name: str, m: dict) -> list[dict]:
+    blocks: list[dict[str, Any]] = [_elr_table(m, literals={"available_kN": "E1"})]
+    if m.get("e7_exempt"):
+        blocks.append({"kind": "note", "text": m["e7_exempt"]})
+    area = m.get("effective_area") or {}
+    if area.get("plates"):
+        blocks.append({"kind": "table",
+                       "headers": ["Elemento", "n", "b (mm)", "t (mm)", "Ec.", "be (mm)", "(b − be)·t (mm²)"],
+                       "rows": [[_ELEMENTS.get(p["element"], p["element"]), p["count"], p["b_mm"], p["t_mm"],
+                                 p["equation"], p["be_mm"], p["area_loss_mm2"]] for p in area["plates"]]})
+        blocks.append({"kind": "p", "text": f"Ae = Ag − Σ n·(b − be)·t = {fmt(area['Ae_mm2'])} mm² (E7-1)"})
+    elif area.get("equation") in {"E7-6", "E7-7"}:
+        blocks.append({"kind": "p", "text": f"Ae = {fmt(area['Ae_mm2'])} mm² ({area['equation']}; valor de "
+                                            f"la ecuación {fmt(area['Ae_equation_mm2'])}, limitado a Ag: "
+                                            f"{fmt(area['bounded_to_Ag'])})"})
     return blocks
 
 
-def _compression_blocks(case: SteelCase, check, c: dict) -> list[dict]:
-    blocks: list[dict[str, Any]] = [{"kind": "h2", "text": "Clasificación de elementos (B4.1a)"}]
+def _compression_parts(case: SteelCase, check, c: dict) -> tuple[list, list, list]:
+    pre: list[dict[str, Any]] = [_caption("Clasificación de elementos (B4.1a)")]
     rows = [[_ELEMENTS.get(r["element"], r["element"]), r["b4_case"], r["ratio"], r["lambda_r"],
              "esbelto" if r["slender"] else "no esbelto"] for r in c["classification"]["elements"]]
     if rows:
-        blocks.append({"kind": "table", "headers": ["Elemento", "Caso de la Tabla B4.1a", "Relación ancho-espesor (λ = b/t)",
-                                                    "Límite de elemento no esbelto (λr)", "Clase"], "rows": rows})
+        pre.append({"kind": "table", "headers": ["Elemento", "Caso de la Tabla B4.1a", "Relación ancho-espesor (λ = b/t)",
+                                                 "Límite de elemento no esbelto (λr)", "Clase"], "rows": rows})
     else:
-        blocks.append({"kind": "p", "text": c["classification"]["reference"]})
-    blocks.append({"kind": "p", "text": f"Sección {'con' if c['classification']['slender'] else 'sin'} "
-                                        "elementos esbeltos."})
-    blocks.append({"kind": "h2", "text": "Disposiciones aplicadas"})
-    blocks.append({"kind": "p", "text": ", ".join(c["provisions"])})
-    blocks.append({"kind": "h2", "text": "Estados límite"})
-    blocks.append(
-        {
-            "kind": "table",
-            "headers": [
-                "Modo",
-                "Literal",
-                "Ec. de Fe",
-                "Esfuerzo de pandeo elástico, Fe (MPa)",
-                "Ec. de Fn",
-                "Esfuerzo nominal, Fn (MPa)",
-                "Área resistente (mm²)",
-                "Resistencia nominal, Pn (kN)",
-            ],
-            "rows": [
-                [
-                    f"{name}: {MODE_NAMES.get(name, name)}",
-                    m["provision"],
-                    m["Fe_equation"],
-                    m["Fe_mpa"],
-                    m["Fn_equation"],
-                    m["Fn_mpa"],
-                    f"{m['area_basis']} = {fmt(m['area_mm2'])}",
-                    m["Pn_kN"],
-                ]
-                for name, m in c["modes"].items()
-            ],
-            "highlight": list(c["modes"]).index(c["governing_mode"]),
-        }
-    )
-    for name, m in c["modes"].items():
-        blocks.append({"kind": "h3", "text": f"Modo {name}: {LIMIT_STATES.get(m['limit_state'], m['limit_state'])} "
-                                             f"({m['provision']}, eje {m['axis']})"})
-        table: dict[str, Any] = _parameters(m, _MODE_KEYS - {"Fy_over_Fe"})
-        table["rows"].append([f"Resistencia nominal (Pn = Fn · {m['area_basis']})", m["Pn_kN"], "kN", _literal("Pn_kN", m)])
-        blocks.append(table)
-        if m.get("e7_exempt"):
-            blocks.append({"kind": "note", "text": m["e7_exempt"]})
-        area = m.get("effective_area") or {}
-        if area.get("plates"):
-            blocks.append({"kind": "table",
-                           "headers": ["Elemento", "n", "b (mm)", "t (mm)", "Ec.", "be (mm)", "(b − be)·t (mm²)"],
-                           "rows": [[_ELEMENTS.get(p["element"], p["element"]), p["count"], p["b_mm"], p["t_mm"],
-                                     p["equation"], p["be_mm"], p["area_loss_mm2"]] for p in area["plates"]]})
-            blocks.append({"kind": "p", "text": f"Ae = Ag − Σ n·(b − be)·t = {fmt(area['Ae_mm2'])} mm² (E7-1)"})
-        elif area.get("equation") in {"E7-6", "E7-7"}:
-            blocks.append({"kind": "p", "text": f"Ae = {fmt(area['Ae_mm2'])} mm² ({area['equation']}; valor de "
-                                                f"la ecuación {fmt(area['Ae_equation_mm2'])}, limitado a Ag: "
-                                                f"{fmt(area['bounded_to_Ag'])})"})
+        pre.append({"kind": "p", "text": c["classification"]["reference"]})
+    pre.append({"kind": "p", "text": f"Sección {'con' if c['classification']['slender'] else 'sin'} elementos esbeltos."})
     gov = c["modes"][c["governing_mode"]]
-    items = [("Modo gobernante", f"{c['governing_mode']} — {LIMIT_STATES.get(gov['limit_state'], gov['limit_state'])}"),
+    items = [("Estado límite gobernante", f"{c['governing_mode']} — {_state_name(c['governing_mode'], gov)}"),
              ("Resistencia nominal (Pn)", f"{fmt(c['Pn_kN'])} kN ({gov['provision']}, Ec. {c['governing_equation']})"),
              ("Resistencia de diseño (E1)", f"φc·Pn = {c['phi_c']:.2f} · Pn = {fmt(c['available_kN'])} kN"),
-             _verification(check)]
+             _verification(check), _result(check)]
     for req in c["requirements"]:
         items.append((f"Requisito {req['id']} (E6.2)", f"a/ri = {fmt(req['a_over_ri'])} ≤ {fmt(req['limit'])} → "
-                                                f"{'cumple' if req['satisfied'] else 'NO cumple'}"))
-    blocks += [{"kind": "h2", "text": "Resistencia"}, {"kind": "kv", "items": items}]
-    return blocks
+                                                       f"{'cumple' if req['satisfied'] else 'NO cumple'}"))
+    return pre, _by_direction(c["modes"], _compression_body), [_caption("Resistencia"), {"kind": "kv", "items": items}]
 
 
-_FLEXURE_KEYS = {"limit_state", "provision", "applies", "reason", "Mn", "Mn_kNm", "design_kNm", "equation"}
+def _flexure_body(name: str, m: dict) -> list[dict]:
+    if not m["applies"]:
+        return [{"kind": "p", "text": f"{NO_APLICA}: {m['reason']} ({m['provision']})"}]
+    return [_elr_table(m, literals={"design_kNm": "F1"})]
 
 
-def _flexure_blocks(case: SteelCase, check, c: dict) -> list[dict]:
-    blocks: list[dict[str, Any]] = [{"kind": "h2", "text": "Clasificación de elementos (B4.1b)"}]
+def _flexure_parts(case: SteelCase, check, c: dict) -> tuple[list, list, list]:
+    pre: list[dict[str, Any]] = [_caption("Clasificación de elementos (B4.1b)")]
     rows = [[_ELEMENTS.get(r["element"], r["element"]), r["b4_case"], r["ratio"], r["lambda_p"], r["lambda_r"], r["class"]]
             for r in c["classification"]["elements"]]
     if rows:
-        blocks.append(
-            {
-                "kind": "table",
-                "headers": [
-                    "Elemento",
-                    "Caso de la Tabla B4.1b",
-                    "Relación ancho-espesor (λ)",
-                    "Límite compacto (λp)",
-                    "Límite no compacto (λr)",
-                    "Clase",
-                ],
-                "rows": rows,
-            }
-        )
+        pre.append({"kind": "table", "headers": ["Elemento", "Caso de la Tabla B4.1b", "Relación ancho-espesor (λ)",
+                                                 "Límite compacto (λp)", "Límite no compacto (λr)", "Clase"], "rows": rows})
     else:
-        blocks.append({"kind": "p", "text": "Barra maciza: sin elementos esbeltos (F11)."})
-    blocks += [{"kind": "h2", "text": "Disposiciones aplicadas"}, {"kind": "p", "text": ", ".join(c["provisions"])},
-               {"kind": "h2", "text": "Estados límite"}]
-    names = list(c["modes"])
-    blocks.append(
-        {
-            "kind": "table",
-            "headers": ["Estado límite", "Literal", "Ec.", "Resistencia nominal, Mn (kN·m)", "Resistencia de diseño, φb·Mn (kN·m)"],
-            "rows": [
-                [
-                    f"{k} — {FLEXURE_STATES.get(k, k)}",
-                    m["provision"],
-                    m["equation"] if m["applies"] else "no aplica",
-                    m["Mn_kNm"] if m["applies"] else "–",
-                    m["design_kNm"] if m["applies"] else "–",
-                ]
-                for k, m in c["modes"].items()
-            ],
-            "highlight": names.index(c["governing_mode"]),
-        }
-    )
-    for name, m in c["modes"].items():
-        table: dict[str, Any] = _parameters(m, _FLEXURE_KEYS)
-        if m["applies"] or table["rows"]:
-            blocks.append({"kind": "h3", "text": f"{name}: {FLEXURE_STATES.get(name, name)} ({m['provision']})"})
-            if not m["applies"]:
-                blocks.append({"kind": "note", "text": m["reason"]})
-            if m["applies"]:
-                table["rows"].append(["Resistencia nominal a flexión (Mn)", m["Mn_kNm"], "kN·m", f"{m['provision']}, Ec. {m['equation']}"])
-            if table["rows"]:
-                blocks.append(table)
-        else:
-            blocks.append({"kind": "note", "text": f"{name}: {m['reason']} ({m['provision']})"})
+        pre.append({"kind": "p", "text": "Barra maciza: sin elementos esbeltos (F11)."})
+    groups = [(None, [(_elr_title(name, m), _flexure_body(name, m)) for name, m in c["modes"].items()])]
     gov = c["modes"][c["governing_mode"]]
-    blocks += [{"kind": "h2", "text": "Resistencia"}, {"kind": "kv", "items": [
-        ("Estado límite gobernante", f"{c['governing_mode']} — {FLEXURE_STATES.get(c['governing_mode'], '')} "
+    post = [_caption("Resistencia"), {"kind": "kv", "items": [
+        ("Estado límite gobernante", f"{c['governing_mode']} — {_state_name(c['governing_mode'], gov)} "
                                      f"({gov['provision']}, Ec. {gov['equation']})"),
         ("Resistencia nominal a flexión (Mn)", f"{fmt(c['Mn_kNm'])} kN·m"),
         ("Resistencia de diseño (F1)", f"φb·Mn = {c['phi_b']:.2f} · Mn = {fmt(c['available_kNm'])} kN·m"),
-        _verification(check)]}]
-    return blocks
+        _verification(check), _result(check)]}]
+    return pre, groups, post
 
 
-_SHEAR_KEYS = {"limit_state", "provision", "applies", "Vn", "Vn_kN", "phi_v", "available_kN", "equation"}
-
-
-def _shear_blocks(case: SteelCase, check, c: dict) -> list[dict]:
-    blocks: list[dict[str, Any]] = [{"kind": "h2", "text": "Disposiciones aplicadas"}, {"kind": "p", "text": ", ".join(c["provisions"])}]
+def _shear_parts(case: SteelCase, check, c: dict) -> tuple[list, list, list]:
+    pre: list[dict[str, Any]] = []
     rows = [[_ELEMENTS.get(r["element"], r["element"]), r["ratio"], "–" if r["kv"] is None else r["kv"], r["limit"],
              r["Cv"], f"G2, Ec. {r['Cv_equation']}"] for r in c["classification"]["elements"]]
     if rows:
-        blocks += [{"kind": "h2", "text": "Coeficiente de cortante"},
-                   {"kind": "table", "headers": ["Elemento", "Relación ancho-espesor (h/t)", "Coeficiente de pandeo por cortante (kv)",
-                                                 "Límite de la relación h/t", "Coeficiente de cortante (Cv)", "Literal"], "rows": rows}]
+        pre += [_caption("Coeficiente de cortante"),
+                {"kind": "table", "headers": ["Elemento", "Relación ancho-espesor (h/t)", "Coeficiente de pandeo por cortante (kv)",
+                                              "Límite de la relación h/t", "Coeficiente de cortante (Cv)", "Literal"], "rows": rows}]
     stiff = case.stiffeners if check.id == "shear_y_2" else None
     if stiff:
         rows = [["Separación libre (a)", stiff.a, "mm", "Dato del usuario; G2.1(b)(2)"],
@@ -1169,51 +1138,50 @@ def _shear_blocks(case: SteelCase, check, c: dict) -> list[dict]:
         if stiff.end:
             rows += [["Rigidizador extremo: b, tst", f"{fmt(stiff.end.b)}, {fmt(stiff.end.t)}", "mm", "Dato del usuario; G2.3"],
                      ["Rigidizador extremo: distancia al extremo de la viga (e)", stiff.end.e, "mm", "Dato del usuario; G2.3"]]
-        blocks += [{"kind": "h2", "text": "Rigidizadores transversales"}, _property_table(rows)]
+        pre += [_caption("Rigidizadores transversales"), _property_table(rows)]
     m = c["modes"]["V"]
-    table: dict[str, Any] = _parameters(m, _SHEAR_KEYS)
-    items = [("Resistencia nominal a cortante (Vn)", f"{fmt(m['Vn_kN'])} kN ({m['provision']}, Ec. {m['equation']})"),
-             (f"Resistencia de diseño ({m['provision']})", f"φv·Vn = {m['phi_v']:.2f} · Vn = {fmt(c['available_kN'])} kN"),
-             _verification(check)]
-    blocks += [{"kind": "h2", "text": "Resistencia"}, table, {"kind": "kv", "items": items}]
+    groups = [(None, [(_elr_title("V", m), [_elr_table(m)])])]
+    post: list[dict[str, Any]] = [_caption("Resistencia"), {"kind": "kv", "items": [
+        ("Resistencia nominal a cortante (Vn)", f"{fmt(m['Vn_kN'])} kN ({m['provision']}, Ec. {m['equation']})"),
+        (f"Resistencia de diseño ({m['provision']})", f"φv·Vn = {m['phi_v']:.2f} · Vn = {fmt(c['available_kN'])} kN"),
+        _verification(check), _result(check)]}]
     if c["requirements"]:
-        blocks += [{"kind": "h2", "text": "Requisitos de los rigidizadores (G2.3, G2.4)"},
-                   {"kind": "table", "headers": ["Requisito", "Disposición", "Valor", "Límite", "Cumple"],
-                    "rows": [[r["message"], r["provision"], r["value"], r["limit"], "sí" if r["satisfied"] else "NO"]
-                             for r in c["requirements"]]}]
-    return blocks
+        post += [_caption("Requisitos de los rigidizadores (G2.3, G2.4)"),
+                 {"kind": "table", "headers": ["Requisito", "Disposición", "Valor", "Límite", "Cumple"],
+                  "rows": [[r["message"], r["provision"], r["value"], r["limit"], "sí" if r["satisfied"] else "NO"]
+                           for r in c["requirements"]]}]
+    return pre, groups, post
 
 
-_COMPOSITE_KEYS = {"limit_state", "provision", "applies", "equation"}
-
-
-def _composite_blocks(check, c: dict) -> list[dict]:
-    blocks: list[dict[str, Any]] = [{"kind": "h2", "text": "Disposiciones aplicadas"}, {"kind": "p", "text": ", ".join(c["provisions"])}]
+def _composite_parts(case: SteelCase, check, c: dict) -> tuple[list, list, list]:
+    pre: list[dict[str, Any]] = []
     rows = [[_ELEMENTS.get(r["element"], r["element"]), r["ratio"], r["lambda_p"], r["lambda_r"], r["class"]]
             for r in c["classification"]["elements"]]
     if rows:
-        blocks += [
-            {"kind": "h2", "text": f"Clasificación ({c['classification']['reference']})"},
-            {
-                "kind": "table",
-                "headers": ["Elemento", "Relación ancho-espesor (λ)", "Límite compacto (λp)", "Límite no compacto (λr)", "Clase"],
-                "rows": rows,
-            },
-        ]
-    m = c["modes"][c["governing_mode"]]
-    blocks += [{"kind": "h2", "text": f"Resistencia: modo {c['governing_mode']}"}, _parameters(m, _COMPOSITE_KEYS)]
-    if "A2-otro" in c["modes"]:
-        blocks += [
-            {"kind": "h2", "text": "Revisión con cp y cm del otro eje (no gobierna)"},
-            _parameters(c["modes"]["A2-otro"], _COMPOSITE_KEYS),
-        ]
-    if check.ratio is not None:
-        blocks.append({"kind": "kv", "items": [("Verificación", f"{fmt(check.demand)} / {fmt(check.capacity)} = {fmt(check.ratio)}")]})
+        pre += [_caption(f"Clasificación ({c['classification']['reference']})"),
+                {"kind": "table", "headers": ["Elemento", "Relación ancho-espesor (λ)", "Límite compacto (λp)",
+                                              "Límite no compacto (λr)", "Clase"], "rows": rows}]
+    modes = dict(c["modes"])
+    other = modes.pop("A2-otro", None)
+
+    def body(name, m):
+        table = _elr_table(m)
+        if table["rows"]:
+            return [table]
+        return [{"kind": "p", "text": f"Se verifica con la clasificación de la {m.get('equation') or 'sección'} "
+                                      f"({m['provision']}): ver la tabla de clasificación."}]
+    groups = _by_direction(modes, body) if check.id == "axial" else [(None, [(_elr_title(n, m), body(n, m)) for n, m in modes.items()])]
+    if other is not None:
+        groups[-1][1].append(("Revisión con cp y cm del otro eje, no gobierna (A2)", body("A2-otro", other)))
+    post: list[dict[str, Any]] = [_caption("Resistencia"), {"kind": "kv", "items": [
+        ("Estado límite gobernante", f"{c['governing_mode']} — {_state_name(c['governing_mode'], c['modes'][c['governing_mode']])}"),
+        *([("Verificación", f"{fmt(check.demand)} / {fmt(check.capacity)} = {fmt(check.ratio)}")] if check.ratio is not None else []),
+        _result(check)]}]
     if c["requirements"]:
-        blocks += [{"kind": "h2", "text": "Limitaciones del Capítulo I"},
-                   {"kind": "table", "headers": ["Requisito", "Disposición", "Cumple"],
-                    "rows": [[r["message"], r["provision"], "sí" if r["satisfied"] else "NO"] for r in c["requirements"]]}]
-    return blocks
+        post += [_caption("Limitaciones del Capítulo I"),
+                 {"kind": "table", "headers": ["Requisito", "Disposición", "Cumple"],
+                  "rows": [[r["message"], r["provision"], "sí" if r["satisfied"] else "NO"] for r in c["requirements"]]}]
+    return pre, groups, post
 
 
 def _h2_blocks(c: dict) -> list[dict]:
@@ -1251,7 +1219,7 @@ def _h2_blocks(c: dict) -> list[dict]:
 
 
 def _interaction_blocks(case: SteelCase, check, c: dict) -> list[dict]:
-    blocks: list[dict[str, Any]] = [{"kind": "h2", "text": "Disposiciones aplicadas"}, {"kind": "p", "text": ", ".join(c["provisions"])}]
+    blocks: list[dict[str, Any]] = []
     if "H1" not in c["modes"]:
         return blocks + _h2_blocks(c)
     rows = []

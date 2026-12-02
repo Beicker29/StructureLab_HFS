@@ -17,6 +17,7 @@ PARAMETERS = {
     "Pn_kN": ("Resistencia nominal axial", "Pn", "kN"),
     "available_kN": ("Resistencia de diseño", "φ·Rn", "kN"),
     "available_kNm": ("Resistencia de diseño a flexión", "φb·Mn", "kN·m"),
+    "design_kNm": ("Resistencia de diseño a flexión del estado límite", "φb·Mn", "kN·m"),
     # Chapter E
     "Cw_mm6": ("Constante de alabeo", "Cw", "mm⁶"),
     "J_mm4": ("Constante torsional", "J", "mm⁴"),
@@ -252,13 +253,19 @@ PARAMETERS = {
 LIMIT_STATES = {"tensile_yielding": "fluencia en la sección bruta", "tensile_rupture": "rotura en la sección neta",
                 "flexural_buckling": "pandeo por flexión", "torsional_buckling": "pandeo torsional",
                 "flexural_torsional_buckling": "pandeo flexotorsional",
-                "constrained_axis_torsional_buckling": "pandeo torsional con arriostramiento desplazado"}
+                "constrained_axis_torsional_buckling": "pandeo torsional con arriostramiento desplazado",
+                "local_buckling": "pandeo local", "flexural_yielding": "fluencia por flexión", "shear": "cortante",
+                "anchor_strength": "resistencia del anclaje", "anchor_shear": "cortante en el anclaje",
+                "combined_flexure_axial": "interacción de fuerza axial y flexión", "combined_stress": "esfuerzos combinados",
+                "flange_rupture_combined": "rotura del ala con esfuerzos combinados", "fire": "resistencia al fuego"}
 FLEXURE_STATES = {"Y": "fluencia (momento plástico)", "LTB": "pandeo lateral-torsional", "FLB": "pandeo local del ala",
                   "WLB": "pandeo local del alma", "LB": "pandeo local", "TFR": "rotura del ala traccionada",
                   "LLB": "pandeo local del ala del ángulo", "CFY": "fluencia del ala comprimida",
                   "TFY": "fluencia del ala traccionada"}
 
 EQUATION_OF = {
+    "Mn_kNm": "equation",
+    "Vn_kN": "equation",
     "Ae_mm2": "Ae_equation",
     "Fe_torsion_mpa": "Fe_torsion_equation",
     "Fez_mpa": "Fez_equation",
