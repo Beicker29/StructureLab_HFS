@@ -39,7 +39,14 @@ A partir de `classification` (tipo de miembro, nivel sísmico y sistema), que ya
 3. **Deflexiones escaladas en el eje 2:** hoy se escalan solo respecto del eje 3.
 4. **Secciones definidas en la entrada:** I armadas, cajones y muros, diseñando sus dimensiones.
 
-## 5. Cálculo pendiente de AISC 360-22
+## 5. Solicitaciones desde ETABS
+
+1. **Tabla de servicio:** usarla cuando haya revisiones de servicio que la necesiten.
+2. **Columnas y riostras:** las tablas «Element Forces - Columns» y «Braces» ya se leen, pero faltan ejemplos y pruebas
+   con tablas reales.
+3. **Casos de construcción e incendio en una plantilla:** hoy todos los casos salen de ETABS, como últimos.
+
+## 6. Cálculo pendiente de AISC 360-22
 
 1. **Construcción de muros:** muros de placas, muros en C y vigas de acoplamiento; el módulo de placas vacío, DG38.
 2. **Incendio:**
@@ -53,6 +60,6 @@ A partir de `classification` (tipo de miembro, nivel sísmico y sistema), que ya
    - conexiones (Capítulo J);
    - los demás capítulos.
 
-## 6. Aplicación web
+## 7. Aplicación web
 
 Sobre `structurelab_hfs.execution.execute_payload` (verificación) y `structurelab_hfs.design.run_design` (diseño).

@@ -38,6 +38,7 @@ src/structurelab_hfs/
 ├── materials.py                 catálogo de aceros src/structurelab_hfs/data/Materiales.xlsx (nombre, Fy, Fu)
 ├── execution.py                 ejecución en memoria de un caso o un lote (para CLI y web), con sus cantidades
 ├── design.py                    diseño: las N opciones más baratas de una hoja que cumplen, verificadas con execution
+├── etabs.py                     plantillas de ETABS: cases desde las tablas Element Forces y el Excel de combinaciones
 ├── data/                        catálogos del paquete: sections.xlsx y Materiales.xlsx
 ├── reporting/                   memoria de cálculo, sin recalcular: document (modelo), text, pdf y glossary (nombres, unidades y literales)
 └── run.py                       CLI (escribe JSON, memoria y PDF en results/; --output, --report, --pdf eligen; consola: solo rutas)
@@ -47,6 +48,7 @@ src/structurelab_hfs/
 
 ```text
 examples/<norma>/acero/<hoja>/, compuestos/<tipo>/  ejemplos del usuario, LEEME.md y pruebas/ (copia congelada)
+examples/etabs/<elemento>/                          Excel exportados de ETABS que leen las plantillas, con pruebas/
 results/                                            salida generada, ignorada: misma estructura de examples/, una carpeta por entrada
 docs/formatos/                                      campos de entrada y salida (acero.md, compuestos.md)
 docs/chapter-*.md, appendix-4.md, design-guides.md  alcance, verificación y decisiones de cada capítulo

@@ -62,6 +62,18 @@ Una decisión nueva se agrega en su sección con su fecha. Si sustituye a otra, 
 | DS-5 | En diseño, los datos que dependen del perfil se dan de forma que valgan para todos los candidatos: `tension.An_Ag` y `serviceability.reference_section`. | 2026-12-01 |
 | DS-6 | Un diseño de 2L declara `design.separation` en mm: 0 (contacto), 9.5, 19.1 o 38.1, con ±0.5 mm. `design.back_to_back` (`long` o `short`) es opcional; si se omite, compiten las dos orientaciones. | 2026-12-02 |
 
+### Solicitaciones desde ETABS (ET)
+
+| Id | Decisión | Fecha |
+| --- | --- | --- |
+| ET-1 | Una plantilla es una entrada normal sin `cases`, con `etabs = {forces, combinations, unique_names}`; las rutas son relativas a la plantilla. Los Excel de ejemplo están en `examples/etabs/<elemento>/`, como en StructureLab_RC. | 2026-12-02 |
+| ET-2 | Cada fila es un case: todas las estaciones de todas las combinaciones elegidas de todos los Unique Name declarados; Max y Min son dos casos. | 2026-12-02 |
+| ET-3 | Las combinaciones se eligen con un Excel aparte (hoja `Combinaciones`: `Combinacion`, `Tipo`, `Usar`), como en StructureLab_RC. Una Última con `Usar = Sí` que no está en la tabla es un error; las de la tabla que no entran se nombran. | 2026-12-02 |
+| ET-4 | La tabla de servicio todavía no se usa; la verificación es LRFD. | 2026-12-02 |
+| ET-5 | El analista garantiza que los Unique Name declarados se unifican en un único perfil con características exactamente iguales. Solo se comparan sus longitudes, y si difieren más de 1 % se advierte. | 2026-12-02 |
+| ET-6 | La memoria es la unión de las memorias de cada Unique Name, una tras otra, cada una idéntica a la de un solo elemento. En diseño, cada opción cumple todas las estaciones de todos los elementos y su memoria es la unión de las de todos. | 2026-12-02 |
+| ET-7 | Los ejes y signos son los de ETABS, sin conversión; las unidades se leen de la tabla y deben ser m, kN y kN-m. `T` produce una advertencia, porque H3 no está programada. | 2026-12-02 |
+
 ## Normativas (índice)
 
 Cada decisión está en la sección «Decisiones» de su documento, con su texto completo.

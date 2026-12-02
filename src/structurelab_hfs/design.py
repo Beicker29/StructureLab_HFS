@@ -79,6 +79,26 @@ def _request(payload) -> tuple[DesignRequest, dict]:
     return request, base
 
 
+DEMANDS = ("P", "Mx_3", "My_2", "Vy_2", "Vx_3")
+
+
+def _demanding_first(base: dict) -> list[int]:
+    """The order to try the cases of a candidate: the largest demands (relative to the largest of each kind) first."""
+    listed = base.get("cases")
+    cases: list[dict] = listed if isinstance(listed, list) else [base]
+    largest = {k: max((abs(float(c.get(k, 0) or 0)) for c in cases), default=0.0) for k in DEMANDS}
+
+    def weight(case):
+        return sum(abs(float(case.get(k, 0) or 0)) / largest[k] for k in DEMANDS if largest[k] > 0)
+    return sorted(range(len(cases)), key=lambda i: -weight(cases[i]))
+
+
+def _passes(payload: dict, order: list[int], engine: SteelDesignEngine) -> bool:
+    """A quick screen of a candidate: it stops at the first case that does not pass (the same engine, case by case)."""
+    cases = prepare_cases(payload)
+    return all(engine.run(cases[i][1]).status is Status.PASS for i in order)
+
+
 def run_design(payload: dict, engine: SteelDesignEngine) -> dict:
     """{design, requested, found, evaluated, options}; each option has its rank, section, availability, cost and executions."""
     request, base = _request(payload)
@@ -92,11 +112,14 @@ def run_design(payload: dict, engine: SteelDesignEngine) -> dict:
     priced.sort(key=lambda item: item[:3])
     options: list[dict] = []
     evaluated = 0
+    order = _demanding_first(base)
     for unavailable, total, _, shape in priced:
         if len(options) == request.options:
             break
         evaluated += 1
-        executions = execute_payload({**base, "section_name": shape.name}, engine)
+        if not _passes({**base, "section_name": shape.name}, order, engine):
+            continue
+        executions = execute_payload({**base, "section_name": shape.name}, engine)      # the full verification of a candidate
         if overall_status([r for _, _, r in executions]) is Status.PASS:
             options.append({"rank": len(options) + 1, "section": shape.name, "available": not unavailable, "total": total,
                             "executions": executions})

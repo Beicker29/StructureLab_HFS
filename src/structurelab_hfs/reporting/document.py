@@ -229,10 +229,11 @@ def _condition_chapter(number, title, axes, data, executions, notes, limitations
     return blocks
 
 
-def report_blocks(executions: list, option: str | None = None) -> list[dict]:
+def report_blocks(executions: list, option: str | None = None, source: str | None = None) -> list[dict]:
     """Neutral document model of the report of one member: executions are its (name, case, result), one per load case (Spanish).
 
-    option names a design alternative (e.g. "Opción 1 de 3"); a verification has none.
+    option names a design alternative (e.g. "Opción 1 de 3"); a verification has none. source tells where the load cases
+    come from when they are not written in the input (e.g. an element of an ETABS table).
     """
     tag, case, result = next((e for e in executions if e[1].condition != "construction"), executions[0])
     results = [r for _, _, r in executions]
@@ -257,6 +258,7 @@ def report_blocks(executions: list, option: str | None = None) -> list[dict]:
                 ("Programa", "StructureLab_HFS"),
                 *_classification_meta(case),
                 *([("Diseño", option)] if option else []),
+                *([("Solicitaciones", source)] if source else []),
             ],
             "ratio": ratio,
         }

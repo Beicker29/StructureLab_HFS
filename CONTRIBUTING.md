@@ -31,6 +31,7 @@ La CI (`.github/workflows/ci.yml`) ejecuta lo mismo en Windows y Ubuntu con Pyth
 | `tests/test_catalog.py` | Importación del Excel: familias, unidades, relaciones B4 |
 | `tests/test_interfaces.py` | CLI (sin resultado en consola, los tres archivos por defecto, `--output`, errores), lotes y ejemplos congelados |
 | `tests/test_design.py` | Peso, área y costo contra cuentas a mano con W y PB leídos del Excel; diseño: opciones más baratas (contraste por fuerza bruta), prioridad de los disponibles, An/Ag y deflexiones escaladas por Ix, errores y CLI; clasificación obligatoria y coherente |
+| `tests/test_etabs.py` | Plantillas de ETABS: un case por estación, combinación y elemento contra el Excel leído sin el importador; combinaciones, unidades, elementos y longitudes; verificación y diseño; una memoria por Unique Name |
 | `tests/test_reporting.py` | Memoria de cálculo: contenido trazable al resultado, caso bloqueado sin resistencia, PDF y CLI (rutas de `results/`) |
 
 ## Oráculo independiente

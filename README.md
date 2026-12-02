@@ -35,6 +35,7 @@ documento de su capítulo. Todas las salidas incluyen el resultado en JSON y la 
 | Muros de placas, muros en C y vigas de acoplamiento | I2.3, I3.5, I4 e I5(c); Guía 38 para los muros en C y las vigas de acoplamiento | [compuestos](docs/formatos/compuestos.md) |
 | Diseño de perfiles del catálogo (hojas W_IPE_HEA_HEB, C, L y 2L; PTE cuando tengan PB) | Las N opciones más baratas que cumplen, primero las usualmente disponibles, con una memoria cada una | [diseño](docs/formatos/acero.md#diseño) |
 | Peso, área superficial y costo | En toda memoria (capítulo 12 y primera hoja), con `quantities` y `cost`; no es norma | [costo](docs/formatos/acero.md#peso-área-superficial-y-costo) |
+| Solicitaciones desde ETABS | Plantillas que toman todas las estaciones de las combinaciones elegidas de la tabla Element Forces, para verificar o diseñar; una memoria por Unique Name | [ETABS](docs/formatos/etabs.md) |
 | Clasificación del miembro | Tipo, nivel sísmico y sistema de AISC 341-22, obligatoria y validada; por ahora solo se reporta | [clasificación](docs/formatos/acero.md#clasificación-del-miembro) |
 
 ## Instalación
@@ -69,7 +70,7 @@ generada y no se versiona.
 ## Documentación
 
 - [Decisiones del usuario](docs/decision.md): herramientas y formato, e índice de las normativas por capítulo
-- [Formatos de entrada y salida](docs/formatos/): [acero](docs/formatos/acero.md) y [compuestos](docs/formatos/compuestos.md)
+- [Formatos de entrada y salida](docs/formatos/): [acero](docs/formatos/acero.md), [compuestos](docs/formatos/compuestos.md) y [ETABS](docs/formatos/etabs.md)
 - [Ejemplos](examples/README.md)
 - [Arquitectura](docs/architecture.md)
 - [Ejes y signos (convención de ETABS)](docs/axes.md)

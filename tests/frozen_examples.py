@@ -21,5 +21,11 @@ def frozen_all(pattern: str = "*.json") -> list[Path]:
 
 
 def frozen_verifications() -> list[Path]:
-    """Every frozen verification: the design examples (with a design block) go through tests/test_design.py."""
-    return [path for path in frozen_all() if '"design"' not in path.read_text(encoding="utf-8")]
+    """Every frozen verification written as an input: designs (tests/test_design.py) and ETABS templates
+    (tests/test_etabs.py) are left out."""
+    return [path for path in frozen_all() if not {'"design"', '"etabs"'} & _keys(path)]
+
+
+def _keys(path: Path) -> set[str]:
+    text = path.read_text(encoding="utf-8")
+    return {key for key in ('"design"', '"etabs"') if key in text}

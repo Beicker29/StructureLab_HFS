@@ -14,21 +14,23 @@ Dos copias de cada ejemplo:
 
 ```text
 examples/
-└── aisc_360_22/             ANSI/AISC 360-22, LRFD
-    ├── acero/               una carpeta por hoja de sections.xlsx, más armados y macizos
-    │   ├── W_IPE_HEA_HEB/   perfiles W (también IPE, HEA, HEB)
-    │   ├── C/               canales
-    │   ├── L/               ángulo simple
-    │   ├── 2L/              ángulo doble
-    │   ├── PTE_RECT/        PTE rectangulares (compacto y esbelto)
-    │   ├── PTE_RED/         PTE redondos
-    │   ├── armados/         I armadas soldadas (F4, F5) y almas con rigidizadores (G2.2, G2.3); sin hoja en el catálogo
-    │   └── macizos/         barra rectangular definida en la entrada; sin hoja en el catálogo
-    └── compuestos/
-        ├── rellenos/        PTE y cajones rellenos: con barras, alta resistencia, método 2, factor de forma
-        ├── embebidos/       W embebido, anclaje (I8.3) y segundo orden (Apéndice 8.1)
-        ├── vigas/           viga compuesta con conectores, construcción e incendio
-        └── muros/           muro de placas, muro en C y viga de acoplamiento (Guía 38)
+├── aisc_360_22/             ANSI/AISC 360-22, LRFD
+│   ├── acero/               una carpeta por hoja de sections.xlsx, más armados y macizos
+│   │   ├── W_IPE_HEA_HEB/   perfiles W (también IPE, HEA, HEB)
+│   │   ├── C/               canales
+│   │   ├── L/               ángulo simple
+│   │   ├── 2L/              ángulo doble
+│   │   ├── PTE_RECT/        PTE rectangulares (compacto y esbelto)
+│   │   ├── PTE_RED/         PTE redondos
+│   │   ├── armados/         I armadas soldadas (F4, F5) y almas con rigidizadores (G2.2, G2.3); sin hoja en el catálogo
+│   │   └── macizos/         barra rectangular definida en la entrada; sin hoja en el catálogo
+│   └── compuestos/
+│       ├── rellenos/        PTE y cajones rellenos: con barras, alta resistencia, método 2, factor de forma
+│       ├── embebidos/       W embebido, anclaje (I8.3) y segundo orden (Apéndice 8.1)
+│       ├── vigas/           viga compuesta con conectores, construcción e incendio
+│       └── muros/           muro de placas, muro en C y viga de acoplamiento (Guía 38)
+└── etabs/                   Excel exportados de ETABS que leen las plantillas (*_etabs.json)
+    └── vigas/               Element Forces - Beams y Combinaciones
 ```
 
 Las salidas van a `results/`, con la misma estructura de carpetas y una carpeta con el nombre de cada ejemplo:
@@ -50,6 +52,7 @@ activa solo al abrir una terminal).
 | `aisc_360_22/compuestos/embebidos` | [LEEME.md](aisc_360_22/compuestos/embebidos/LEEME.md) |
 | `aisc_360_22/compuestos/vigas` | [LEEME.md](aisc_360_22/compuestos/vigas/LEEME.md) |
 | `aisc_360_22/compuestos/muros` | [LEEME.md](aisc_360_22/compuestos/muros/LEEME.md) |
+| `etabs/vigas` | [LEEME.md](etabs/vigas/LEEME.md) |
 
 Todos los ejemplos (sin `pruebas/`):
 
