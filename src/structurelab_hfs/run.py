@@ -44,7 +44,15 @@ def _error(error: Exception, *, stage: str):
     sys.exit(1)
 
 
+def _utf8_console() -> None:
+    """Paths and warnings in UTF-8, whatever the code page of the console."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 def main(argv=None):
+    _utf8_console()
     parser = argparse.ArgumentParser(description="Member design per ANSI/AISC 360-22, LRFD")
     parser.add_argument("input_file", help="JSON case or bundle")
     parser.add_argument("--sections", default=SECTIONS_CATALOG, help="Section catalog (.xlsx); by default, the one of the package")
@@ -92,9 +100,17 @@ def main(argv=None):
                 written[-1].write_bytes(pdf_bytes(documents))
     except Exception as exc:
         _error(exc, stage="write_output")
+    for warning in dict.fromkeys(_warnings(output)):
+        print(f"Advertencia: {warning}", file=sys.stderr)
     if isinstance(output, dict) and output.get("found") == 0:
         print(f"Ningún perfil de la hoja {output['design']['family']} cumple todos los cases.", file=sys.stderr)
     print("\n".join(str(path) for path in written))   # only where the files are; the result is in them
+
+
+def _warnings(output: dict) -> list[str]:
+    """Missing data that did not stop the calculation (e.g. W or PB of the catalog without cost): told on the console."""
+    results = output.get("cases") or output.get("options") or [output]
+    return [w for r in results for w in ((r.get("quantities") or {}).get("warnings") or [])]
 
 
 def _verification_output(executions) -> dict:

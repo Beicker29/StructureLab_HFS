@@ -42,7 +42,10 @@ def member_quantities(case: SteelCase, section: Section) -> dict:
         return result
     missing = [name for name, value in (("W (peso, kg/m)", weight), ("PB (perímetro, mm)", perimeter)) if value is None]
     length = case.quantities.fabricated_length
-    if missing and case.cost is None:          # the length serves the D1 User Note; nothing to price
+    if missing and case.cost is None:          # the length serves the D1 User Note; nothing to price: a warning, not an error
+        where = "el catálogo no trae" if section.source is not None else "no se declaró en quantities"
+        result["warnings"] = [f"{section.name}: no se calculan el peso o el área superficial porque {where} "
+                              f"{' ni '.join(missing)}; el resto del cálculo no cambia."]
         result["length_mm"] = length
         result["weight_kg"] = weight * length / 1000 if weight is not None else None
         result["area_m2"] = perimeter * length / 1e6 if perimeter is not None else None

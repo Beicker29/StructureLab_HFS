@@ -1,5 +1,6 @@
 """Weight, surface area and cost of a member (not AISC 360) and the design search over one catalog sheet."""
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -220,3 +221,33 @@ def test_hss_design_waits_for_the_perimeter_of_the_catalog(engine, catalog, name
     repository.load(with_perimeter)
     outcome = run_design(frozen_payload(name), SteelDesignEngine(repository))
     assert outcome["found"] == outcome["requested"] == 3
+
+
+def test_double_angle_design_takes_the_declared_separation(engine):
+    payload = frozen_payload("diseno_cercha_2l.json")                         # separation 9.5 mm: the 3/8 in. spacers
+    outcome = run_design(payload, engine)
+    assert outcome["found"] == 3 and all(o["section"].split("X")[3:4] == ["3/8"] or "X3/8" in o["section"] for o in outcome["options"])
+    contact = run_design(payload | {"design": {**payload["design"], "separation": 0}}, engine)["options"]
+    assert all(not re.search(r"X(3/8|3/4|1-1/2)(LLBB|SLBB)?$", o["section"]) for o in contact)
+    long_legs = run_design(payload | {"design": {**payload["design"], "back_to_back": "long"}}, engine)["options"]
+    assert all(not o["section"].endswith("SLBB") for o in long_legs)
+
+
+@pytest.mark.parametrize("design, message", [
+    ({"family": "2L", "options": 3}, "declara design.separation"),
+    ({"family": "2L", "options": 3, "separation": 12}, "no está en el catálogo"),
+    ({"family": "L", "options": 3, "separation": 0}, "solo para la hoja 2L"),
+])
+def test_invalid_double_angle_requests(engine, design, message):
+    with pytest.raises(Exception, match=message):
+        run_design(frozen_payload("diseno_cercha_2l.json") | {"design": design}, engine)
+
+
+def test_missing_perimeter_without_cost_is_a_warning(engine, tmp_path):
+    q = execute_payload(frozen_payload("rectangular_hss.json"), engine)[0][2].quantities
+    assert "no se calculan el peso o el área superficial porque el catálogo no trae PB" in q["warnings"][0]
+    text = render_text(report_blocks(execute_payload(frozen_payload("rectangular_hss.json"), engine)))
+    assert "! Advertencia: PTE100X100X4MM: no se calculan" in text
+    run = subprocess.run([sys.executable, "-m", "structurelab_hfs.run", str(frozen("rectangular_hss.json")), "--output",
+                          "--sections", str(CATALOG)], cwd=tmp_path, capture_output=True, text=True, encoding="utf-8")
+    assert run.returncode == 0 and "Advertencia: PTE100X100X4MM" in run.stderr

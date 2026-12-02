@@ -61,7 +61,7 @@ Ejes y signos de ETABS ([detalle](../axes.md)):
 | `custom_section` | `SOLID_RECTANGULAR` (`H`, `B`), `SOLID_CIRCULAR` (`diameter`) o `I_BUILT_UP`, una I armada soldada con `d`, `tw`, `flange_plus2` y `flange_minus2` (`b` y `t` de las alas de las caras +2 y −2). Sus propiedades salen de las placas ([F4 y F5](../chapter-f.md)). |
 | `tau_b` | Solo miembros compuestos ([compuestos.md](compuestos.md)). En los de acero, τb es siempre 1.0 (C2.3(c)) y otro valor se rechaza. |
 | `composite` | Capítulo I ([compuestos.md](compuestos.md)). |
-| `quantities` | Opcional en verificación, obligatorio en diseño: `length`, la longitud del miembro tal como se fabrica (mm), para el peso, el área superficial y la nota de D1 (L/r ≤ 300). Un perfil del catálogo usa sus columnas `W` (kg/m) y `PB` (perímetro a pintar, mm); si faltan y se pide `cost`, es un error; sin `cost`, la memoria las da como no disponibles. Una sección definida en la entrada (`custom_section`, muros, cajones) declara además `weight_per_m` (kg/m) y `perimeter` (mm), que un perfil del catálogo no admite. |
+| `quantities` | Opcional en verificación, obligatorio en diseño: `fabricated_length`, la longitud del miembro tal como se fabrica (mm), para el peso, el área superficial y la nota de D1 (L/r ≤ 300). Un perfil del catálogo usa sus columnas `W` (kg/m) y `PB` (perímetro a pintar, mm); si faltan y se pide `cost`, es un error; sin `cost`, es una advertencia (JSON, memoria y consola) que dice qué dato falta. Una sección definida en la entrada (`custom_section`, muros, cajones) declara además `weight_per_m` (kg/m) y `perimeter` (mm), que un perfil del catálogo no admite. |
 | `cost` | Opcional en verificación, obligatorio en diseño; requiere `quantities`. `currency` (texto, p. ej. `COP`), `steel_per_kg`, `surface_treatment_per_m2`, `anticorrosive_per_m2` y `finish_per_m2`. |
 
 ## Salida
@@ -147,7 +147,8 @@ No son norma y nunca cambian el estado (decisiones del usuario, 2026-12-01).
 - **Costo** = peso × `steel_per_kg` + área × (`surface_treatment_per_m2` + `anticorrosive_per_m2` + `finish_per_m2`),
   cada concepto por separado en el capítulo 12.
 - **Datos que faltan:** sin `PB` o `W` en el catálogo, pedir el costo (o diseñar) es un error (`QUANTITIES_DATA_MISSING`),
-  nunca un valor supuesto; con la longitud sola, el peso o el área que no se pueden calcular salen como no disponibles. Hoy
+  nunca un valor supuesto. Con la longitud sola es una advertencia que dice qué dato falta, en el JSON, en el capítulo 12
+  y en la consola, y el resto del cálculo no cambia. Hoy
   no traen `PB` las hojas `PTE_RECT` y `PTE_RED` (los llena el usuario).
 - **`PB` de los ángulos dobles** (hoja `2L`, decisión del usuario, 2026-12-02): sale de la L componente. Con separador
   (nombre con `X3/8`, `X3/4`...) es 2·PB de la L; en contacto, 2·PB − 2·ancho del ala espalda con espalda (el ala larga
@@ -174,9 +175,11 @@ un archivo de verificación.
 ```
 
 - **`design.family`:** el nombre de una hoja de `sections.xlsx`: `W_IPE_HEA_HEB`, `C`, `L`, `2L`, `PTE_RECT` o `PTE_RED`.
-  Se pueden diseñar las que traen `PB`: hoy W, C, L y 2L; `PTE_RECT` y `PTE_RED`, cuando el usuario lo llene. En 2L,
-  las variantes del mismo ángulo con distinta separación son perfiles distintos, y pueden salir juntas.
+  Se pueden diseñar las que traen `PB`: hoy W, C, L y 2L; `PTE_RECT` y `PTE_RED`, cuando el usuario lo llene.
 - **`design.options`:** cuántas opciones (N); sale una memoria por opción.
+- **`design.separation` y `design.back_to_back`** (solo hoja `2L`): la separación entre ángulos es obligatoria, en mm:
+  0 (en contacto), 9.5, 19.1 o 38.1 (±0.5 mm), los separadores de 3/8", 3/4" y 1-1/2" del catálogo. La orientación
+  (`long`, alas largas espalda con espalda, LLBB; `short`, SLBB) es opcional; si se omite, compiten las dos.
 - **Orden de búsqueda:** primero los perfiles usualmente disponibles (columna `disponibilidad` del catálogo, `Disponible` o
   `No disponible`), del más barato al más caro. Solo si no hay N disponibles que cumplan, se completa con los usualmente no
   disponibles, también por costo. La búsqueda para en cuanto tiene N opciones.

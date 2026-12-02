@@ -1,0 +1,77 @@
+# Decisiones
+
+Las decisiones que tomó el usuario y que AISC 360-22 no resuelve, ordenadas por tema. Hay dos clases:
+
+- **Herramientas y formato** (organización, entrada, costo, catálogo, diseño): no son norma y se registran completas aquí.
+- **Normativas**: se registran en el documento de su capítulo, junto al cálculo que afectan, como pide
+  [CLAUDE.md](../CLAUDE.md). Aquí está su índice.
+
+Una decisión nueva se agrega en su sección con su fecha. Si sustituye a otra, la anterior se marca como sustituida.
+
+## Herramientas y formato
+
+### Organización (O)
+
+| Id | Decisión | Fecha |
+| --- | --- | --- |
+| O-1 | El repositorio se organiza como StructureLab_RC: paquete `structurelab_hfs`, reglas en `CLAUDE.md`, campos de entrada y salida en `docs/formatos/`, y cada carpeta de ejemplos con su `LEEME.md` (ejemplos y comandos) y una copia congelada en `pruebas/`, la única que leen las pruebas y la CI. | 2026-12-01 |
+| O-2 | Las carpetas de ejemplos de acero llevan el nombre de la hoja de `sections.xlsx` (`W_IPE_HEA_HEB`, `C`, `L`, `2L`, `PTE_RECT`, `PTE_RED`). Las secciones sin hoja van en `armados/` y `macizos/`; los compuestos, por tipología (`rellenos`, `embebidos`, `vigas`, `muros`). | 2026-12-01 |
+| O-3 | `results/` reproduce la estructura de `examples/`, con una carpeta por entrada; se ignora en Git y el motor nunca la lee. | 2026-12-01 |
+| O-4 | La CLI no imprime el resultado; para eso están el JSON y la memoria en PDF. Sin opciones, escribe el JSON, la memoria en texto y el PDF en `results/`; con `--output`, `--report` o `--pdf`, solo lo pedido. La consola muestra únicamente las rutas escritas, las advertencias y los errores, en UTF-8. | 2026-12-01 |
+| O-5 | En VS Code, el entorno `.venv` se activa solo en cada terminal (`.vscode/settings.json`). | 2026-12-01 |
+| O-6 | Ejes y signos de ETABS en entrada, salida y memoria; nombres dobles como `Lx_3` o `My_2` ([axes.md](axes.md)). | 2026-11-06 |
+
+### Entrada (E)
+
+| Id | Decisión | Fecha |
+| --- | --- | --- |
+| E-1 | Toda entrada JSON declara `classification`. Se compone de `member_role`, `seismic_level` (`special`, `intermediate`, `ordinary`, `none`) y `system` (AISC 341-22). Se valida que nivel y sistema sean coherentes; `GRAVITY` admite cualquier nivel. Por ahora solo se reporta, para los futuros criterios prescriptivos. | 2026-12-01 |
+| E-2 | Nivel de cada sistema. Especiales: SMF, STMF, SCBF, EBF, BRBF, SPSW, C-SMF, C-SCBF, C-EBF, C-BRBF, C-SPW y C-PSW/CF. Intermedios: IMF y C-IMF. Ordinarios: OMF, OCBF, C-OMF y C-OCBF. `NOT_DETAILED` (R = 3): `none`. | 2026-12-02 |
+| E-3 | `quantities.fabricated_length` es la única longitud del miembro tal como se fabrica. La usan el peso, el área, el costo y la nota de D1 (L/r ≤ 300). Sustituye a `tension.fabricated_length`. | 2026-12-02 |
+| E-4 | La tracción admite `tension.An` (mm²) o `tension.An_Ag` (relación An/Ag, con An = (An/Ag)·Ag de cada perfil), una de las dos. | 2026-12-01 |
+| E-5 | `serviceability` conserva las dos luces. `actual_span` es la luz real y solo se reporta; `effective_span` es la L de los límites L/n (por ejemplo, 2·L en un voladizo). | 2026-12-02 |
+| E-6 | Las deflexiones pueden venir de otro perfil (`serviceability.reference_section`): se escalan por Ix_ref/Ix, en flexión elástica respecto del eje 3. Un perfil revisado sin Ix deja la deflexión «no evaluada». | 2026-12-01 |
+
+### Peso, área superficial y costo (C)
+
+| Id | Decisión | Fecha |
+| --- | --- | --- |
+| C-1 | Peso = W·L, con `W` (kg/m) del catálogo. Área superficial = PB·L, con `PB` (perímetro AISC para pintura), sin los extremos. Una sección definida en la entrada declara `weight_per_m` y `perimeter`; un perfil del catálogo no los admite. | 2026-12-01 |
+| C-2 | Costo = peso × costo por kg + área × (tratamiento superficial + anticorrosivo + acabado), los tres por m². La moneda es un texto. El costo es opcional en verificación y obligatorio en diseño. | 2026-12-01 |
+| C-3 | Si faltan `W` o `PB`: con `cost`, o en diseño, es un error (`QUANTITIES_DATA_MISSING`). Sin `cost` es una advertencia que explica qué dato falta, en el JSON, en el capítulo 12 de la memoria y en la consola; el resto del cálculo no cambia. Sustituye al error sin `cost`. | 2026-12-02 |
+| C-4 | El `PB` de los ángulos dobles sale de la L componente. Con separador es 2·PB. En contacto es 2·PB − 2·ancho del ala espalda con espalda (la larga en LLBB y en alas iguales, la corta en SLBB). | 2026-12-02 |
+| C-5 | El `PB` de los PTE (hojas `PTE_RECT` y `PTE_RED`) lo llena el usuario. | 2026-12-02 |
+| C-6 | La memoria trae peso, área y costo en un capítulo final (el 12) y el costo en la primera hoja, junto a los DCR. | 2026-12-01 |
+
+### Catálogo (K)
+
+| Id | Decisión | Fecha |
+| --- | --- | --- |
+| K-1 | Cada hoja de `sections.xlsx` tiene la columna `disponibilidad` (`Disponible` o `No disponible`); otro valor, o una celda vacía, es un error del catálogo. Empezó toda en `No disponible`, y el usuario marca los perfiles disponibles. | 2026-12-01 |
+| K-2 | Se borran las filas plantilla `PTEXXmm` de la hoja `PTE_RECT`. | 2026-12-02 |
+| K-3 | El catálogo se edita con Excel, que conserva las fórmulas y sus valores calculados; openpyxl los perdería. | 2026-12-01 |
+
+### Diseño (DS)
+
+| Id | Decisión | Fecha |
+| --- | --- | --- |
+| DS-1 | Un diseño es una verificación sin `section_name` y con `design = {family, options}`. `family` es una hoja de `sections.xlsx`. Las cargas se declaran y se revisan con todos los capítulos: el perfil que gana sale de ahí, sin criterios por tipo de miembro. | 2026-12-01 |
+| DS-2 | La búsqueda va del perfil más barato al más caro, primero los usualmente disponibles. Los no disponibles solo completan la lista si no hay N disponibles que cumplan. Para en cuanto tiene N opciones. | 2026-12-01 |
+| DS-3 | Salen N memorias, una por opción (`<nombre>_opcion<k>_<perfil>`), y un resumen JSON. | 2026-12-01 |
+| DS-4 | La búsqueda se limita por la familia; los límites de dimensiones quedan pendientes. | 2026-12-01 |
+| DS-5 | En diseño, los datos que dependen del perfil se dan de forma que valgan para todos los candidatos: `tension.An_Ag` y `serviceability.reference_section`. | 2026-12-01 |
+| DS-6 | Un diseño de 2L declara `design.separation` en mm: 0 (contacto), 9.5, 19.1 o 38.1, con ±0.5 mm. `design.back_to_back` (`long` o `short`) es opcional; si se omite, compiten las dos orientaciones. | 2026-12-02 |
+
+## Normativas (índice)
+
+Cada decisión está en la sección «Decisiones» de su documento, con su texto completo.
+
+| Documento | Decisiones |
+| --- | --- |
+| [Capítulo D](chapter-d.md#decisiones) | DD-1 An y U del usuario · DD-2 P con el signo de ETABS · DD-3 radio de giro mínimo para la nota de D1 · DD-4 solo LRFD |
+| [Capítulo E](chapter-e.md#decisiones-ingenieriles-vigentes) | D-1 c2 de E7-4 sin redondear · D-2 E7-7 con Ae ≤ Ag · D-3 TB de los W siempre calculado · D-4 ancho de paredes de PTE · D-5 ra de ángulos en E5 · D-6 E = 200 000 MPa · D-7 PTE con Lz_1 mayor, sin Cw · D-8 y D-9 ángulo simple en E4 · D-10 y D-11 ángulo doble (J y separación) · D-12 esbeltez modificada de E6 · D-13 solo LRFD · D-14 ángulo simple fuera de E5 |
+| [Capítulo F](chapter-f.md#decisiones) | DF-1 etapa 1 sin ángulos · DF-2 Cb del usuario · DF-3 agujeros en el ala traccionada · DF-4 demandas por separado · DF-5 Se de F7-3 · DF-6 PTE solo en el eje mayor · DF-7 Sx, Sy de PTE_RED en mm³ · DF-8 ángulo simple en ambos ejes · DF-9 parte comprimida por el signo · DF-10 alas verticales de 2L por LLBB/SLBB · DF-11 factor 0,80 de F10 · DF-12 βw del catálogo · DF-13 Lb sale de lengths · DF-14 F7.4 en el eje mayor · DF-15 a DF-19 F4, F5, F6 e I armadas · DF-20 ángulo simple en ejes principales |
+| [Capítulo G](chapter-g.md#decisiones) | DG-1 sin rigidizadores por defecto · DG-2 Lv opcional en G5 · DG-3 G3 por ángulo en 2L · DG-4 macizos por G4 · DG-5 convención de ETABS · DG-6 rigidizadores · DG-7 Ist ≥ Ist1 siempre · DG-8 Ist de las placas del rigidizador |
+| [Capítulo H](chapter-h.md#decisiones) | DH-1 etapas · DH-2 amplificación de Cb · DH-3 Pr y Mr de segundo orden del usuario · DH-4 H4 solo con tracción · DH-5 el cortante no entra en H1 ni H2 · DH-6 H2-1 con el Mc gobernante · DH-7 sustituida por DF-20 · DH-8 ángulo simple con compresión y momentos |
+| [Capítulo I](chapter-i.md#decisiones) | DI-1 alcance · DI-2 rellenos rectangulares · DI-3 bloqueos · DI-4 Kc = 1 · DI-5 I4-1 · DI-6 embebidos a cortante · DI-7 vigas · DI-8 ductilidad de la conexión · DI-9 compresión · DI-10 límites métricos · DI-11 muros en I5 · DI-12 Método 2 · DI-13 I8 · DI-14 sección controlada por tracción · DI-15 C-I1-1 · DI-16 rigideces de servicio · DI-17 cajones · DI-18 muros en C · DI-19 incendio de muros · DI-20 rigideces en la memoria · DI-21 requerimientos técnicos · DI-22 interacción y diagramas · DI-23 transferencia de carga · DI-24 conectores de vigas · DI-25 colado del concreto · DI-26 casos por condición · DI-27 ejemplos |
+| [Apéndice 4](appendix-4.md#decisiones) | DA4-1 embebidos · DA4-2 compresión con modos torsionales · DA4-3 flexión fuera de A-4-13 · DA4-4 viga compuesta · DA4-5 barras de un relleno · DA4-6 sin amplificar Cb · DA4-7 A-4-10M · DA4-8 compuestos fuera de 4.2.4d · DA4-9 una temperatura por material, siempre declarada · DA4-10 compresión de muros en C · DA4-11 cortante con campo de tensión |

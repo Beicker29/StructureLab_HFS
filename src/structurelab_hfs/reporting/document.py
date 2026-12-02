@@ -343,6 +343,7 @@ def _quantity_blocks(q: dict | None) -> list[dict]:
         return blocks + [{"kind": "p", "text": f"{NO_APLICA}: sin datos del perfil."}]
     if q["steel_only"]:
         blocks.append({"kind": "p", "text": "Solo el perfil de acero: no incluye concreto, barras ni conectores."})
+    blocks += [{"kind": "alert", "text": f"Advertencia: {warning}"} for warning in q.get("warnings", [])]
 
     def value(number, missing):
         return number if number is not None else missing

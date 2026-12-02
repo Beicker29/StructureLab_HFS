@@ -1,6 +1,6 @@
 {
   "classification": {"member_role": "truss_chord", "seismic_level": "none", "system": "GRAVITY"},
-  "design": {"family": "2L", "options": 3},
+  "design": {"family": "2L", "options": 3, "separation": 9.5},
   "material": "ASTM A36",
   "lengths": {"ultimate": {"Lx_3": 3000, "Ly_2": 3000, "Lz_1": 3000}},
   "double_angle_e6": {"connectors": "welded", "a": 750, "end_connection_welded_or_pretensioned": true},

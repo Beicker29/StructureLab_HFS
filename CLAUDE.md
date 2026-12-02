@@ -37,7 +37,8 @@
   bloquear con error estructurado (`INCOMPLETE`).
 - Una decisión que AISC 360-22 no resuelve inequívocamente se consulta al usuario
   (problema, referencia, alternativas, consecuencias, recomendación) y se registra
-  en el documento del capítulo correspondiente.
+  en el documento del capítulo correspondiente; las de herramientas y formato (organización, entrada, costo, catálogo,
+  diseño), en [docs/decision.md](docs/decision.md), que también indexa las normativas.
 - `PASS` solo para el alcance declarado, con todas las obligaciones cumplidas.
 - `float` en el cálculo; redondeo solo para presentación.
 

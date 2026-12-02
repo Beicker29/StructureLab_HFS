@@ -6,20 +6,53 @@ tried from the cheapest, the usually available ones first (catalog column dispon
 execute_payload exactly as a verification. The not usually available shapes fill the list only when the available ones
 are not enough. No filesystem access.
 """
-from pydantic import Field
+import re
+from typing import Literal
+
+from pydantic import Field, model_validator
 
 from .domain.quantities import member_quantities
 from .engine import SteelDesignEngine
 from .errors import ValidationError
 from .execution import execute_payload, overall_status, prepare_cases
-from .models import InputModel, NonBlankString, PositiveCount, Status
+from .models import InputModel, NonBlankString, NonNegativeNumber, PositiveCount, Status
 
 BUILT_FROM_INPUT = ("box", "wall", "c_wall", "coupling_beam")
+# Double angles of the catalog: the gap between the angles comes in the name (inches); 0 is in contact.
+SEPARATIONS_MM = {"": 0.0, "3/8": 9.525, "3/4": 19.05, "1-1/2": 38.1}
+SEPARATION_TOLERANCE_MM = 0.5
+DOUBLE_ANGLE = re.compile(r"^2L[\d\-/]+X[\d\-/]+X[\d\-/]+?(?:X(?P<gap>3/8|3/4|1-1/2))?(?P<back>LLBB|SLBB)?$")
 
 
 class DesignRequest(InputModel):
     family: NonBlankString = Field(..., description="Catalog sheet to search, e.g. W_IPE_HEA_HEB, C, L, 2L, PTE_RECT, PTE_RED")
     options: PositiveCount = Field(..., description="Number N of alternatives: one calculation report each")
+    separation: NonNegativeNumber | None = Field(
+        None, description="Double angles (2L), required: gap between the angles (mm), 0 in contact, 9.5, 19.1 or 38.1")
+    back_to_back: Literal["long", "short"] | None = Field(
+        None, description="Unequal double angles, optional: long (LLBB) or short (SLBB) legs back to back; both compete if omitted")
+
+    @model_validator(mode="after")
+    def double_angle_data(self):
+        if self.family != "2L" and (self.separation is not None or self.back_to_back is not None):
+            raise ValueError("design.separation y design.back_to_back son solo para la hoja 2L.")
+        if self.family == "2L" and self.separation is None:
+            raise ValueError("Un diseño de 2L declara design.separation (mm): 0 en contacto, 9.5, 19.1 o 38.1.")
+        if self.separation is not None and not any(abs(self.separation - mm) <= SEPARATION_TOLERANCE_MM
+                                                   for mm in SEPARATIONS_MM.values()):
+            raise ValueError(f"design.separation = {self.separation} mm no está en el catálogo: 0, 9.5, 19.1 o 38.1 mm.")
+        return self
+
+    def admits(self, name: str) -> bool:
+        """Whether a shape of the sheet has the declared gap and, if given, the declared legs back to back."""
+        if self.separation is None:
+            return True
+        match = DOUBLE_ANGLE.match(name)
+        if match is None:
+            return False
+        gap = SEPARATIONS_MM[match["gap"] or ""]
+        back = {"LLBB": "long", "SLBB": "short", None: None}[match["back"]]
+        return abs(gap - self.separation) <= SEPARATION_TOLERANCE_MM and (self.back_to_back is None or back in (None, self.back_to_back))
 
 
 def _request(payload) -> tuple[DesignRequest, dict]:
@@ -49,9 +82,9 @@ def _request(payload) -> tuple[DesignRequest, dict]:
 def run_design(payload: dict, engine: SteelDesignEngine) -> dict:
     """{design, requested, found, evaluated, options}; each option has its rank, section, availability, cost and executions."""
     request, base = _request(payload)
-    shapes = engine.repository.sheet(request.family)
+    shapes = [shape for shape in engine.repository.sheet(request.family) if request.admits(shape.name)]
     if not shapes:
-        raise ValidationError(f"La hoja {request.family} no existe en el catálogo o no tiene perfiles.",
+        raise ValidationError(f"La hoja {request.family} no existe en el catálogo o no tiene perfiles con los datos declarados.",
                               code="INVALID_DESIGN", details={"family": request.family})
     _, case = prepare_cases({**base, "section_name": shapes[0].name})[0]     # validates the input once, before the search
     priced = [(not shape.available, member_quantities(case.model_copy(update={"section_name": shape.name}), shape)["total"],
