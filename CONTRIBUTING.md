@@ -32,6 +32,8 @@ La CI (`.github/workflows/ci.yml`) ejecuta lo mismo en Windows y Ubuntu con Pyth
 | `tests/test_interfaces.py` | CLI (sin resultado en consola, los tres archivos por defecto, `--output`, errores), lotes y ejemplos congelados |
 | `tests/test_design.py` | Peso, área y costo contra cuentas a mano con W y PB leídos del Excel; diseño: opciones más baratas (contraste por fuerza bruta), prioridad de los disponibles, An/Ag y deflexiones escaladas por Ix, errores y CLI; clasificación obligatoria y coherente |
 | `tests/test_etabs.py` | Plantillas de ETABS: un case por estación, combinación y elemento contra el Excel leído sin el importador; combinaciones, unidades, elementos y longitudes; verificación y diseño; una memoria por Unique Name |
+| `tests/test_seismic.py` | AISC 341-22: límites de las Tablas D1.1a y D1.1b, esbeltez de riostras y excepción de enlaces contra el oráculo independiente; riostras en K, nivel `nsrs`, campos de la clasificación y memoria |
+| `tests/test_seismic_design_manual.py` | AISC 341-22 contra el *Seismic Design Manual*, 4.ª ed.: ejemplos 4.3.2, 5.2.1, 5.3.1 y 5.4.2 (fórmulas y motor) |
 | `tests/test_reporting.py` | Memoria de cálculo: contenido trazable al resultado, caso bloqueado sin resistencia, PDF y CLI (rutas de `results/`) |
 
 ## Oráculo independiente
@@ -51,6 +53,7 @@ python tests/oracles/chapter_g.py   # regenera la referencia del capítulo G
 python tests/oracles/chapter_h.py   # regenera la referencia del capítulo H
 python tests/oracles/chapter_i.py   # regenera la referencia del capítulo I
 python tests/oracles/chapter_a4.py  # regenera la referencia del Apéndice 4, 4.2.4d
+python tests/oracles/aisc_341_d1.py # regenera la referencia de AISC 341-22 (D1.1, F1-1, F2.5b, F3)
 ```
 
 Revisar el diff de la referencia: un valor de referencia solo cambia por una

@@ -56,6 +56,8 @@ class Material(InputModel):
     Fy: PositiveNumber = Field(..., description="Specified minimum yield stress (MPa)")
     Fu: PositiveNumber | None = Field(None, description="Specified minimum tensile strength (MPa); required for tension (D2-2)")
     E: PositiveNumber = Field(200000.0, description="Modulus of elasticity (MPa); Chapter E defines 200000")
+    Ry: PositiveNumber | None = Field(None, description="Expected to specified yield stress ratio, AISC 341-22 Table A3.2")
+    Rt: PositiveNumber | None = Field(None, description="Expected to specified tensile strength ratio, AISC 341-22 Table A3.2")
 
     @model_validator(mode="after")
     def fu_not_below_fy(self):
@@ -563,31 +565,54 @@ class Serviceability(InputModel):
         None, description="Catalog shape the deflections were computed with; each shape scales them by Ix_ref/Ix (required in a design)")
 
 
-# Seismic force-resisting systems of AISC 341-22 and the design level each one implies; GRAVITY admits any level.
+# Seismic force-resisting systems of AISC 341-22 (Chapters E to H) and the design level each one implies. C-PRMF has
+# moderately ductile members (G4): intermediate. GRAVITY is a member outside the seismic force-resisting system, level
+# "nsrs": nothing of AISC 341-22 applies to it (user's decisions of 2026-12-03).
 SYSTEM_LEVEL = {
-    "SMF": "special", "IMF": "intermediate", "OMF": "ordinary", "STMF": "special",
-    "SCBF": "special", "OCBF": "ordinary", "EBF": "special", "BRBF": "special", "SPSW": "special",
-    "C-SMF": "special", "C-IMF": "intermediate", "C-OMF": "ordinary", "C-SCBF": "special", "C-OCBF": "ordinary",
-    "C-EBF": "special", "C-BRBF": "special", "C-SPW": "special", "C-PSW/CF": "special",
-    "NOT_DETAILED": "none", "GRAVITY": None,
+    "OMF": "ordinary", "IMF": "intermediate", "SMF": "special", "STMF": "special", "OCCS": "ordinary", "SCCS": "special",
+    "OCBF": "ordinary", "SCBF": "special", "EBF": "special", "BRBF": "special", "SPSW": "special",
+    "C-OMF": "ordinary", "C-IMF": "intermediate", "C-SMF": "special", "C-PRMF": "intermediate",
+    "C-OBF": "ordinary", "C-SCBF": "special", "C-EBF": "special", "C-OSW": "ordinary", "C-SSW": "special",
+    "C-PSW/CE": "special", "C-PSW/CF": "special", "CC-PSW/CF": "special",
+    "NOT_DETAILED": "none", "GRAVITY": "nsrs",
 }
+BRACED_SYSTEMS = ("OCBF", "SCBF", "EBF", "BRBF", "C-OBF", "C-SCBF", "C-EBF")
 
 
 class Classification(InputModel):
-    """What the member is and the seismic system it belongs to. Reported only, for the future prescriptive criteria of
-    AISC 341; it changes no strength. Required in every JSON input (user's decision of 2026-12-01)."""
+    """What the member is and the seismic system it belongs to. Required in every JSON input (user's decision of
+    2026-12-01); the width-to-thickness limits (D1.1) and the brace slenderness of AISC 341-22 come from it."""
     member_role: Literal["beam", "column", "brace", "link", "collector", "truss_chord", "truss_web", "purlin", "girt", "wall",
                          "coupling_beam"]
-    seismic_level: Literal["special", "intermediate", "ordinary", "none"] = Field(
-        ..., description="Seismic design level of the system: special (DES), intermediate or moderate (DMO), ordinary (DMI), none")
-    system: Literal["SMF", "IMF", "OMF", "STMF", "SCBF", "OCBF", "EBF", "BRBF", "SPSW", "C-SMF", "C-IMF", "C-OMF", "C-SCBF",
-                    "C-OCBF", "C-EBF", "C-BRBF", "C-SPW", "C-PSW/CF", "NOT_DETAILED", "GRAVITY"]
+    seismic_level: Literal["special", "intermediate", "ordinary", "none", "nsrs"] = Field(
+        ..., description="Seismic design level of the system: special (DES), intermediate or moderate (DMO), ordinary (DMI), none "
+                         "(system not detailed for seismic resistance, R = 3) or nsrs (member outside the seismic force-resisting "
+                         "system: AISC 341-22 does not apply)")
+    system: Literal["OMF", "IMF", "SMF", "STMF", "OCCS", "SCCS", "OCBF", "SCBF", "EBF", "BRBF", "SPSW", "C-OMF", "C-IMF",
+                    "C-SMF", "C-PRMF", "C-OBF", "C-SCBF", "C-EBF", "C-OSW", "C-SSW", "C-PSW/CE", "C-PSW/CF", "CC-PSW/CF",
+                    "NOT_DETAILED", "GRAVITY"]
+    brace_configuration: Literal["V", "inverted_V", "X", "single_diagonal", "K"] | None = Field(
+        None, description="Braces of a braced system, required: V, inverted V, X, single diagonal or K (F1.4b, F2.4c)")
+    special_segment: StrictBool | None = Field(
+        None, description="STMF chords and diagonal web members, required: whether the member is in the special segment (E4.5c)")
+    link_length: PositiveNumber | None = Field(
+        None, description="EBF and C-EBF links, required: link length e (mm), for the exception of F3.5b to D1.1")
 
     @model_validator(mode="after")
     def level_of_the_system(self):
         level = SYSTEM_LEVEL[self.system]
-        if level is not None and level != self.seismic_level:
+        if level != self.seismic_level:
             raise ValueError(f"classification: el sistema {self.system} es de nivel {level}, no {self.seismic_level}.")
+        brace = self.member_role == "brace" and self.system in BRACED_SYSTEMS
+        segment = self.member_role in {"truss_chord", "truss_web"} and self.system == "STMF"
+        link = self.member_role == "link" and self.system in {"EBF", "C-EBF"}
+        for field, needed, where in (("brace_configuration", brace, "las riostras de un sistema arriostrado"),
+                                     ("special_segment", segment, "los cordones y diagonales de STMF"),
+                                     ("link_length", link, "los enlaces de EBF y C-EBF")):
+            if needed and getattr(self, field) is None:
+                raise ValueError(f"classification.{field} es obligatorio en {where}.")
+            if not needed and getattr(self, field) is not None:
+                raise ValueError(f"classification.{field} solo se declara en {where}.")
         return self
 
 

@@ -1,5 +1,5 @@
 {
-  "classification": {"member_role": "brace", "seismic_level": "ordinary", "system": "OCBF"},
+  "classification": {"member_role": "brace", "seismic_level": "ordinary", "system": "OCBF", "brace_configuration": "inverted_V"},
   "design": {"family": "L", "options": 3},
   "material": "ASTM A36",
   "lengths": {"ultimate": {"Lx_3": 2500, "Ly_2": 2500, "Lz_1": 2500}},

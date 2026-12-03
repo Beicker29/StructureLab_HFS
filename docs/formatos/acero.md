@@ -137,24 +137,30 @@ Una memoria por miembro, no por combinación: cada revisión muestra la combinac
 
 ## Clasificación del miembro
 
-Obligatoria en toda entrada JSON, de verificación o de diseño (decisión del usuario, 2026-12-01). Por ahora solo se valida
-y se reporta en la primera hoja de la memoria: no cambia ninguna resistencia. Servirá para los criterios prescriptivos de
-AISC 341-22, que no están programados.
+Obligatoria en toda entrada JSON, de verificación o de diseño (decisión del usuario, 2026-12-01). De ella salen los
+requisitos de AISC 341-22 de la primera etapa ([detalle](../aisc-341.md)): relaciones ancho-espesor de miembros de
+ductilidad alta y moderada (D1.1, Tablas D1.1a y D1.1b) y esbeltez de riostras. Son obligatorios: uno incumplido impide el
+PASS y, en diseño, descarta el perfil.
 
 | Campo | Valores |
 | --- | --- |
 | `member_role` | `beam`, `column`, `brace`, `link` (enlace de EBF), `collector`, `truss_chord`, `truss_web`, `purlin`, `girt`, `wall`, `coupling_beam` |
-| `seismic_level` | `special` (especial, DES), `intermediate` (intermedio o moderado, DMO), `ordinary` (ordinario, DMI), `none` (sin requisitos sísmicos) |
-| `system` | Acero: `SMF`, `IMF`, `OMF`, `STMF`, `SCBF`, `OCBF`, `EBF`, `BRBF`, `SPSW`. Compuestos: `C-SMF`, `C-IMF`, `C-OMF`, `C-SCBF`, `C-OCBF`, `C-EBF`, `C-BRBF`, `C-SPW`, `C-PSW/CF`. Además `NOT_DETAILED` (sistema no detallado sísmicamente, R = 3) y `GRAVITY` (miembro fuera del sistema de resistencia sísmica) |
+| `seismic_level` | `special` (especial, DES), `intermediate` (intermedio o moderado, DMO), `ordinary` (ordinario, DMI), `none` (sistema no detallado sísmicamente, R = 3) y `nsrs` (miembro fuera del sistema de resistencia sísmica: no se le aplica AISC 341-22) |
+| `system` | Acero: `OMF`, `IMF`, `SMF`, `STMF`, `OCCS`, `SCCS`, `OCBF`, `SCBF`, `EBF`, `BRBF`, `SPSW`. Compuestos: `C-OMF`, `C-IMF`, `C-SMF`, `C-PRMF`, `C-OBF`, `C-SCBF`, `C-EBF`, `C-OSW`, `C-SSW`, `C-PSW/CE`, `C-PSW/CF`, `CC-PSW/CF` (capítulos E a H de AISC 341-22). Además `NOT_DETAILED` (R = 3) y `GRAVITY` |
+| `brace_configuration` | Obligatorio en las riostras (`brace`) de OCBF, SCBF, EBF, BRBF, C-OBF, C-SCBF y C-EBF: `V`, `inverted_V`, `X`, `single_diagonal` o `K` |
+| `special_segment` | Obligatorio en cordones y diagonales (`truss_chord`, `truss_web`) de STMF: si el miembro está en el segmento especial (E4.5d) |
+| `link_length` | Obligatorio en enlaces (`link`) de EBF y C-EBF: longitud del enlace e (mm), para la excepción de F3.5b |
 
-- **Coherencia:** el nivel debe ser el del sistema.
-  - Especial: SMF, STMF, SCBF, EBF, BRBF, SPSW y sus compuestos, C-SPW y C-PSW/CF.
-  - Intermedio: IMF y C-IMF.
-  - Ordinario: OMF, OCBF, C-OMF y C-OCBF.
+- **Coherencia del nivel con el sistema:**
+  - Especial: SMF, STMF, SCCS, SCBF, EBF, BRBF, SPSW, C-SMF, C-SCBF, C-EBF, C-SSW, C-PSW/CE, C-PSW/CF y CC-PSW/CF.
+  - Intermedio: IMF, C-IMF y C-PRMF.
+  - Ordinario: OMF, OCCS, OCBF, C-OMF, C-OBF y C-OSW.
   - `none`: NOT_DETAILED.
-  - `GRAVITY` admite cualquier nivel, el del edificio.
+  - `nsrs`: GRAVITY; ese nivel solo va con GRAVITY.
+- **Campos condicionales:** los tres últimos solo se declaran donde se exigen; en otro miembro se rechazan.
 - **Error:** una combinación incoherente, o la falta de la clasificación, se rechaza (`CLASSIFICATION_REQUIRED`).
-- **API de Python:** construir `SteelCase` directamente no la exige.
+- **API de Python:** construir `SteelCase` directamente no la exige; sin ella no se revisa AISC 341-22.
+- **Ry y Rt:** salen de `Materiales.xlsx` (Tabla A3.2). Un material sin Ry deja los requisitos sin dato (INCOMPLETO).
 
 ## Peso, área superficial y costo
 

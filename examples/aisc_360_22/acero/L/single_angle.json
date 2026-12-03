@@ -1,5 +1,5 @@
 {
-  "classification": {"member_role": "brace", "seismic_level": "ordinary", "system": "OCBF"},
+  "classification": {"member_role": "brace", "seismic_level": "none", "system": "NOT_DETAILED"},
   "quantities": {"fabricated_length": 2000},
   "section_name": "L4X4X1/4",
   "material": "ASTM A36",

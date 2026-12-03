@@ -7,8 +7,10 @@
 - El diseño (`design.py`: búsqueda de perfiles por costo en una hoja del catálogo) y el peso, área superficial y costo
   (`domain/quantities.py`) no son norma: no tienen fórmulas de resistencia propias y nunca cambian el estado.
 - La clasificación del miembro (`classification`: tipo, nivel sísmico y sistema de AISC 341-22) es obligatoria en toda
-  entrada JSON y solo se reporta; los criterios de AISC 341 no están en el alcance hasta que la hoja de ruta los incorpore.
-- Fuente normativa: `a360-22w.pdf` y las erratas (PDF locales en `references/`, ignorada por Git; no versionar PDF). Las Design Guides y los Design Examples sirven para
+  entrada JSON. De AISC 341-22 (`a341-22w.pdf`) está la primera etapa: relaciones ancho-espesor de D1.1 y esbeltez de
+  riostras ([aisc-341.md](docs/aisc-341.md)), con fórmulas en `codes/aisc_341_22/` y selección en `domain/seismic.py`; lo
+  demás de AISC 341 se incorpora por la hoja de ruta.
+- Fuente normativa: `a360-22w.pdf`, `a341-22w.pdf` y las erratas (PDF locales en `references/`, ignorada por Git; no versionar PDF). Las Design Guides, los Design Examples y el Seismic Design Manual (4.ª ed., para AISC 341-22) sirven para
   contrastar e interpretar, no son norma ([guías](docs/design-guides.md)). Alcance,
   decisiones y consultas abiertas: [D](docs/chapter-d.md), [E](docs/chapter-e.md), [F](docs/chapter-f.md),
   [G](docs/chapter-g.md), [H](docs/chapter-h.md), [I](docs/chapter-i.md) y [Apéndice 4](docs/appendix-4.md).

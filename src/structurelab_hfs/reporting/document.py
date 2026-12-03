@@ -675,7 +675,7 @@ def _merged_requirements(executions: list, group: str) -> list[dict]:
     """Each requirement once, as its least favorable load case leaves it; construction cases have the steel section alone."""
     rows: dict = {}
     for _, case, result in executions:
-        for row in result.requirements[group] if case.condition != "construction" else []:
+        for row in result.requirements.get(group, []) if case.condition != "construction" else []:
             key = (row["description"], row["provision"])
             if key not in rows or _REQUIREMENT_RANK[row["status"]] < _REQUIREMENT_RANK[rows[key]["status"]]:
                 rows[key] = row
@@ -689,7 +689,19 @@ def _requirement_blocks(executions: list) -> list[dict]:
         _requirement_table(_merged_requirements(executions, "materials")),
         {"kind": "h2", "text": "4.2 Propiedades geométricas"},
         _requirement_table(_merged_requirements(executions, "geometry")),
+        {"kind": "h2", "text": "4.3 Requisitos sísmicos de los miembros (AISC 341-22)"},
+        *_seismic_requirement_blocks(executions),
     ]
+
+
+def _seismic_requirement_blocks(executions: list) -> list[dict]:
+    """D1.1 and the brace slenderness of the declared system: each row as its least favorable load case leaves it."""
+    rows = _merged_requirements(executions, "seismic")
+    if not rows:
+        return [{"kind": "p", "text": f"{NO_APLICA}: sin classification o sin combinaciones últimas."}]
+    return [{"kind": "p", "text": "Límites de AISC 341-22 para el sistema y el tipo de miembro declarados en classification; "
+                                  "λhd y λmd con Ry del material (Tabla A3.2). Uno incumplido impide el PASS."},
+            _requirement_table(rows)]
 
 
 def _demand_table(executions: list, condition: str, label: str) -> list[dict]:

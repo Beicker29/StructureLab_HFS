@@ -1,5 +1,5 @@
 {
-  "classification": {"member_role": "column", "seismic_level": "special", "system": "C-SMF"},
+  "classification": {"member_role": "column", "seismic_level": "ordinary", "system": "C-OMF"},
   "tau_b": 0.8,
   "section_name": "PTE100X50X3MM",
   "material": "ASTM A500 Gr C (SREC)",

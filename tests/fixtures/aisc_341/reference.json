@@ -1,0 +1,283 @@
+{
+ "source": "ANSI/AISC 341-22 (a341-22w.pdf) D1.1, Tables D1.1a and D1.1b, A3.2, F1-1, F2.5b(a), F3-2 to F3-9; catalogs src/structurelab_hfs/data/sections.xlsx and Materiales.xlsx",
+ "generator": "tests/oracles/aisc_341_d1.py (Decimal; independent of structurelab_hfs)",
+ "cases": {
+  "W14X257-SMF-column": {
+   "section": "W14X257",
+   "material": "ASTM A572 Gr 50",
+   "system": "SMF",
+   "role": "column",
+   "P": -3000,
+   "elements": [
+    {
+     "case": 7,
+     "level": "high",
+     "ratio": "4.23",
+     "limit": "6.887004431501818897287197118",
+     "satisfied": true
+    },
+    {
+     "case": 11,
+     "level": "high",
+     "ratio": "9.71",
+     "limit": "38.22272409733659654994719472",
+     "satisfied": true
+    }
+   ],
+   "lengths": null,
+   "configuration": null,
+   "link_length": null
+  },
+  "W14X90-IMF-beam": {
+   "section": "W14X90",
+   "material": "ASTM A572 Gr 50",
+   "system": "IMF",
+   "role": "beam",
+   "P": 0,
+   "elements": [
+    {
+     "case": 7,
+     "level": "moderate",
+     "ratio": "10.2",
+     "limit": "8.723538946568970603230449683",
+     "satisfied": false
+    },
+    {
+     "case": 11,
+     "level": "moderate",
+     "ratio": "25.9",
+     "limit": "123.9660797670327401511695481",
+     "satisfied": true
+    }
+   ],
+   "lengths": null,
+   "configuration": null,
+   "link_length": null
+  },
+  "W14X90-SCBF-beam": {
+   "section": "W14X90",
+   "material": "ASTM A572 Gr 50",
+   "system": "SCBF",
+   "role": "beam",
+   "P": -1500,
+   "elements": [
+    {
+     "case": 7,
+     "level": "high",
+     "ratio": "10.2",
+     "limit": "6.887004431501818897287197118",
+     "satisfied": false
+    },
+    {
+     "case": 13,
+     "level": "high",
+     "ratio": "25.9",
+     "limit": "47.32504251435831933866790955",
+     "satisfied": true
+    }
+   ],
+   "lengths": null,
+   "configuration": null,
+   "link_length": null
+  },
+  "C15X50-OCBF-brace-V": {
+   "section": "C15X50",
+   "material": "ASTM A36",
+   "system": "OCBF",
+   "role": "brace",
+   "P": -300,
+   "elements": [
+    {
+     "case": 1,
+     "level": "moderate",
+     "ratio": "5.72",
+     "limit": "8.811039019443197178923546112",
+     "satisfied": true
+    },
+    {
+     "case": 4,
+     "level": "moderate",
+     "ratio": "17.3",
+     "limit": "34.54854773413253630683179923",
+     "satisfied": true
+    }
+   ],
+   "slenderness": {
+    "ratio": "136.3636363636363636363636364",
+    "limit": "113.5923668494129622307692140",
+    "satisfied": false
+   },
+   "lengths": [
+    3000,
+    3000
+   ],
+   "configuration": "V",
+   "link_length": null
+  },
+  "2L4X3X1/4X3/8LLBB-OCBF-brace": {
+   "section": "2L4X3X1/4X3/8LLBB",
+   "material": "ASTM A36",
+   "system": "OCBF",
+   "role": "brace",
+   "P": -100,
+   "elements": [
+    {
+     "case": 1,
+     "level": "moderate",
+     "ratio": "16.06299212598425196850393701",
+     "limit": "8.811039019443197178923546112",
+     "satisfied": false
+    },
+    {
+     "case": 1,
+     "level": "moderate",
+     "ratio": "12",
+     "limit": "8.811039019443197178923546112",
+     "satisfied": false
+    }
+   ],
+   "lengths": null,
+   "configuration": "X",
+   "link_length": null
+  },
+  "PTE75X75X6MM-SCBF-brace": {
+   "section": "PTE75X75X6mm",
+   "material": "ASTM A500 Gr C (SREC)",
+   "system": "SCBF",
+   "role": "brace",
+   "P": -200,
+   "elements": [
+    {
+     "case": 2,
+     "level": "high",
+     "ratio": "10.44086021505376433691756272",
+     "limit": "13.72609912179892701223196114",
+     "satisfied": true
+    },
+    {
+     "case": 2,
+     "level": "high",
+     "ratio": "10.44086021505376433691756272",
+     "limit": "13.72609912179892701223196114",
+     "satisfied": true
+    }
+   ],
+   "slenderness": {
+    "ratio": "143.2102832233715669096220749",
+    "limit": "200",
+    "satisfied": true
+   },
+   "lengths": [
+    4000,
+    4000
+   ],
+   "configuration": "X",
+   "link_length": null
+  },
+  "PTER4X6-SCBF-brace": {
+   "section": "PTER4\"X6.00mm",
+   "material": "ASTM A500 Gr C (SRED)",
+   "system": "SCBF",
+   "role": "brace",
+   "P": -150,
+   "elements": [
+    {
+     "case": 3,
+     "level": "high",
+     "ratio": "20.48387096774193548387096774",
+     "limit": "23.63433667781493868450390189",
+     "satisfied": true
+    }
+   ],
+   "slenderness": {
+    "ratio": "77.94451271125561598550036144",
+    "limit": "200",
+    "satisfied": true
+   },
+   "lengths": [
+    3000,
+    3000
+   ],
+   "configuration": "X",
+   "link_length": null
+  },
+  "PTE75X75X6MM-IMF-column": {
+   "section": "PTE75X75X6mm",
+   "material": "ASTM A500 Gr C (SREC)",
+   "system": "IMF",
+   "role": "column",
+   "P": -500,
+   "elements": [
+    {
+     "case": 12,
+     "level": "moderate",
+     "ratio": "10.44086021505376433691756272",
+     "limit": "21.11707557199834924958763253",
+     "satisfied": true
+    },
+    {
+     "case": 13,
+     "level": "moderate",
+     "ratio": "10.44086021505376433691756272",
+     "limit": "34.62396412138079997139249372",
+     "satisfied": true
+    }
+   ],
+   "lengths": null,
+   "configuration": null,
+   "link_length": null
+  },
+  "W14X90-EBF-short-link": {
+   "section": "W14X90",
+   "material": "ASTM A572 Gr 50",
+   "system": "EBF",
+   "role": "link",
+   "P": 0,
+   "elements": [
+    {
+     "case": 7,
+     "level": "moderate",
+     "ratio": "10.2",
+     "limit": "8.723538946568970603230449683",
+     "satisfied": false
+    },
+    {
+     "case": 13,
+     "level": "high",
+     "ratio": "25.9",
+     "limit": "56.24386952393152099451210980",
+     "satisfied": true
+    }
+   ],
+   "lengths": null,
+   "configuration": null,
+   "link_length": 500
+  },
+  "W14X90-EBF-long-link": {
+   "section": "W14X90",
+   "material": "ASTM A572 Gr 50",
+   "system": "EBF",
+   "role": "link",
+   "P": 0,
+   "elements": [
+    {
+     "case": 7,
+     "level": "high",
+     "ratio": "10.2",
+     "limit": "6.887004431501818897287197118",
+     "satisfied": false
+    },
+    {
+     "case": 13,
+     "level": "high",
+     "ratio": "25.9",
+     "limit": "56.24386952393152099451210980",
+     "satisfied": true
+    }
+   ],
+   "lengths": null,
+   "configuration": null,
+   "link_length": 3000
+  }
+ }
+}

@@ -1,5 +1,5 @@
 {
-  "classification": {"member_role": "column", "seismic_level": "intermediate", "system": "IMF"},
+  "classification": {"member_role": "column", "seismic_level": "ordinary", "system": "OMF"},
   "quantities": {"fabricated_length": 3000},
   "section_name": "PTE100X100X4MM",
   "material": "ASTM A500 Gr C (SREC)",

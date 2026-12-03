@@ -1,5 +1,5 @@
 {
-  "classification": {"member_role": "column", "seismic_level": "special", "system": "SMF"},
+  "classification": {"member_role": "column", "seismic_level": "ordinary", "system": "OMF"},
   "quantities": {"fabricated_length": 4000},
   "section_name": "W24X104",
   "material": "ASTM A572 Gr 50",

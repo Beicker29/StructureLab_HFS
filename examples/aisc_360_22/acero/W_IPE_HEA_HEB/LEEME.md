@@ -6,6 +6,8 @@ Ejemplos de `examples/aisc_360_22/acero/W_IPE_HEA_HEB/`. Campos de entrada y sal
 | --- | --- |
 | `w_shape.json` | W con compresión, tracción, flexión en x y en y, flexocompresión biaxial con cortante, tracción con flexión, construcción e incendio (550 °C y 180 °C). |
 | `diseno_viga_w.json` | Diseño: 3 opciones de una viga de IMF, L = 8 m, con flexión y cortante, tracción con flexión (An/Ag), construcción, incendio a 450 °C y deflexiones escaladas desde W18X40. |
+| `columna_smf.json` | Columna de SMF (W14X257): relaciones ancho-espesor de ductilidad alta de AISC 341-22 (Tabla D1.1b, casos 7 y 11, con Ca por combinación). |
+| `diseno_columna_smf.json` | Diseño: 3 opciones de una columna de SMF; solo entran perfiles de ductilidad alta (AISC 341-22, D1.1). |
 | `viga_etabs.json` | Plantilla de ETABS: viga W6X8_5 verificada con todas las estaciones de las 15 combinaciones últimas del Unique Name 351, con Cb de F1-1 por combinación ([tablas](../../../etabs/vigas/LEEME.md)). |
 | `diseno_viga_etabs.json` | Plantilla de ETABS de diseño: 3 opciones que cumplen las 460 estaciones del Unique Name 351. |
 | `diseno_columna_w.json` | Diseño: 3 opciones de una columna de IMF, L = 4 m, con flexocompresión biaxial, compresión, tracción con flexión (An/Ag), construcción e incendio a 500 °C. |
@@ -17,6 +19,8 @@ Uno, con su resultado y sus memorias en `results/aisc_360_22/acero/W_IPE_HEA_HEB
 ```powershell
 python -m structurelab_hfs.run examples/aisc_360_22/acero/W_IPE_HEA_HEB/w_shape.json
 python -m structurelab_hfs.run examples/aisc_360_22/acero/W_IPE_HEA_HEB/diseno_viga_w.json
+python -m structurelab_hfs.run examples/aisc_360_22/acero/W_IPE_HEA_HEB/columna_smf.json
+python -m structurelab_hfs.run examples/aisc_360_22/acero/W_IPE_HEA_HEB/diseno_columna_smf.json
 python -m structurelab_hfs.run examples/aisc_360_22/acero/W_IPE_HEA_HEB/viga_etabs.json
 python -m structurelab_hfs.run examples/aisc_360_22/acero/W_IPE_HEA_HEB/diseno_viga_etabs.json
 python -m structurelab_hfs.run examples/aisc_360_22/acero/W_IPE_HEA_HEB/diseno_columna_w.json

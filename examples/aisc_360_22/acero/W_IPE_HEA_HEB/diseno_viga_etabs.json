@@ -1,5 +1,5 @@
 {
-  "classification": {"member_role": "beam", "seismic_level": "none", "system": "GRAVITY"},
+  "classification": {"member_role": "beam", "seismic_level": "nsrs", "system": "GRAVITY"},
   "design": {"family": "W_IPE_HEA_HEB", "options": 3},
   "material": "ASTM A36",
   "flexure": {"tension_flange_holes": false},

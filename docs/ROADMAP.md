@@ -23,14 +23,27 @@ Revisión por el usuario de las decisiones normativas registradas en [D](chapter
 [F](chapter-f.md), [G](chapter-g.md), [H](chapter-h.md), [I](chapter-i.md) y el [Apéndice 4](appendix-4.md) (índice en
 [decision.md](decision.md#normativas-índice)).
 
-## 3. Criterios prescriptivos de AISC 341-22
+## 3. Criterios prescriptivos de AISC 341-22, etapas siguientes
 
-A partir de `classification` (tipo de miembro, nivel sísmico y sistema), que ya declaran todas las entradas.
+La primera etapa (relaciones ancho-espesor de D1.1 y esbeltez de riostras) está hecha y contrastada con el *Seismic Design
+Manual*, 4.ª ed. ([aisc-341.md](aisc-341.md)). Los ejemplos del manual (en `references/`) sirven para contrastar cada etapa.
+Siguen, de a una:
 
-1. **Requisitos previos:** el PDF de AISC 341-22 en `references/` y una consulta de alcance de la primera etapa.
-2. **Primera etapa propuesta:** relaciones ancho-espesor de miembros de ductilidad alta y moderada (Tabla D1.1) y esbeltez
-   de riostras.
-3. **Etapas siguientes:** los demás requisitos de cada sistema, de a uno.
+1. **Resistencia requerida de columnas con sobrerresistencia (D1.4a):** Pr con Ω0·QE. Ejemplos 4.3.2, 5.2.2 y 5.3.3.
+2. **Columna fuerte–viga débil de SMF (E3.4a):** ΣM*pc/ΣM*pb > 1, con sus excepciones. Ejemplo 4.3.7.
+3. **Arriostramiento de vigas de ductilidad alta y moderada (D1.2):** separación máxima Lb y resistencia de los arriostres.
+   Ejemplo 4.3.4.
+4. **Riostras de SCBF y OCBF por capacidad:** resistencias esperadas a tracción (Ry·Fy·Ag) y a compresión, con las que se
+   diseñan vigas y columnas (F1.3, F2.3), y riostras de pórticos de solo tracción (F1.5a). Ejemplos 5.2.1 a 5.2.6, 5.3.2,
+   5.3.4 y 5.3.5.
+5. **Enlaces de EBF:** resistencia a cortante del enlace (F3.5b.2), límite de longitud con fuerza axial (F3-10, F3-11) y
+   rigidizadores (F3.5b.4); viga fuera del enlace y riostras por capacidad. Ejemplos 5.4.2 a 5.4.5.
+6. **STMF y BRBF:** segmento especial de STMF (E4) y riostras, vigas y columnas de BRBF (F4). Ejemplos 4.4.2, 4.4.4 y 5.5.1
+   a 5.5.3.
+7. **Compuestos:** columnas embebidas (D1.4b), vigas de acoplamiento de C-OSW y muros compuestos (H4 a H8). Ejemplo 7.5.2.
+8. **Fuera de este repositorio por ahora:** conexiones precalificadas (AISC 358, RBS y BFP de los ejemplos 4.3.5 y 4.3.6),
+   empalmes y bases de columnas (4.5.x), conexiones de riostras (5.x) y diafragmas (8.4.1), porque el repositorio no cubre
+   conexiones.
 
 ## 4. Diseño ampliado
 

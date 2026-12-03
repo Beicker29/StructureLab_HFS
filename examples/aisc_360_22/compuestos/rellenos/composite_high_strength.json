@@ -1,5 +1,5 @@
 {
-  "classification": {"member_role": "column", "seismic_level": "none", "system": "GRAVITY"},
+  "classification": {"member_role": "column", "seismic_level": "nsrs", "system": "GRAVITY"},
   "tau_b": 0.8,
   "section_name": "PTE200X200X7MM",
   "material": "ASTM A500 Gr C (SREC)",

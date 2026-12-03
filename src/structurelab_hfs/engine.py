@@ -142,7 +142,7 @@ class SteelDesignEngine:
             steel = case.model_copy(update={"composite": None, "tau_b": None})
             checks = self._steel_checks(steel, section, inconsistent)
             return DesignResult(section=section.name, family=section.type, status=self._status(checks), condition=case.condition,
-                                checks=checks, requirements={"materials": [], "geometry": []},
+                                checks=checks, requirements={"materials": [], "geometry": [], "seismic": []},
                                 serviceability=deflection_checks(case.serviceability, section, self._catalog),
                                 section_data=section.model_dump(mode="json", exclude_none=True))
         if case.condition == "fire":

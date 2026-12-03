@@ -138,7 +138,8 @@ def test_invalid_designs(engine, change):
         run_design(payload, engine)
 
 
-@pytest.mark.parametrize("name", ["diseno_columna_w.json", "diseno_canal.json", "diseno_angulo.json", "diseno_cercha_2l.json"])
+@pytest.mark.parametrize("name", ["diseno_columna_w.json", "diseno_canal.json", "diseno_angulo.json", "diseno_cercha_2l.json",
+                                  "diseno_columna_smf.json"])
 def test_design_examples_find_their_options(engine, name):
     outcome = run_design(frozen_payload(name), engine)
     assert outcome["found"] == outcome["requested"]
@@ -164,8 +165,12 @@ def test_every_json_input_declares_its_classification(engine):
     incoherent = {**BEAM, "classification": {"member_role": "beam", "seismic_level": "ordinary", "system": "SMF"}}
     with pytest.raises(Exception, match="SMF es de nivel special"):
         execute_payload(incoherent, engine)
-    gravity = {**BEAM, "classification": {"member_role": "beam", "seismic_level": "special", "system": "GRAVITY"}}
-    assert execute_payload(gravity, engine)[0][2].status == Status.PASS          # a gravity member admits any level
+    for level, system in (("special", "GRAVITY"), ("nsrs", "SMF")):                 # nsrs goes only with GRAVITY
+        with pytest.raises(Exception, match="es de nivel"):
+            execute_payload({**BEAM, "classification": {"member_role": "beam", "seismic_level": level, "system": system}}, engine)
+    gravity = {**BEAM, "classification": {"member_role": "beam", "seismic_level": "nsrs", "system": "GRAVITY"}}
+    (_, _, result), = execute_payload(gravity, engine)
+    assert result.status == Status.PASS and "no se aplica AISC 341-22" in result.requirements["seismic"][0]["reason"]
 
 
 def test_the_report_names_the_classification(engine):
@@ -251,3 +256,13 @@ def test_missing_perimeter_without_cost_is_a_warning(engine, tmp_path):
     run = subprocess.run([sys.executable, "-m", "structurelab_hfs.run", str(frozen("rectangular_hss.json")), "--output",
                           "--sections", str(CATALOG)], cwd=tmp_path, capture_output=True, text=True, encoding="utf-8")
     assert run.returncode == 0 and "Advertencia: PTE100X100X4MM" in run.stderr
+
+
+def test_a_smf_column_design_takes_highly_ductile_shapes_only(engine):
+    """AISC 341-22 D1.1: the seismic requirements are binding, so the search skips shapes that are not highly ductile."""
+    outcome = run_design(frozen_payload("diseno_columna_smf.json"), engine)
+    for option in outcome["options"]:
+        rows = [r for _, _, res in option["executions"] for r in res.requirements["seismic"]]
+        assert rows and all(r["status"] == "cumple" for r in rows if r["binding"])
+        section = engine.repository.get(option["section"])
+        assert section.bf_2tf_ratio <= 0.30 * (200000 / (1.1 * 345)) ** 0.5     # λhd, Tabla D1.1b caso 7, A572 Gr 50 (Ry 1.1)

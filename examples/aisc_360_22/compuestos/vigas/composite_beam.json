@@ -1,5 +1,5 @@
 {
-  "classification": {"member_role": "beam", "seismic_level": "none", "system": "GRAVITY"},
+  "classification": {"member_role": "beam", "seismic_level": "nsrs", "system": "GRAVITY"},
   "section_name": "W21X50",
   "material": "ASTM A572 Gr 50",
   "lengths": {

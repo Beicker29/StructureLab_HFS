@@ -1,5 +1,5 @@
 {
-  "classification": {"member_role": "column", "seismic_level": "intermediate", "system": "IMF"},
+  "classification": {"member_role": "column", "seismic_level": "nsrs", "system": "GRAVITY"},
   "design": {"family": "PTE_RECT", "options": 3},
   "material": "ASTM A500 Gr C (SREC)",
   "lengths": {

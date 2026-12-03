@@ -16,6 +16,7 @@ src/structurelab_hfs/
 │   ├── appendix_4.py            retenciones de las Tablas A-4.2.1 y A-4.2.2
 │   ├── appendix_8.py            fórmulas puras del Apéndice 8.1
 │   └── compression.py           fórmulas puras E1, E3–E7 y límites λr de B4.1a
+├── codes/aisc_341_22/           AISC 341-22: members.py (Tablas D1.1a y D1.1b, F1-1, F2.5b, Mp y Vp de enlaces)
 ├── codes/aisc_dg06/             Design Guide 6, no es norma: filled.py, members.py
 ├── codes/aisc_dg38/             Design Guide 38, no es norma: walls.py, fire.py
 ├── domain/
@@ -32,6 +33,7 @@ src/structurelab_hfs/
 │   ├── requirements.py          requerimientos técnicos de materiales y geometría; uno obligatorio incumplido impide el PASS
 │   ├── coverage.py              obligaciones de D, E, F, G y H derivadas del texto, independientes
 │   ├── quantities.py            peso (W·L), área superficial (PB·L) y costo del miembro; no es norma
+│   ├── seismic.py               AISC 341-22: miembros designados, relaciones ancho-espesor y esbeltez de riostras
 │   └── validation.py            validación de caso y sección
 ├── engine.py                    una comprobación por demanda (D/E por P, F por Mx_3/My_2 o w/z, G por Vy_2/Vx_3),
 │                                interacción H si actúan juntas fuerza axial y flexión → estado

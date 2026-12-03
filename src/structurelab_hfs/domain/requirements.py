@@ -18,6 +18,7 @@ from .composite.common import uses_appendix_2
 from .composite.encased import encased_geometry, encased_requirements
 from .composite.filled import filled_geometry, filled_requirements
 from .composite.wall import wall_geometry, wall_is_slender, wall_requirements
+from .seismic import seismic_requirements
 from .speedcore import _c_wall_data, _c_wall_requirements
 from .tension import least_radius, member_length, net_area
 
@@ -345,7 +346,7 @@ def _steel_geometry(case, section, checks):
 
 
 def member_requirements(case: SteelCase, section: Section, checks: list[Check]) -> dict:
-    """{"materials": rows, "geometry": rows}; a group that cannot be evaluated says why in one row."""
+    """{"materials": rows, "geometry": rows, "seismic": rows}; a group that cannot be evaluated says why in one row."""
     materials = _common_materials(case)
     # I2.1c, I2.2c and I2.3c use Fy and Fysr: Fu is a datum of Chapter D and F13.1, not of composite members.
     materials += _composite_materials(case, section) if case.composite else [_tensile_strength_row(case)]
@@ -353,7 +354,7 @@ def member_requirements(case: SteelCase, section: Section, checks: list[Check]) 
         geometry = _composite_geometry(case, section) if case.composite else _steel_geometry(case, section, checks)
     except SteelDesignError as exc:
         geometry = [_absent("Requisitos de la sección", "–", FALTA, f"No se pudieron evaluar: {exc}")]
-    return {"materials": materials, "geometry": geometry + [_tau_b_row(case)]}
+    return {"materials": materials, "geometry": geometry + [_tau_b_row(case)], "seismic": seismic_requirements(case, section)}
 
 
 def unmet(requirements: dict) -> list[dict]:

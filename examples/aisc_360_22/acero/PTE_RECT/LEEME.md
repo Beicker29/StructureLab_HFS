@@ -6,6 +6,7 @@ Ejemplos de `examples/aisc_360_22/acero/PTE_RECT/`. Campos de entrada y salida: 
 | --- | --- |
 | `rectangular_hss.json` | PTE rectangular compacto: compresión, tracción, flexión en x y en y, construcción e incendio. |
 | `rectangular_hss_slender.json` | PTE rectangular con paredes esbeltas (E7, F7-3). |
+| `riostra_scbf.json` | Riostra de SCBF en X (PTE75X75X6): paredes de ductilidad alta (Tabla D1.1a, caso 2) y Lc/r ≤ 200 (F2.5b). |
 | `diseno_columna_pte_rect.json` | Diseño: 3 opciones de una columna de IMF, L = 3,5 m. Da error hasta que la hoja PTE_RECT tenga PB. |
 
 ## Comandos
@@ -15,6 +16,7 @@ Uno, con su resultado y sus memorias en `results/aisc_360_22/acero/PTE_RECT/<eje
 ```powershell
 python -m structurelab_hfs.run examples/aisc_360_22/acero/PTE_RECT/rectangular_hss.json
 python -m structurelab_hfs.run examples/aisc_360_22/acero/PTE_RECT/rectangular_hss_slender.json
+python -m structurelab_hfs.run examples/aisc_360_22/acero/PTE_RECT/riostra_scbf.json
 python -m structurelab_hfs.run examples/aisc_360_22/acero/PTE_RECT/diseno_columna_pte_rect.json
 ```
 

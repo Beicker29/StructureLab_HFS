@@ -36,7 +36,7 @@ documento de su capítulo. Todas las salidas incluyen el resultado en JSON y la 
 | Diseño de perfiles del catálogo (hojas W_IPE_HEA_HEB, C, L y 2L; PTE cuando tengan PB) | Las N opciones más baratas que cumplen, primero las usualmente disponibles, con una memoria cada una | [diseño](docs/formatos/acero.md#diseño) |
 | Peso, área superficial y costo | En toda memoria (capítulo 12 y primera hoja), con `quantities` y `cost`; no es norma | [costo](docs/formatos/acero.md#peso-área-superficial-y-costo) |
 | Solicitaciones desde ETABS | Plantillas que toman todas las estaciones de las combinaciones elegidas de la tabla Element Forces, para verificar o diseñar; una memoria por Unique Name | [ETABS](docs/formatos/etabs.md) |
-| Clasificación del miembro | Tipo, nivel sísmico y sistema de AISC 341-22, obligatoria y validada; por ahora solo se reporta | [clasificación](docs/formatos/acero.md#clasificación-del-miembro) |
+| Clasificación y AISC 341-22, etapa 1 | Tipo, nivel sísmico y sistema, obligatoria; relaciones ancho-espesor de ductilidad alta y moderada (D1.1) y esbeltez de riostras, obligatorias | [clasificación](docs/formatos/acero.md#clasificación-del-miembro), [AISC 341](docs/aisc-341.md) |
 
 ## Instalación
 
@@ -74,6 +74,7 @@ generada y no se versiona.
 - [Ejemplos](examples/README.md)
 - [Arquitectura](docs/architecture.md)
 - [Ejes y signos (convención de ETABS)](docs/axes.md)
+- [AISC 341-22, primera etapa](docs/aisc-341.md)
 - [Capítulo D: alcance, verificación y decisiones](docs/chapter-d.md)
 - [Capítulo E: alcance, familias, verificación y decisiones](docs/chapter-e.md)
 - [Verificación con los AISC Design Examples v16.0](docs/design-examples.md)

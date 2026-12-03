@@ -27,8 +27,10 @@ Una decisión nueva se agrega en su sección con su fecha. Si sustituye a otra, 
 
 | Id | Decisión | Fecha |
 | --- | --- | --- |
-| E-1 | Toda entrada JSON declara `classification`. Se compone de `member_role`, `seismic_level` (`special`, `intermediate`, `ordinary`, `none`) y `system` (AISC 341-22). Se valida que nivel y sistema sean coherentes; `GRAVITY` admite cualquier nivel. Por ahora solo se reporta, para los futuros criterios prescriptivos. | 2026-12-01 |
-| E-2 | Nivel de cada sistema. Especiales: SMF, STMF, SCBF, EBF, BRBF, SPSW, C-SMF, C-SCBF, C-EBF, C-BRBF, C-SPW y C-PSW/CF. Intermedios: IMF y C-IMF. Ordinarios: OMF, OCBF, C-OMF y C-OCBF. `NOT_DETAILED` (R = 3): `none`. | 2026-12-02 |
+| E-1 | Toda entrada JSON declara `classification`: `member_role`, `seismic_level` y `system` de AISC 341-22, con nivel y sistema coherentes. De ella salen los requisitos de AISC 341-22 ([aisc-341.md](aisc-341.md)). | 2026-12-01 |
+| E-2 | Sistemas y niveles de AISC 341-22 (capítulos E a H), corregidos el 2026-12-03: se retiran C-OCBF, C-BRBF y C-SPW, que no existen, y se agregan OCCS, SCCS, C-PRMF, C-OBF, C-OSW, C-SSW, C-PSW/CE y CC-PSW/CF. C-PRMF es intermedio. Sustituye a la lista del 2026-12-02. | 2026-12-03 |
+| E-7 | Nivel `nsrs`: miembro fuera del sistema de resistencia sísmica, al que no se le aplica AISC 341-22. Va solo con `GRAVITY`, que ya no admite otro nivel. `none` queda para NOT_DETAILED (R = 3). | 2026-12-03 |
+| E-8 | Campos condicionales de la clasificación, obligatorios donde la norma los necesita y rechazados en los demás: `brace_configuration` (riostras de sistemas arriostrados), `special_segment` (cordones y diagonales de STMF) y `link_length` (enlaces de EBF y C-EBF). | 2026-12-03 |
 | E-3 | `quantities.fabricated_length` es la única longitud del miembro tal como se fabrica. La usan el peso, el área, el costo y la nota de D1 (L/r ≤ 300). Sustituye a `tension.fabricated_length`. | 2026-12-02 |
 | E-4 | La tracción admite `tension.An` (mm²) o `tension.An_Ag` (relación An/Ag, con An = (An/Ag)·Ag de cada perfil), una de las dos. | 2026-12-01 |
 | E-5 | `serviceability` conserva las dos luces. `actual_span` es la luz real y solo se reporta; `effective_span` es la L de los límites L/n (por ejemplo, 2·L en un voladizo). | 2026-12-02 |
@@ -51,6 +53,7 @@ Una decisión nueva se agrega en su sección con su fecha. Si sustituye a otra, 
 | --- | --- | --- |
 | K-1 | Cada hoja de `sections.xlsx` tiene la columna `disponibilidad` (`Disponible` o `No disponible`); otro valor, o una celda vacía, es un error del catálogo. Empezó toda en `No disponible`, y el usuario marca los perfiles disponibles. | 2026-12-01 |
 | K-2 | Se borran las filas plantilla `PTEXXmm` de la hoja `PTE_RECT`. | 2026-12-02 |
+| K-4 | `Materiales.xlsx` trae Ry y Rt de la Tabla A3.2 de AISC 341-22. Los aceros que la tabla distingue por producto (A36, A572, A709, A588) toman el valor de perfiles laminados, también para las placas de una I armada: en A36 eso da Ry = 1,5 en lugar de 1,3, del lado conservador en los límites ancho-espesor. | 2026-12-03 |
 | K-3 | El catálogo se edita con Excel, que conserva las fórmulas y sus valores calculados; openpyxl los perdería. | 2026-12-01 |
 
 ### Diseño (DS)
@@ -76,6 +79,10 @@ Una decisión nueva se agrega en su sección con su fecha. Si sustituye a otra, 
 | ET-6 | La memoria es la unión de las memorias de cada Unique Name, una tras otra, cada una idéntica a la de un solo elemento. En diseño, cada opción cumple todas las estaciones de todos los elementos y su memoria es la unión de las de todos. | 2026-12-02 |
 | ET-8 | Sin `flexure.Cb` declarado, cada case lleva el Cb de F1-1 de su combinación en su tramo no arriostrado (tramos de Lb = min(Ly_2, Lz_1) desde la estación 0). Un Cb declarado manda (decisión normativa DF-21 en el [Capítulo F](chapter-f.md#decisiones)). | 2026-12-02 |
 | ET-7 | Los ejes y signos son los de ETABS, sin conversión; las unidades se leen de la tabla y deben ser m, kN y kN-m. `T` produce una advertencia, porque H3 no está programada. | 2026-12-02 |
+
+### AISC 341-22 (S)
+
+Las decisiones de la primera etapa de AISC 341-22 están en [aisc-341.md](aisc-341.md#decisiones) (DS341-1 a DS341-8).
 
 ## Normativas (índice)
 

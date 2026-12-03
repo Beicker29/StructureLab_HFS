@@ -1,5 +1,5 @@
 {
-  "classification": {"member_role": "brace", "seismic_level": "ordinary", "system": "OCBF"},
+  "classification": {"member_role": "brace", "seismic_level": "ordinary", "system": "OCBF", "brace_configuration": "X"},
   "quantities": {"fabricated_length": 4000},
   "section_name": "C15X50",
   "material": "ASTM A572 Gr 50",
