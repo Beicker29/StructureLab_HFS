@@ -1,5 +1,9 @@
 {
-  "classification": {"member_role": "column", "seismic_level": "ordinary", "system": "C-OMF"},
+  "classification": {
+    "member_role": "column",
+    "seismic_level": "ordinary",
+    "system": "C-OMF"
+  },
   "tau_b": 0.8,
   "section_name": "CAJON-400X300X12",
   "material": "ASTM A500 Gr C (SREC)",
@@ -32,7 +36,6 @@
   "composite": {
     "kind": "filled",
     "pour_height": 4000,
-    "second_order": null,
     "concrete": {
       "fc": 35,
       "wc": 2320,
@@ -46,19 +49,11 @@
     "interaction": "M2S",
     "biaxial_shape_factor": true
   },
-  "cases": [
-    {
-      "name": "Biaxial flexure with the shape factor",
-      "P": -1500,
-      "Mx_3": 150,
-      "My_2": 120,
-      "Vy_2": 200
-    },
-    {
-      "name": "Concrete pour",
-      "condition": "construction",
-      "Mx_3": 160,
-      "Vy_2": 120
-    }
-  ]
+  "etabs": {
+    "forces": "../../../../etabs/pruebas/Element Forces - Columnas - Ultimas.xlsx",
+    "combinations": "../../../../etabs/pruebas/Combinaciones.xlsx",
+    "unique_names": [
+      "1010"
+    ]
+  }
 }

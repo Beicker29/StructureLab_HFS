@@ -1,4 +1,4 @@
-"""CLI: read a JSON case (or bundle), run the engine and write the result and the calculation reports.
+"""CLI: read an ETABS template, run the engine and write the result and the calculation reports.
 
 A payload with design = {family, options} is a design: the N cheapest passing shapes of that catalog sheet, one report each.
 
@@ -15,13 +15,12 @@ from typing import Any
 from pydantic import ValidationError as PydanticValidationError
 
 from .design import run_design
-from .errors import SteelDesignError
+from .errors import SteelDesignError, ValidationError
 from .etabs import element_groups, expand_template
 from .execution import (
     execute_payload,
     governing,
     load_engine,
-    member_groups,
     overall_status,
 )
 from .models import unique_json_object
@@ -75,7 +74,7 @@ def main(argv=None):
     except Exception as exc:
         _error(exc, stage="parse_input")
     try:
-        output, reports = _calculate(payload, engine, Path(args.input_file).resolve().parent)
+        output, reports = calculate(payload, engine, Path(args.input_file).resolve().parent)
     except Exception as exc:
         _error(exc, stage="run_engine")
     written = []
@@ -99,23 +98,21 @@ def main(argv=None):
     print("\n".join(str(path) for path in written))   # only where the files are; the result is in them
 
 
-def _calculate(payload, engine, folder: Path) -> tuple[dict, list]:
-    """Verification or design, of an input or of an ETABS template (its cases come from the Excel tables)."""
-    element_of: dict[str, str] | None = None
-    imported: list[str] = []
-    if isinstance(payload, dict) and "etabs" in payload:
-        payload, element_of, imported = expand_template(payload, folder)
-    if isinstance(payload, dict) and "design" in payload:
+def calculate(payload, engine, folder: Path) -> tuple[dict, list]:
+    """Verification or design of an ETABS template, the only JSON input: its cases come from the Excel tables of folder
+    (user's decision of 2026-12-03). Returns the JSON output and the reports, (file tag, documents)."""
+    if not isinstance(payload, dict) or "etabs" not in payload:
+        raise ValidationError("La entrada es una plantilla de ETABS: las solicitaciones salen de las tablas de ETABS "
+                              "(etabs = {forces, combinations, unique_names}); no se aceptan cases ni fuerzas en el JSON.",
+                              code="ETABS_TEMPLATE_REQUIRED")
+    payload, element_of, imported = expand_template(payload, folder)
+    if "design" in payload:
         output, reports = _design_output(run_design(payload, engine), element_of)
     else:
         executions = execute_payload(payload, engine)
         output = _verification_output(executions)
-        if element_of:
-            reports = [("", _element_reports(executions, element_of))]
-        else:
-            reports = [("", [report_blocks(group) for group in member_groups(executions)])]
-    if element_of is not None:
-        output["etabs"] = {"unique_names": sorted(set(element_of.values())), "cases": len(element_of), "warnings": imported}
+        reports = [("", _element_reports(executions, element_of))]
+    output["etabs"] = {"unique_names": sorted(set(element_of.values())), "cases": len(element_of), "warnings": imported}
     return output, reports
 
 
@@ -136,14 +133,12 @@ def _warnings(output: dict) -> list[str]:
 
 
 def _verification_output(executions) -> dict:
-    if executions[0][0] is None:
-        return executions[0][2].model_dump(mode="json")
     return {"status": overall_status([r for _, _, r in executions]).value,
             "governing": governing(executions),
             "cases": [{"name": tag, **r.model_dump(mode="json")} for tag, _, r in executions]}
 
 
-def _design_output(outcome: dict, element_of: dict[str, str] | None = None) -> tuple[dict, list]:
+def _design_output(outcome: dict, element_of: dict[str, str]) -> tuple[dict, list]:
     """The design summary with every option verified as a verification, and one report (text and PDF) per option."""
     found, family = outcome["found"], outcome["design"]["family"]
     output = {k: v for k, v in outcome.items() if k != "options"}
@@ -156,10 +151,7 @@ def _design_output(outcome: dict, element_of: dict[str, str] | None = None) -> t
         output["options"].append({k: v for k, v in option.items() if k != "executions"}
                                  | {"quantities": executions[0][2].quantities, **_verification_output(executions)})
         tag = f"_opcion{option['rank']}_{re.sub(r'[^A-Za-z0-9.-]+', '_', option['section'])}"
-        if element_of:                 # every element was checked, and each one has its report
-            reports.append((tag, _element_reports(executions, element_of, label)))
-        else:
-            reports.append((tag, [report_blocks(group, label) for group in member_groups(executions)]))
+        reports.append((tag, _element_reports(executions, element_of, label)))     # one report per element
     return output, reports
 
 

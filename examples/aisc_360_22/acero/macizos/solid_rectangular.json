@@ -1,6 +1,12 @@
 {
-  "classification": {"member_role": "brace", "seismic_level": "none", "system": "NOT_DETAILED"},
-  "quantities": {"fabricated_length": 1000},
+  "classification": {
+    "member_role": "brace",
+    "seismic_level": "none",
+    "system": "NOT_DETAILED"
+  },
+  "quantities": {
+    "fabricated_length": 1000
+  },
   "section_name": "BAR100X20",
   "custom_section": {
     "type": "SOLID_RECTANGULAR",
@@ -38,34 +44,11 @@
     "An": 2000,
     "U": 1.0
   },
-  "cases": [
-    {
-      "name": "Combinación 1 — compresión",
-      "P": -50
-    },
-    {
-      "name": "Combinación 2 — tracción",
-      "P": 400
-    },
-    {
-      "name": "Combinación 3 — flexión x",
-      "Mx_3": 8
-    },
-    {
-      "name": "Construcción — montaje",
-      "condition": "construction",
-      "Mx_3": 3.3,
-      "Vy_2": 27
-    },
-    {
-      "name": "Incendio a 500 °C",
-      "condition": "fire",
-      "fire": {
-        "steel_temperature": 500
-      },
-      "P": -10,
-      "Mx_3": 2,
-      "Vy_2": 10
-    }
-  ]
+  "etabs": {
+    "forces": "../../../etabs/Element Forces - Diagonales - Ultimas.xlsx",
+    "combinations": "../../../etabs/Combinaciones.xlsx",
+    "unique_names": [
+      "1035"
+    ]
+  }
 }

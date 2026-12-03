@@ -1,8 +1,22 @@
 {
-  "classification": {"member_role": "brace", "seismic_level": "ordinary", "system": "OCBF", "brace_configuration": "inverted_V"},
-  "design": {"family": "L", "options": 3},
+  "classification": {
+    "member_role": "brace",
+    "seismic_level": "ordinary",
+    "system": "OCBF",
+    "brace_configuration": "inverted_V"
+  },
+  "design": {
+    "family": "L",
+    "options": 3
+  },
   "material": "ASTM A36",
-  "lengths": {"ultimate": {"Lx_3": 2500, "Ly_2": 2500, "Lz_1": 2500}},
+  "lengths": {
+    "ultimate": {
+      "Lx_3": 2500,
+      "Ly_2": 2500,
+      "Lz_1": 2500
+    }
+  },
   "single_angle_e5": {
     "configuration": "a",
     "connected_leg": "long",
@@ -11,11 +25,25 @@
     "welded_or_two_bolts_min": true,
     "no_intermediate_transverse_loads": true
   },
-  "tension": {"An_Ag": 0.8, "U": 0.6},
-  "quantities": {"fabricated_length": 2500},
-  "cost": {"currency": "COP", "steel_per_kg": 6500, "surface_treatment_per_m2": 9000, "anticorrosive_per_m2": 18000, "finish_per_m2": 14000},
-  "cases": [
-    {"name": "Combinación 1 — compresión", "P": -150},
-    {"name": "Combinación 2 — tracción", "P": 180}
-  ]
+  "tension": {
+    "An_Ag": 0.8,
+    "U": 0.6
+  },
+  "quantities": {
+    "fabricated_length": 2500
+  },
+  "cost": {
+    "currency": "COP",
+    "steel_per_kg": 6500,
+    "surface_treatment_per_m2": 9000,
+    "anticorrosive_per_m2": 18000,
+    "finish_per_m2": 14000
+  },
+  "etabs": {
+    "forces": "../../../etabs/Element Forces - Diagonales - Ultimas.xlsx",
+    "combinations": "../../../etabs/Combinaciones.xlsx",
+    "unique_names": [
+      "1022"
+    ]
+  }
 }

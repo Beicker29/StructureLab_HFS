@@ -1,27 +1,64 @@
 {
-  "classification": {"member_role": "beam", "seismic_level": "intermediate", "system": "IMF"},
-  "design": {"family": "W_IPE_HEA_HEB", "options": 3},
-  "material": "ASTM A572 Gr 50",
-  "flexure": {"tension_flange_holes": false, "Cb": 1.14},
-  "lengths": {
-    "ultimate": {"Lx_3": 8000, "Ly_2": 2000, "Lz_1": 2000},
-    "construction": {"Lx_3": 8000, "Ly_2": 4000, "Lz_1": 4000}
+  "classification": {
+    "member_role": "beam",
+    "seismic_level": "intermediate",
+    "system": "IMF"
   },
-  "tension": {"An_Ag": 0.85, "U": 0.9},
+  "design": {
+    "family": "W_IPE_HEA_HEB",
+    "options": 3
+  },
+  "material": "ASTM A572 Gr 50",
+  "flexure": {
+    "tension_flange_holes": false,
+    "Cb": 1.14
+  },
+  "lengths": {
+    "ultimate": {
+      "Lx_3": 8000,
+      "Ly_2": 2000,
+      "Lz_1": 2000
+    },
+    "construction": {
+      "Lx_3": 8000,
+      "Ly_2": 4000,
+      "Lz_1": 4000
+    }
+  },
+  "tension": {
+    "An_Ag": 0.85,
+    "U": 0.9
+  },
   "serviceability": {
     "actual_span": 8000,
     "effective_span": 8000,
     "reference_section": "W18X40",
-    "deflections": {"live_short": 14.0, "dead_short": 11.0, "total_long": 27.0},
-    "limit_divisors": {"live_short": 360, "dead_short": 240, "total_long": 240}
+    "deflections": {
+      "live_short": 14.0,
+      "dead_short": 11.0,
+      "total_long": 27.0
+    },
+    "limit_divisors": {
+      "live_short": 360,
+      "dead_short": 240,
+      "total_long": 240
+    }
   },
-  "quantities": {"fabricated_length": 8000},
-  "cost": {"currency": "COP", "steel_per_kg": 6500, "surface_treatment_per_m2": 9000, "anticorrosive_per_m2": 18000, "finish_per_m2": 14000},
-  "cases": [
-    {"name": "Combinación 1 — 1.2D + 1.6L", "Mx_3": 320, "Vy_2": 160},
-    {"name": "Combinación 2 — 1.4D", "Mx_3": 180, "Vy_2": 90},
-    {"name": "Combinación 3 — 0.9D + E: tracción con flexión", "P": 250, "Mx_3": 150, "Vy_2": 80},
-    {"name": "Construcción — montaje sin arriostramiento de la losa", "condition": "construction", "Mx_3": 110, "Vy_2": 55},
-    {"name": "Incendio a 450 °C — A-4-1", "condition": "fire", "fire": {"steel_temperature": 450}, "Mx_3": 150, "Vy_2": 75}
-  ]
+  "quantities": {
+    "fabricated_length": 8000
+  },
+  "cost": {
+    "currency": "COP",
+    "steel_per_kg": 6500,
+    "surface_treatment_per_m2": 9000,
+    "anticorrosive_per_m2": 18000,
+    "finish_per_m2": 14000
+  },
+  "etabs": {
+    "forces": "../../../etabs/Element Forces - Vigas - Ultimas.xlsx",
+    "combinations": "../../../etabs/Combinaciones.xlsx",
+    "unique_names": [
+      "1029"
+    ]
+  }
 }

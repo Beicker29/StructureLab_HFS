@@ -1,6 +1,12 @@
 {
-  "classification": {"member_role": "column", "seismic_level": "nsrs", "system": "GRAVITY"},
-  "quantities": {"fabricated_length": 2500},
+  "classification": {
+    "member_role": "column",
+    "seismic_level": "nsrs",
+    "system": "GRAVITY"
+  },
+  "quantities": {
+    "fabricated_length": 2500
+  },
   "section_name": "PTER4\"X3.00MM",
   "material": "ASTM A500 Gr C (SRED)",
   "lengths": {
@@ -33,34 +39,11 @@
     "An": 950,
     "U": 0.87
   },
-  "cases": [
-    {
-      "name": "Combinación 1 — compresión",
-      "P": -200
-    },
-    {
-      "name": "Combinación 2 — tracción",
-      "P": 250
-    },
-    {
-      "name": "Combinación 3 — flexión",
-      "Mx_3": 8
-    },
-    {
-      "name": "Construcción — montaje",
-      "condition": "construction",
-      "Mx_3": 3.2,
-      "Vy_2": 9.1
-    },
-    {
-      "name": "Incendio a 500 °C",
-      "condition": "fire",
-      "fire": {
-        "steel_temperature": 500
-      },
-      "P": -40,
-      "Mx_3": 2,
-      "Vy_2": 5
-    }
-  ]
+  "etabs": {
+    "forces": "../../../etabs/Element Forces - Columnas - Ultimas.xlsx",
+    "combinations": "../../../etabs/Combinaciones.xlsx",
+    "unique_names": [
+      "1007"
+    ]
+  }
 }

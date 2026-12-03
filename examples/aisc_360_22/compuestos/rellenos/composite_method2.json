@@ -1,5 +1,9 @@
 {
-  "classification": {"member_role": "column", "seismic_level": "ordinary", "system": "C-OMF"},
+  "classification": {
+    "member_role": "column",
+    "seismic_level": "ordinary",
+    "system": "C-OMF"
+  },
   "tau_b": 0.8,
   "section_name": "PTE100X50X3MM",
   "material": "ASTM A500 Gr C (SREC)",
@@ -32,49 +36,18 @@
   "composite": {
     "kind": "filled",
     "pour_height": 2000,
-    "second_order": null,
     "concrete": {
       "fc": 35,
       "wc": 2320,
       "lightweight": false
-    }
+    },
+    "interaction": "M2"
   },
-  "cases": [
-    {
-      "name": "Method 2 simplified",
-      "P": -60,
-      "Mx_3": 6,
-      "composite": {
-        "kind": "filled",
-        "pour_height": 2000,
-        "interaction": "M2S",
-        "concrete": {
-          "fc": 35,
-          "wc": 2320,
-          "lightweight": false
-        }
-      }
-    },
-    {
-      "name": "Method 2",
-      "P": -40,
-      "Mx_3": 7,
-      "composite": {
-        "kind": "filled",
-        "pour_height": 2000,
-        "interaction": "M2",
-        "concrete": {
-          "fc": 35,
-          "wc": 2320,
-          "lightweight": false
-        }
-      }
-    },
-    {
-      "name": "Concrete pour",
-      "condition": "construction",
-      "Mx_3": 2.3,
-      "Vy_2": 9.5
-    }
-  ]
+  "etabs": {
+    "forces": "../../../etabs/Element Forces - Columnas - Ultimas.xlsx",
+    "combinations": "../../../etabs/Combinaciones.xlsx",
+    "unique_names": [
+      "1019"
+    ]
+  }
 }

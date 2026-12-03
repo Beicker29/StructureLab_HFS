@@ -1,6 +1,12 @@
 {
-  "classification": {"member_role": "truss_web", "seismic_level": "nsrs", "system": "GRAVITY"},
-  "quantities": {"fabricated_length": 2000},
+  "classification": {
+    "member_role": "truss_web",
+    "seismic_level": "nsrs",
+    "system": "GRAVITY"
+  },
+  "quantities": {
+    "fabricated_length": 2000
+  },
   "section_name": "2L4X4X1/4",
   "material": "ASTM A572 Gr 50",
   "heel": {
@@ -41,28 +47,11 @@
     "An": 2490,
     "U": 0.87
   },
-  "cases": [
-    {
-      "name": "Combinación 1 — compresión",
-      "P": -100
-    },
-    {
-      "name": "Combinación 2 — tracción",
-      "P": 600
-    },
-    {
-      "name": "Combinación 3 — flexión x (alas verticales en tracción)",
-      "Mx_3": 10
-    },
-    {
-      "name": "Combinación 4 — flexión x (alas verticales en compresión)",
-      "Mx_3": -8
-    },
-    {
-      "name": "Construcción — montaje",
-      "condition": "construction",
-      "Mx_3": 5,
-      "Vy_2": 24
-    }
-  ]
+  "etabs": {
+    "forces": "../../../../etabs/pruebas/Element Forces - Diagonales - Ultimas.xlsx",
+    "combinations": "../../../../etabs/pruebas/Combinaciones.xlsx",
+    "unique_names": [
+      "1030"
+    ]
+  }
 }

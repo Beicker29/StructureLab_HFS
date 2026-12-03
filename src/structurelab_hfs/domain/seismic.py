@@ -227,10 +227,10 @@ def _link_row(case: SteelCase, section: Section) -> list[dict]:
 
 
 def seismic_requirements(case: SteelCase, section: Section) -> list[dict]:
-    """The rows of AISC 341-22 for this member and load case; empty without classification or outside the ultimate
-    condition."""
+    """The rows of AISC 341-22 for this member and load case; empty without classification or outside the ultimate and
+    overstrength conditions."""
     c = case.classification
-    if c is None or case.condition != "ultimate":
+    if c is None or case.condition not in ("ultimate", "overstrength"):
         return []
     if c.seismic_level == "nsrs":
         return [_absent("Requisitos de AISC 341-22", "AISC 341-22", NO_APLICA,

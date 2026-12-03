@@ -1,5 +1,9 @@
 {
-  "classification": {"member_role": "column", "seismic_level": "intermediate", "system": "C-IMF"},
+  "classification": {
+    "member_role": "column",
+    "seismic_level": "intermediate",
+    "system": "C-IMF"
+  },
   "tau_b": 0.8,
   "section_name": "PTER8\"X5.00MM",
   "material": "ASTM A500 Gr C (SRED)",
@@ -33,7 +37,6 @@
     "kind": "filled",
     "pour_height": 4000,
     "interaction": null,
-    "second_order": null,
     "concrete": {
       "fc": 35,
       "wc": 2320,
@@ -73,30 +76,11 @@
       ]
     }
   },
-  "cases": [
-    {
-      "name": "Compression, flexure and shear",
-      "P": -600,
-      "Mx_3": 40,
-      "Vy_2": 100
-    },
-    {
-      "name": "Concrete pour",
-      "condition": "construction",
-      "Mx_3": 19,
-      "Vy_2": 29
-    },
-    {
-      "name": "Incendio: acero, concreto y barras",
-      "condition": "fire",
-      "fire": {
-        "steel_temperature": 600,
-        "concrete_temperature": 300,
-        "bar_temperature": 350
-      },
-      "P": -200,
-      "Mx_3": 12,
-      "Vy_2": 30
-    }
-  ]
+  "etabs": {
+    "forces": "../../../../etabs/pruebas/Element Forces - Columnas - Ultimas.xlsx",
+    "combinations": "../../../../etabs/pruebas/Combinaciones.xlsx",
+    "unique_names": [
+      "1017"
+    ]
+  }
 }

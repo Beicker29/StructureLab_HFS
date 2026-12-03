@@ -29,13 +29,6 @@ I, y flexión y cortante de muros fuera de su plano.
 encima de I1.3 y dentro del Apéndice 2 (Fy ≤ 690 MPa, f'c ≤ 100 MPa), los rellenos rectangulares de concreto normal se calculan
 con ese apéndice, incluida I5-1a con A-2-3 y A-2-4, sin barras.
 
-## Segundo orden (Apéndice 8.1)
-
-`composite.second_order`: `axis`, `Mnt`, `Mlt`, `Pnt`, `Plt`, `M1_M2` (omitir con carga transversal: Cm = 1), `Lc1`, `Pstory`, `Pmf`,
-`H`, `L`, `drift`; `axis` es `x_3` o `y_2` y `Pnt`, `Plt` llevan el signo de ETABS (tracción positiva). Sustituye a `P` y `Mx_3` o
-`My_2`, que no se indican. EI* = 0,8·τb·(EI)eff (I1.5(d), (f)), con τb = 0,8 en rellenos y
-embebidos y 1,0 en muros; se usa Pr = Pnt + Plt en B1, como permite 8.1.2. El resultado guarda B1, B2, Pe1 y Pestory en `second_order`.
-
 ## Contenidos de las Design Guides
 
 Muros en C, vigas de acoplamiento, incendio, cajones, factor de forma, sección controlada por tracción y rigideces de
@@ -82,7 +75,7 @@ cortante con tracción en concreto liviano.
   `spacing`), `flexure_method` (`steel` por defecto, o `composite`) y `anchors_provided`.
 - `composite.beam`: `span`, un límite por lado (`left_beam_spacing` o
   `left_edge_distance`; igual a la derecha), `tc`, `deck`, `studs`, `channels` y `shored`. La losa está en la cara +2:
-  `Mx_3 > 0` es flexión positiva y `Mx_3 < 0` negativa, con el acero solo (Capítulo F; [axes.md](axes.md)). Sin apuntalar exige un case con `condition = construction` (I3.1b): si falta, INCOMPLETO.
+  `Mx_3 > 0` es flexión positiva y `Mx_3 < 0` negativa, con el acero solo (Capítulo F; [axes.md](axes.md)). Sin apuntalar exige una combinación de construcción (`Condicion` = `Construcción` en el Excel de ETABS; I3.1b): si falta, INCOMPLETO.
 - `composite.beam.studs.detailing` y `composite.beam.channels.detailing` (I8.2d, obligatorio con momento positivo; DI-24):
   `longitudinal_spacing`, `free_edge`, `distribution` (`uniform` o `design_documents`) y, según el caso, `transverse_spacing`
   (más de un perno por nervio), `lateral_cover` (sin deck) y `free_edge_distance` (con borde libre). Si falta un dato: INCOMPLETO.
@@ -204,7 +197,7 @@ ejemplos de AISC Design Guide 6 y 38, incluidos los muros, en [design-guides.md]
   - Método directo: EA* = 0,8·(EA)eff; EI* = 0,8·τb·(EI)eff; GA* = 0,8·(GA)eff; GJ* = 0,8·GJ; GJs* = 0,8·GJs; GJc* = 0,8·GJc. En tracción neta, acero solo con C2.3 (I1.5(c)).
   - Miembros no compuestos: τb = 1,0 siempre, por C2.3(c) (indicación del usuario, 2026-10-31), con la carga ficticia a cargo del modelo; no es un dato y otro valor se rechaza.
   - Miembros compuestos: τb es un dato obligatorio del usuario y no se calcula. El capítulo 4 lo compara con I1.5(d), (f), o con C2.3(c) en tracción neta; una diferencia solo se reporta.
-    Sin dato, el estado es INCOMPLETO. B1 del Apéndice 8.1 sigue usando τb de I1.5.
+    Sin dato, el estado es INCOMPLETO.
   - Vigas compuestas y de acoplamiento no tienen rigideces de método directo: τb no aplica y no se exige. La Guía 6 pide P de servicio: el programa toma |P| de la combinación si es compresión.
 - **DI-21** Requerimientos técnicos (indicación del usuario, 2026-10-31): memoria con materiales (I1.3, Apéndice 2, A3.1a, E3) y geometría (I1.4, I1.6, I2.1a, I2.2a, I3.4a, E5, E6.2,
   F8, B4.3b). Uno obligatorio incumplido impide PASS aunque no intervenga en la demanda de la combinación; las Notas de D1 y E2 son recomendación y no lo impiden. ACI 318
@@ -216,10 +209,11 @@ ejemplos de AISC Design Guide 6 y 38, incluidos los muros, en [design-guides.md]
 - **DI-23** Transferencia de carga (I6) retirada (indicación del usuario, 2026-10-31): corresponde al diseño de conexiones, fuera del alcance. Sigue en el historial de Git.
 - **DI-24** Conectores de vigas (indicación del usuario, 2026-10-31): toda viga compuesta con momento positivo revisa I8.1 e I8.2, con I8.2d
   obligatorio y la separación declarada, no derivada de `count`. Por I8.1, I8.3 no aplica a vigas: sigue disponible en `composite.anchor` para
-  rellenos, embebidos y muros, y el ejemplo `composite_anchor.json` se retiró (lo muestra `composite_encased.json`).
+  rellenos, embebidos y muros, y el ejemplo `composite_anchor.json` se retiró (lo muestra `composite_encased_anclaje.json`).
 - **DI-27** Ejemplos (indicación del usuario, 2026-10-31): perfiles de acero, viga compuesta, rellenos, cajón y embebido llevan deflexiones y un case de construcción; la viga de
   acoplamiento, solo deflexiones; los muros, ninguno. Sus valores son ilustrativos. La construcción de módulos de muro vacíos da INCOMPLETO: el Capítulo F no cubre esas secciones.
-- **DI-26** Casos por condición (indicación del usuario, 2026-10-31): cada case declara `condition` (`ultimate`, `construction`, `fire`). Construcción: acero solo, con sus
+- **DI-26** Casos por condición (indicación del usuario, 2026-10-31; desde 2026-12-03, la condición sale de la columna `Condicion` del
+  Excel de combinaciones de ETABS): cada case tiene `condition` (`ultimate`, `overstrength`, `construction`, `fire`). Construcción: acero solo, con sus
   longitudes, Mu y Vu únicamente. Incendio: Apéndice 4, 4.2.4d, con `fire` ([detalle](appendix-4.md)). Deflexiones (`serviceability`): datos del
   usuario frente a L/n con la luz efectiva; exceder un límite se reporta y no cambia el estado. Una sola memoria por sección, con el case de mayor DCR en cada revisión.
 - **DI-25** Colado del concreto (indicación del usuario, 2026-10-31; no es norma). Rellenos rectangulares: σmax ≤ 0,5 Fy y δmax ≤ L/2000 con
@@ -229,7 +223,8 @@ ejemplos de AISC Design Guide 6 y 38, incluidos los muros, en [design-guides.md]
 
 ## Limitaciones
 
-- Pr y Mr son datos del usuario, con las rigideces de I1.5 (DH-3), salvo con `composite.second_order`.
+- Pr y Mr salen de las tablas de ETABS, con las rigideces de I1.5 (DH-3). El Apéndice 8.1 (`composite.second_order`) se retiró
+  (decisión del usuario, 2026-12-03): toda solicitación viene de ETABS. Sigue en el historial de Git (commit `22e72d9`).
 - ACI 318 no se verifica: cuantía máxima, recubrimientos, separación entre barras ni desarrollo del refuerzo.
 - Ec usa la fórmula métrica de la Specification; difiere cerca de 5 % de la fórmula en ksi de los ejemplos.
 - I8.2d se comprueba con los datos declarados; el programa no los contrasta con `count` ni con la luz. Tampoco calcula conectores para

@@ -15,7 +15,7 @@ LRFD (αs = 1,0). Código: fórmulas en `codes/aisc_341_22/members.py`, selecci�
 - **Enlaces de EBF:** se compara e con 1,6·Mp/Vp (Ec. F3-2, F3-3, F3-8 y F3-9) para la excepción de F3.5b.
 
 Son requerimientos técnicos obligatorios (capítulo 4.3 de la memoria): uno incumplido impide el PASS y, en diseño, descarta
-el perfil. Solo se revisan en la condición última.
+el perfil. Se revisan en las combinaciones últimas y de sobrerresistencia (DS341-9).
 
 ## Miembros designados
 
@@ -72,6 +72,9 @@ el perfil. Solo se revisan en la condición última.
   con espalda: la corta en LLBB y en alas iguales, la larga en SLBB.
 - **DS341-8** La esbeltez de la riostra es la mayor de K·L/r respecto de x (eje 3) y de y (eje 2), con las longitudes
   últimas; en ángulos simples, también la mayor longitud con rz.
+- **DS341-9** Las combinaciones con `Condicion` = `Sobrerresistencia` en el Excel de combinaciones también revisan D1.1 y la
+  esbeltez, con su Pr para Ca, como hace el *Seismic Design Manual* en 4.3.2. Es la opción más conservadora; queda para que el
+  usuario la confirme (2026-12-03).
 
 ## Contraste con el Seismic Design Manual
 
@@ -89,8 +92,8 @@ evalúan con E = 29 000 ksi. Tolerancia de 1 %, por el redondeo del manual. Prue
 | 5.4.2, enlace de EBF W16X77, e = 48 in | Alw, Vp, Mp y 1,6·Mp/Vp | 6.82 in²; 205 kips; 7500 kip·in; 58.5 in | iguales, dentro de 1 % |
 | 5.4.2, con el motor | alas con λmd por la excepción de F3.5b | sí | sí |
 
-En 4.3.2 el manual usa Pu con la carga sísmica con sobrerresistencia (D1.4a); el programa usa la P que declara el usuario
-para la combinación. Esa resistencia requerida por capacidad es una etapa siguiente.
+En 4.3.2 el manual usa Pu con la carga sísmica con sobrerresistencia (D1.4a); el programa usa la P de cada combinación de las
+tablas de ETABS, también las marcadas como `Sobrerresistencia`. La resistencia requerida por capacidad (D1.4a) es una etapa siguiente.
 
 ## Pendiente (etapas siguientes)
 

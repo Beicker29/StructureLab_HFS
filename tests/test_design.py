@@ -8,7 +8,7 @@ from pathlib import Path
 import openpyxl
 import pytest
 from conftest import CATALOG, CLASSIFICATION
-from frozen_examples import frozen
+from frozen_examples import frozen, frozen_payload
 
 from structurelab_hfs.design import run_design
 from structurelab_hfs.engine import SteelDesignEngine
@@ -30,10 +30,6 @@ def catalog_row(sheet: str, shape: str) -> dict:
     rows = openpyxl.load_workbook(CATALOG, read_only=True, data_only=True)[sheet].iter_rows(values_only=True)
     headers = [str(h).strip() if h is not None else None for h in next(rows)]
     return next(dict(zip(headers, row)) for row in rows if row[0] == shape)
-
-
-def frozen_payload(name: str) -> dict:
-    return json.loads(frozen(name).read_text(encoding="utf-8"))
 
 
 def test_catalog_reads_weight_perimeter_and_availability(sections):
@@ -86,7 +82,7 @@ def test_catalog_shape_does_not_take_declared_weight(engine):
 
 
 def test_built_up_section_declares_its_weight_and_perimeter(engine):
-    payload = frozen_payload("built_up_i.json") | {"quantities": {"fabricated_length": 6000}, "cost": COST}
+    payload = frozen_payload("built_up_i_pl1200.json") | {"quantities": {"fabricated_length": 6000}, "cost": COST}
     with pytest.raises(ValidationError) as error:
         execute_payload(payload, engine)
     assert error.value.code == "QUANTITIES_DATA_MISSING"

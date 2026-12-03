@@ -1,0 +1,39 @@
+{
+  "classification": {
+    "member_role": "beam",
+    "seismic_level": "ordinary",
+    "system": "OMF"
+  },
+  "material": "ASTM A572 Gr 50",
+  "lengths": {
+    "ultimate": {
+      "Lx_3": 9000,
+      "Ly_2": 3000,
+      "Lz_1": 3000
+    }
+  },
+  "section_name": "PL900-350x22-250x16",
+  "custom_section": {
+    "type": "I_BUILT_UP",
+    "d": 900,
+    "tw": 8,
+    "flange_plus2": {
+      "b": 350,
+      "t": 22
+    },
+    "flange_minus2": {
+      "b": 250,
+      "t": 16
+    }
+  },
+  "flexure": {
+    "tension_flange_holes": false
+  },
+  "etabs": {
+    "forces": "../../../../etabs/pruebas/Element Forces - Vigas - Ultimas.xlsx",
+    "combinations": "../../../../etabs/pruebas/Combinaciones.xlsx",
+    "unique_names": [
+      "1005"
+    ]
+  }
+}

@@ -1,12 +1,36 @@
 {
-  "classification": {"member_role": "column", "seismic_level": "nsrs", "system": "GRAVITY"},
-  "design": {"family": "PTE_RED", "options": 3},
+  "classification": {
+    "member_role": "column",
+    "seismic_level": "nsrs",
+    "system": "GRAVITY"
+  },
+  "design": {
+    "family": "PTE_RED",
+    "options": 3
+  },
   "material": "ASTM A500 Gr C (SRED)",
-  "lengths": {"ultimate": {"Lx_3": 3000, "Ly_2": 3000, "Lz_1": 3000}},
-  "quantities": {"fabricated_length": 3000},
-  "cost": {"currency": "COP", "steel_per_kg": 6500, "surface_treatment_per_m2": 9000, "anticorrosive_per_m2": 18000, "finish_per_m2": 14000},
-  "cases": [
-    {"name": "Combinación 1 — compresión con flexión", "P": -250, "Mx_3": 8, "Vy_2": 5},
-    {"name": "Combinación 2 — compresión", "P": -320}
-  ]
+  "lengths": {
+    "ultimate": {
+      "Lx_3": 3000,
+      "Ly_2": 3000,
+      "Lz_1": 3000
+    }
+  },
+  "quantities": {
+    "fabricated_length": 3000
+  },
+  "cost": {
+    "currency": "COP",
+    "steel_per_kg": 6500,
+    "surface_treatment_per_m2": 9000,
+    "anticorrosive_per_m2": 18000,
+    "finish_per_m2": 14000
+  },
+  "etabs": {
+    "forces": "../../../../etabs/pruebas/Element Forces - Columnas - Ultimas.xlsx",
+    "combinations": "../../../../etabs/pruebas/Combinaciones.xlsx",
+    "unique_names": [
+      "1026"
+    ]
+  }
 }

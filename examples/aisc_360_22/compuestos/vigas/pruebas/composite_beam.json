@@ -1,5 +1,9 @@
 {
-  "classification": {"member_role": "beam", "seismic_level": "nsrs", "system": "GRAVITY"},
+  "classification": {
+    "member_role": "beam",
+    "seismic_level": "nsrs",
+    "system": "GRAVITY"
+  },
   "section_name": "W21X50",
   "material": "ASTM A572 Gr 50",
   "lengths": {
@@ -65,27 +69,11 @@
   "flexure": {
     "tension_flange_holes": false
   },
-  "cases": [
-    {
-      "name": "Flexure and shear",
-      "Mx_3": 900,
-      "Vy_2": 300
-    },
-    {
-      "name": "Concrete pour",
-      "condition": "construction",
-      "Mx_3": 460,
-      "Vy_2": 150
-    },
-    {
-      "name": "Incendio, ala de la cara −2 a 650 °C",
-      "condition": "fire",
-      "fire": {
-        "steel_temperature": 650,
-        "concrete_temperature": 300
-      },
-      "Mx_3": 400,
-      "Vy_2": 130
-    }
-  ]
+  "etabs": {
+    "forces": "../../../../etabs/pruebas/Element Forces - Vigas - Ultimas.xlsx",
+    "combinations": "../../../../etabs/pruebas/Combinaciones.xlsx",
+    "unique_names": [
+      "1009"
+    ]
+  }
 }

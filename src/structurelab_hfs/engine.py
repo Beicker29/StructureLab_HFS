@@ -19,7 +19,6 @@ from .domain.composite.members import (
     composite_flexure,
     composite_shear,
     composite_tension,
-    second_order_demands,
 )
 from .domain.composite.wall import composite_wall_interaction
 from .domain.compression import compression_strength
@@ -147,20 +146,6 @@ class SteelDesignEngine:
                                 section_data=section.model_dump(mode="json", exclude_none=True))
         if case.condition == "fire":
             return self._result(case, section, self._fire_checks(case, section, inconsistent), inconsistent)
-        if case.composite and case.composite.second_order:
-            try:
-                case, info = second_order_demands(case, section)
-            except (RuleNotImplementedError, IncompleteSectionDataError) as exc:
-                failed = Check(id="axial", chapter="I", demand=0.0, unit="kN", status=Status.INCOMPLETE, errors=[exc.to_dict()])
-                return self._result(case, section, [failed], inconsistent)
-            composite_checks = self._composite_checks(case, section, inconsistent)
-            note = (f"Apéndice 8.1: B1 = {info['B1']:.3f}, B2 = {info['B2']:.3f}; P = {info['P_kN']:.1f} kN, "
-                    f"Mr = {info['Mr_kNm']:.1f} kN·m (A-8-1, A-8-2).")
-            for check in composite_checks:
-                if check.result:
-                    check.result["notes"].append(note)
-                    check.result["second_order"] = info
-            return self._result(case, section, composite_checks, inconsistent)
         if case.composite:
             return self._result(case, section, self._composite_checks(case, section, inconsistent), inconsistent)
         return self._result(case, section, self._steel_checks(case, section, inconsistent), inconsistent)

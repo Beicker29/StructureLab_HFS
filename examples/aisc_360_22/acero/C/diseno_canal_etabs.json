@@ -1,15 +1,43 @@
 {
-  "classification": {"member_role": "beam", "seismic_level": "nsrs", "system": "GRAVITY"},
-  "design": {"family": "C", "options": 3},
+  "classification": {
+    "member_role": "beam",
+    "seismic_level": "nsrs",
+    "system": "GRAVITY"
+  },
+  "design": {
+    "family": "C",
+    "options": 3
+  },
   "material": "ASTM A36",
-  "flexure": {"tension_flange_holes": false},
-  "lengths": {"ultimate": {"Lx_3": 2580, "Ly_2": 1290, "Lz_1": 1290}},
-  "tension": {"An_Ag": 1.0, "U": 1.0},
-  "quantities": {"fabricated_length": 2580},
-  "cost": {"currency": "COP", "steel_per_kg": 6500, "surface_treatment_per_m2": 9000, "anticorrosive_per_m2": 18000, "finish_per_m2": 14000},
+  "flexure": {
+    "tension_flange_holes": false
+  },
+  "lengths": {
+    "ultimate": {
+      "Lx_3": 2580,
+      "Ly_2": 1290,
+      "Lz_1": 1290
+    }
+  },
+  "tension": {
+    "An_Ag": 1.0,
+    "U": 1.0
+  },
+  "quantities": {
+    "fabricated_length": 2580
+  },
+  "cost": {
+    "currency": "COP",
+    "steel_per_kg": 6500,
+    "surface_treatment_per_m2": 9000,
+    "anticorrosive_per_m2": 18000,
+    "finish_per_m2": 14000
+  },
   "etabs": {
-    "forces": "../../../etabs/vigas/Element Forces - Ultimas.xlsx",
-    "combinations": "../../../etabs/vigas/Combinaciones.xlsx",
-    "unique_names": ["351"]
+    "forces": "../../../etabs/Element Forces - Vigas - Ultimas.xlsx",
+    "combinations": "../../../etabs/Combinaciones.xlsx",
+    "unique_names": [
+      "351"
+    ]
   }
 }

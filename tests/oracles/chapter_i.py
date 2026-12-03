@@ -574,20 +574,6 @@ def anchor_oracle(type_, Qrv=0, Qrt=0, d=None, Fu=None, la=None, tf=None, tw=Non
     return {"Qcv_kN": qcv, "Qct_kN": qct, "ratio": ratio}
 
 
-def second_order(name, fy, fc, wc, L, Pnt, Plt, Mnt, Mlt, M1_M2, Pstory, Pmf, H, story, drift):
-    """Appendix 8.1 on a filled rectangular member bent about x: EI* = 0.8*0.8*(EI)eff (I1.5)."""
-    g = filled_rect(name)
-    p = g["p"]
-    c3 = min(D("0.45") + 3 * p["A"] / (p["A"] + g["Ac"]), D("0.9"))
-    ei_star = D("0.64") * (E * p["Ix"] + c3 * ec(wc, fc) * g["Icx"])
-    pe1 = PI**2 * ei_star / D(L) ** 2
-    cm = D(1) if M1_M2 is None else D("0.6") - D("0.4") * D(str(M1_M2))
-    b1 = max(cm / (1 - D(Pnt + Plt) * 1000 / pe1), D(1))
-    pe_story = (1 - D("0.15") * D(Pmf) / D(Pstory)) * D(H) * D(story) / D(drift)
-    b2 = max(1 / (1 - D(Pstory) / pe_story), D(1))
-    return {"B1": b1, "B2": b2, "Pr_kN": D(Pnt) + b2 * D(Plt), "Mr_kNm": b1 * D(Mnt) + b2 * D(Mlt)}
-
-
 def beam_detailing(d, tc, hr, perpendicular, lightweight, **_):
     """I8.2d(c), (d), (e): limits of the anchors of a composite beam."""
     total = D(tc) + D(hr)
@@ -1040,10 +1026,6 @@ CASES = {
     "stud-tension": dict(kind="anchor", type_="stud", Qrt=60, d=19, Fu=450),
     "stud-interaction": dict(kind="anchor", type_="stud", Qrv=40, Qrt=60, d=19, Fu=450),
     "channel-shear": dict(kind="anchor", type_="channel", Qrv=100, la=100, tf=8, tw=6, fc=35, wc=2320),
-    "so-sway": dict(kind="second_order", name="PTE200X200X7MM", fy=345, fc=35, wc=2320, L=4000, Pnt=800, Plt=100, Mnt=40, Mlt=30,
-                    M1_M2=-0.5, Pstory=20000, Pmf=8000, H=500, story=4000, drift=10),
-    "so-transverse": dict(kind="second_order", name="PTE200X200X7MM", fy=345, fc=35, wc=2320, L=4000, Pnt=1200, Plt=0, Mnt=40, Mlt=0,
-                          M1_M2=None, Pstory=20000, Pmf=0, H=500, story=4000, drift=4),
     "tc-encased": dict(kind="tension_control", name="W10X45", fy=345, fc=35, H=610, B=610, Fysr=420, bars=BARS_8),
     "box-C": dict(kind="box_compression", B=400, H=300, t=12, fy=345, fc=35, wc=2320, L=4000),
     "box-M": dict(kind="box_flexure", B=400, H=300, t=12, fy=345, fc=35),
@@ -1118,7 +1100,6 @@ FUNCTIONS = {
     "appendix_2_compression": appendix_2_compression,
     "appendix_2_flexure": appendix_2_flexure,
     "appendix_2_interaction": appendix_2_interaction,
-    "second_order": second_order,
     "tension_control": tension_control,
     "box_compression": box_compression,
     "box_flexure": box_flexure,

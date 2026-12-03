@@ -1,14 +1,33 @@
 {
-  "classification": {"member_role": "beam", "seismic_level": "nsrs", "system": "GRAVITY"},
+  "classification": {
+    "member_role": "beam",
+    "seismic_level": "nsrs",
+    "system": "GRAVITY"
+  },
   "section_name": "W6X8_5",
   "material": "ASTM A36",
-  "flexure": {"tension_flange_holes": false},
-  "lengths": {"ultimate": {"Lx_3": 2580, "Ly_2": 2580, "Lz_1": 2580}},
-  "tension": {"An_Ag": 1.0, "U": 1.0},
-  "quantities": {"fabricated_length": 2580},
+  "flexure": {
+    "tension_flange_holes": false
+  },
+  "lengths": {
+    "ultimate": {
+      "Lx_3": 2580,
+      "Ly_2": 2580,
+      "Lz_1": 2580
+    }
+  },
+  "tension": {
+    "An_Ag": 1.0,
+    "U": 1.0
+  },
+  "quantities": {
+    "fabricated_length": 2580
+  },
   "etabs": {
-    "forces": "../../../etabs/vigas/Element Forces - Ultimas.xlsx",
-    "combinations": "../../../etabs/vigas/Combinaciones.xlsx",
-    "unique_names": ["351"]
+    "forces": "../../../etabs/Element Forces - Vigas - Ultimas.xlsx",
+    "combinations": "../../../etabs/Combinaciones.xlsx",
+    "unique_names": [
+      "351"
+    ]
   }
 }

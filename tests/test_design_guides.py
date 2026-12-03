@@ -144,33 +144,6 @@ def test_program_matches_design_guide(guides_engine, key):
     assert value_of(guides_engine, key) == pytest.approx(GUIDES[key][3], rel=TOL), key
 
 
-def second_order_example(**over):
-    """Design Guide 6, Example 2.4: Pu = 1000 kips, Hu = 190 kips, cantilever of 15 ft, Mlt = 2850 kip-ft about y."""
-    data = encased_w14x211("six", L=15, Vx_3=1.0)
-    data["lengths"] = {"Lx_3": 15 * FT, "Ly_2": 15 * FT, "Lz_1": 15 * FT}
-    data["composite"]["interaction"] = "M2S"
-    data["composite"]["second_order"] = {"axis": "y_2", "Mnt": 0.0, "Mlt": 2850 * KIPFT, "Pnt": -1000 * KIP, "Plt": 0.0, "M1_M2": 0.0,
-                                         "Pstory": 2000 * KIP, "Pmf": 1000 * KIP, "H": 190 * KIP, "L": 15 * FT, "drift": 1.55 * IN,
-                                         **over}
-    return data
-
-
-def test_appendix_8_reproduces_example_24(guides_engine):
-    result = guides_engine.run(SteelCase(tau_b=1.0, **second_order_example()))
-    flexure = result.check("flexure_y_2")
-    info = flexure.result["second_order"]
-    assert info["B1"] == pytest.approx(1.00, rel=TOL) and info["B2"] == pytest.approx(1.11, rel=TOL)
-    # The LRFD column prints 21,400 kips, but its own data give 0.925(190)(180)/1.55 = 20,410 and its own B2 = 1.11 needs that
-    # value (21,400 would give 1.10). The ASD column prints 20,400 kips: it is the comparison used, and the misprint is declared.
-    assert info["Pe_story_kN"] / KIP == pytest.approx(20400, rel=TOL)
-    # EI* = 239,000,000 kip-in2 in the guide, with Ec = wc^1.5*sqrt(f'c) = 5520 ksi. The program uses the SI form of the Specification
-    # (0.043*wc^1.5*sqrt(f'c)), 5% stiffer in the concrete: Pe1 comes out 3.4% higher, which does not move B1 = 1.00.
-    pe1 = flexure.result["second_order"]["Pe1_kN"] / KIP
-    assert 1.0 < pe1 / (3.141592653589793**2 * 239e6 / 180**2) < 1.04
-    assert flexure.demand / KIPFT == pytest.approx(3160, rel=TOL)
-    assert result.check("interaction").ratio == pytest.approx(0.949, rel=TOL)
-
-
 def test_tension_control_of_example_24(guides_engine):
     # eps_t = 0.00695 >= 0.00507, with hn = 7.86 in and the outermost bars at 15.5 in.
     mode = guides_engine.run(SteelCase(tau_b=1.0, **encased_w14x211("six", My_2=1.0))).check("flexure_y_2").result["modes"]["Y"]
@@ -357,7 +330,7 @@ def stiffness_of(result, group, symbol):
 
 
 def path_of(result, dotted):
-    """A field of the result, of its governing mode, or of an explicit modes.<id>.<field> or second_order.<field>."""
+    """A field of the result, of its governing mode, or of an explicit modes.<id>.<field>."""
     parts = dotted.split(".")
     node = result
     for part in parts[:-1]:
@@ -402,15 +375,6 @@ def _box(spec, **demands):
 def _guide_case(spec):
     """(case, check id, {field of the result: oracle key}) from one oracle spec."""
     kind = spec["kind"]
-    if kind == "second_order":
-        so = {k: spec[k] for k in ("Mnt", "Mlt", "M1_M2", "Pstory", "Pmf", "H", "drift")}
-        so.update(Pnt=-float(spec["Pnt"]), Plt=-float(spec["Plt"]))          # the oracle writes compression positive (AISC)
-        data = _filled(spec, second_order={**so, "axis": "x_3", "L": spec["story"]})
-        return (
-            SteelCase(tau_b=1.0, **data, lengths=_length(spec["L"])),
-            "axial",
-            {"second_order.B1": "B1", "second_order.B2": "B2", "second_order.P_kN": "-Pr_kN", "second_order.Mr_kNm": "Mr_kNm"},
-        )
     if kind == "tension_control":
         return SteelCase(tau_b=1.0, **_encased(spec), Mx_3=1.0), "flexure_x_3", {"epsilon_t": "epsilon_t", "epsilon_limit": "epsilon_limit"}
     if kind == "box_compression":

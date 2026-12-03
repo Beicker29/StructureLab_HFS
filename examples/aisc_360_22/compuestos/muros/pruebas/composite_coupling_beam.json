@@ -1,5 +1,9 @@
 {
-  "classification": {"member_role": "coupling_beam", "seismic_level": "special", "system": "C-PSW/CF"},
+  "classification": {
+    "member_role": "coupling_beam",
+    "seismic_level": "special",
+    "system": "C-PSW/CF"
+  },
   "section_name": "VIGA-ACOPLE",
   "material": "ASTM A572 Gr 50",
   "serviceability": {
@@ -30,30 +34,11 @@
       "tw": 12
     }
   },
-  "cases": [
-    {
-      "name": "Design Guide 38, A.3 and Equation 2-19",
-      "Mx_3": 1800,
-      "Vy_2": 1500
-    },
-    {
-      "name": "Incendio con perfil de concreto",
-      "condition": "fire",
-      "Mx_3": 300,
-      "Vy_2": 300,
-      "fire": {
-        "steel_temperature": 700,
-        "concrete_layers": [
-          {
-            "thickness": 100,
-            "T": 400
-          },
-          {
-            "thickness": 113,
-            "T": 150
-          }
-        ]
-      }
-    }
-  ]
+  "etabs": {
+    "forces": "../../../../etabs/pruebas/Element Forces - Vigas - Ultimas.xlsx",
+    "combinations": "../../../../etabs/pruebas/Combinaciones.xlsx",
+    "unique_names": [
+      "1013"
+    ]
+  }
 }

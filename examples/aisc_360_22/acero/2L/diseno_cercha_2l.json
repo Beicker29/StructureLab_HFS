@@ -1,14 +1,46 @@
 {
-  "classification": {"member_role": "truss_chord", "seismic_level": "nsrs", "system": "GRAVITY"},
-  "design": {"family": "2L", "options": 3, "separation": 9.5},
+  "classification": {
+    "member_role": "truss_chord",
+    "seismic_level": "nsrs",
+    "system": "GRAVITY"
+  },
+  "design": {
+    "family": "2L",
+    "options": 3,
+    "separation": 9.5
+  },
   "material": "ASTM A36",
-  "lengths": {"ultimate": {"Lx_3": 3000, "Ly_2": 3000, "Lz_1": 3000}},
-  "double_angle_e6": {"connectors": "welded", "a": 750, "end_connection_welded_or_pretensioned": true},
-  "tension": {"An_Ag": 0.85, "U": 0.8},
-  "quantities": {"fabricated_length": 3000},
-  "cost": {"currency": "COP", "steel_per_kg": 6500, "surface_treatment_per_m2": 9000, "anticorrosive_per_m2": 18000, "finish_per_m2": 14000},
-  "cases": [
-    {"name": "Combinación 1 — 1.2D + 1.6L: compresión", "P": -250},
-    {"name": "Combinación 2 — 0.9D + 1.0W: tracción", "P": 300}
-  ]
+  "lengths": {
+    "ultimate": {
+      "Lx_3": 3000,
+      "Ly_2": 3000,
+      "Lz_1": 3000
+    }
+  },
+  "double_angle_e6": {
+    "connectors": "welded",
+    "a": 750,
+    "end_connection_welded_or_pretensioned": true
+  },
+  "tension": {
+    "An_Ag": 0.85,
+    "U": 0.8
+  },
+  "quantities": {
+    "fabricated_length": 3000
+  },
+  "cost": {
+    "currency": "COP",
+    "steel_per_kg": 6500,
+    "surface_treatment_per_m2": 9000,
+    "anticorrosive_per_m2": 18000,
+    "finish_per_m2": 14000
+  },
+  "etabs": {
+    "forces": "../../../etabs/Element Forces - Diagonales - Ultimas.xlsx",
+    "combinations": "../../../etabs/Combinaciones.xlsx",
+    "unique_names": [
+      "1024"
+    ]
+  }
 }

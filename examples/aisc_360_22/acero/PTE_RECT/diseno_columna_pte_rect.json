@@ -1,18 +1,45 @@
 {
-  "classification": {"member_role": "column", "seismic_level": "nsrs", "system": "GRAVITY"},
-  "design": {"family": "PTE_RECT", "options": 3},
+  "classification": {
+    "member_role": "column",
+    "seismic_level": "nsrs",
+    "system": "GRAVITY"
+  },
+  "design": {
+    "family": "PTE_RECT",
+    "options": 3
+  },
   "material": "ASTM A500 Gr C (SREC)",
   "lengths": {
-    "ultimate": {"Lx_3": 3500, "Ly_2": 3500, "Lz_1": 3500},
-    "construction": {"Lx_3": 3500, "Ly_2": 3500, "Lz_1": 3500}
+    "ultimate": {
+      "Lx_3": 3500,
+      "Ly_2": 3500,
+      "Lz_1": 3500
+    },
+    "construction": {
+      "Lx_3": 3500,
+      "Ly_2": 3500,
+      "Lz_1": 3500
+    }
   },
-  "tension": {"An_Ag": 0.85, "U": 0.9},
-  "quantities": {"fabricated_length": 3500},
-  "cost": {"currency": "COP", "steel_per_kg": 6500, "surface_treatment_per_m2": 9000, "anticorrosive_per_m2": 18000, "finish_per_m2": 14000},
-  "cases": [
-    {"name": "Combinación 1 — compresión con flexión biaxial", "P": -600, "Mx_3": 40, "My_2": 12, "Vy_2": 25},
-    {"name": "Combinación 2 — 0.9D − E: tracción con flexión", "P": 200, "Mx_3": 30, "Vy_2": 15},
-    {"name": "Construcción — montaje", "condition": "construction", "Mx_3": 15, "Vy_2": 8},
-    {"name": "Incendio a 500 °C — A-4-1", "condition": "fire", "fire": {"steel_temperature": 500}, "P": -250, "Mx_3": 12}
-  ]
+  "tension": {
+    "An_Ag": 0.85,
+    "U": 0.9
+  },
+  "quantities": {
+    "fabricated_length": 3500
+  },
+  "cost": {
+    "currency": "COP",
+    "steel_per_kg": 6500,
+    "surface_treatment_per_m2": 9000,
+    "anticorrosive_per_m2": 18000,
+    "finish_per_m2": 14000
+  },
+  "etabs": {
+    "forces": "../../../etabs/Element Forces - Columnas - Ultimas.xlsx",
+    "combinations": "../../../etabs/Combinaciones.xlsx",
+    "unique_names": [
+      "1025"
+    ]
+  }
 }

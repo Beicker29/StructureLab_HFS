@@ -1,0 +1,39 @@
+{
+  "classification": {
+    "member_role": "beam",
+    "seismic_level": "ordinary",
+    "system": "OMF"
+  },
+  "material": "ASTM A572 Gr 50",
+  "lengths": {
+    "ultimate": {
+      "Lx_3": 12000,
+      "Ly_2": 6000,
+      "Lz_1": 6000
+    }
+  },
+  "section_name": "PL1200-400x20",
+  "custom_section": {
+    "type": "I_BUILT_UP",
+    "d": 1200,
+    "tw": 8,
+    "flange_plus2": {
+      "b": 400,
+      "t": 20
+    },
+    "flange_minus2": {
+      "b": 400,
+      "t": 20
+    }
+  },
+  "flexure": {
+    "tension_flange_holes": false
+  },
+  "etabs": {
+    "forces": "../../../../etabs/pruebas/Element Forces - Vigas - Ultimas.xlsx",
+    "combinations": "../../../../etabs/pruebas/Combinaciones.xlsx",
+    "unique_names": [
+      "1001"
+    ]
+  }
+}

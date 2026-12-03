@@ -1,0 +1,128 @@
+{
+  "classification": {
+    "member_role": "column",
+    "seismic_level": "special",
+    "system": "C-SMF"
+  },
+  "tau_b": 0.8,
+  "section_name": "W10X45",
+  "material": "ASTM A572 Gr 50",
+  "lengths": {
+    "ultimate": {
+      "Lx_3": 4267,
+      "Ly_2": 4267,
+      "Lz_1": 4267
+    },
+    "construction": {
+      "Lx_3": 4267,
+      "Ly_2": 2133.5,
+      "Lz_1": 2133.5
+    }
+  },
+  "serviceability": {
+    "actual_span": 4267,
+    "effective_span": 4267,
+    "deflections": {
+      "live_short": 8.5,
+      "dead_short": 10.7,
+      "total_long": 14.2
+    },
+    "limit_divisors": {
+      "live_short": 360,
+      "dead_short": 240,
+      "total_long": 240
+    }
+  },
+  "composite": {
+    "kind": "encased",
+    "interaction": null,
+    "concrete": {
+      "fc": 35,
+      "wc": 2320,
+      "lightweight": false
+    },
+    "encased": {
+      "H": 610,
+      "B": 610,
+      "Fysr": 420,
+      "bars": [
+        {
+          "area": 510,
+          "db": 25.4,
+          "x": 241.3,
+          "y": 241.3
+        },
+        {
+          "area": 510,
+          "db": 25.4,
+          "x": 241.3,
+          "y": -241.3
+        },
+        {
+          "area": 510,
+          "db": 25.4,
+          "x": -241.3,
+          "y": 241.3
+        },
+        {
+          "area": 510,
+          "db": 25.4,
+          "x": -241.3,
+          "y": -241.3
+        },
+        {
+          "area": 510,
+          "db": 25.4,
+          "x": 241.3,
+          "y": 0
+        },
+        {
+          "area": 510,
+          "db": 25.4,
+          "x": -241.3,
+          "y": 0
+        },
+        {
+          "area": 510,
+          "db": 25.4,
+          "x": 0,
+          "y": 241.3
+        },
+        {
+          "area": 510,
+          "db": 25.4,
+          "x": 0,
+          "y": -241.3
+        }
+      ],
+      "transverse": {
+        "db": 10,
+        "spacing": 300
+      },
+      "flexure_method": "composite",
+      "anchors_provided": true
+    },
+    "anchor": {
+      "type": "stud",
+      "Qrv": 40,
+      "Qrt": 60,
+      "spacing": 500,
+      "d": 19,
+      "Fu": 450,
+      "height": 160,
+      "head_diameter": 32,
+      "breakout_in_shear": false,
+      "base_thickness": 15.6
+    }
+  },
+  "flexure": {
+    "tension_flange_holes": false
+  },
+  "etabs": {
+    "forces": "../../../../etabs/pruebas/Element Forces - Columnas - Ultimas.xlsx",
+    "combinations": "../../../../etabs/pruebas/Combinaciones.xlsx",
+    "unique_names": [
+      "1015"
+    ]
+  }
+}

@@ -1,24 +1,60 @@
 {
-  "classification": {"member_role": "purlin", "seismic_level": "nsrs", "system": "GRAVITY"},
-  "design": {"family": "C", "options": 3},
+  "classification": {
+    "member_role": "purlin",
+    "seismic_level": "nsrs",
+    "system": "GRAVITY"
+  },
+  "design": {
+    "family": "C",
+    "options": 3
+  },
   "material": "ASTM A36",
-  "flexure": {"tension_flange_holes": false, "Cb": 1.14},
+  "flexure": {
+    "tension_flange_holes": false,
+    "Cb": 1.14
+  },
   "lengths": {
-    "ultimate": {"Lx_3": 6000, "Ly_2": 1500, "Lz_1": 1500},
-    "construction": {"Lx_3": 6000, "Ly_2": 6000, "Lz_1": 6000}
+    "ultimate": {
+      "Lx_3": 6000,
+      "Ly_2": 1500,
+      "Lz_1": 1500
+    },
+    "construction": {
+      "Lx_3": 6000,
+      "Ly_2": 6000,
+      "Lz_1": 6000
+    }
   },
   "serviceability": {
     "actual_span": 6000,
     "effective_span": 6000,
     "reference_section": "C10X15.3",
-    "deflections": {"live_short": 12.0, "dead_short": 8.0, "total_long": 22.0},
-    "limit_divisors": {"live_short": 240, "dead_short": 180, "total_long": 180}
+    "deflections": {
+      "live_short": 12.0,
+      "dead_short": 8.0,
+      "total_long": 22.0
+    },
+    "limit_divisors": {
+      "live_short": 240,
+      "dead_short": 180,
+      "total_long": 180
+    }
   },
-  "quantities": {"fabricated_length": 6000},
-  "cost": {"currency": "COP", "steel_per_kg": 6500, "surface_treatment_per_m2": 9000, "anticorrosive_per_m2": 18000, "finish_per_m2": 14000},
-  "cases": [
-    {"name": "Combinación 1 — 1.2D + 1.6Lr", "Mx_3": 45, "Vy_2": 30},
-    {"name": "Combinación 2 — 0.9D + 1.0W (succión)", "Mx_3": -25, "Vy_2": 17},
-    {"name": "Construcción — montaje sin tensores", "condition": "construction", "Mx_3": 8, "Vy_2": 5}
-  ]
+  "quantities": {
+    "fabricated_length": 6000
+  },
+  "cost": {
+    "currency": "COP",
+    "steel_per_kg": 6500,
+    "surface_treatment_per_m2": 9000,
+    "anticorrosive_per_m2": 18000,
+    "finish_per_m2": 14000
+  },
+  "etabs": {
+    "forces": "../../../etabs/Element Forces - Vigas - Ultimas.xlsx",
+    "combinations": "../../../etabs/Combinaciones.xlsx",
+    "unique_names": [
+      "1023"
+    ]
+  }
 }

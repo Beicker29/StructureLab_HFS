@@ -1,13 +1,20 @@
 # Formato de entrada: solicitaciones desde ETABS
 
-Una plantilla es una entrada normal, de verificación o de diseño ([acero.md](acero.md)), sin `cases` y con el bloque
-`etabs`. Las combinaciones salen de las tablas que ETABS exporta a Excel. Ejemplos: los Excel están en
-[examples/etabs/vigas/](../../examples/etabs/vigas/LEEME.md) y las plantillas, en
-`examples/aisc_360_22/acero/W_IPE_HEA_HEB/` (`viga_etabs.json`, `diseno_viga_etabs.json`).
+**Toda solicitación sale de las tablas que ETABS exporta a Excel** (decisión del usuario, 2026-12-03): la plantilla es la
+única entrada JSON, de verificación o de diseño. Describe el miembro ([acero.md](acero.md), [compuestos.md](compuestos.md)) y
+lleva el bloque `etabs`; no admite `cases`, `name`, `P`, `Mx_3`, `My_2`, `Vy_2`, `Vx_3`, `condition` ni `fire` (error
+`ETABS_TEMPLATE_INVALID`), y una entrada sin `etabs` se rechaza (`ETABS_TEMPLATE_REQUIRED`). Las deflexiones
+(`serviceability`) y las fuerzas de los anclajes (`composite.anchor`) siguen siendo datos del analista.
+
+**Archivos de un proyecto.** Las solicitaciones de todos los miembros del proyecto van en 7 Excel (indicación del usuario,
+2026-12-03): las tablas de fuerzas de vigas, columnas y diagonales, cada una de últimas y de servicio, y un solo
+`Combinaciones.xlsx`. Cada plantilla dice de cuál saca las suyas (`forces`), con qué combinaciones (`combinations`) y de qué
+elementos (`unique_names`). Ejemplo: [examples/etabs/](../../examples/etabs/LEEME.md), donde la viga 351 es de un modelo real
+y los demás elementos son sintéticos (las fuerzas de los ejemplos con el formato de ETABS, `Story` = `Sintético`).
 
 ```json
 {
-  "classification": {"member_role": "beam", "seismic_level": "none", "system": "GRAVITY"},
+  "classification": {"member_role": "beam", "seismic_level": "nsrs", "system": "GRAVITY"},
   "section_name": "W6X8_5",
   "material": "ASTM A36",
   "flexure": {"tension_flange_holes": false, "Cb": 1.0},
@@ -15,8 +22,8 @@ Una plantilla es una entrada normal, de verificación o de diseño ([acero.md](a
   "tension": {"An_Ag": 1.0, "U": 1.0},
   "quantities": {"fabricated_length": 2580},
   "etabs": {
-    "forces": "../../../etabs/vigas/Element Forces - Ultimas.xlsx",
-    "combinations": "../../../etabs/vigas/Combinaciones.xlsx",
+    "forces": "../../../etabs/Element Forces - Vigas - Ultimas.xlsx",
+    "combinations": "../../../etabs/Combinaciones.xlsx",
     "unique_names": ["351"]
   }
 }
@@ -76,13 +83,31 @@ importan las tildes ni las mayúsculas.
 | `Combinacion` | Nombre exacto del Output Case de la tabla. No puede repetirse. |
 | `Tipo` | `Última` o `Servicio`. Hoy solo entran las últimas. |
 | `Usar` | `Sí` o `No`. Solo entran las filas con `Sí`. |
+| `Condicion` | Obligatoria en las últimas: `Última`, `Sobrerresistencia` (combinación con la carga sísmica con sobrerresistencia de AISC 341-22), `Construcción` o `Incendio`. En las de servicio se deja vacía. |
+| `T acero (°C)`, `T concreto (°C)`, `T barras (°C)` | Opcionales: temperaturas uniformes de una combinación de `Incendio` (Apéndice 4, 4.2.4d), del análisis térmico del usuario. Cada material presente es obligatorio ([detalle](../appendix-4.md)); otra condición con temperaturas es un error. |
 
-- **Error:** una combinación Última con `Usar = Sí` que no está en la tabla.
+Cada condición se revisa así:
+
+- **Última:** todos los capítulos y AISC 341-22.
+- **Sobrerresistencia:** igual que una última, en su propia sección de la memoria («Condiciones últimas con sobrerresistencia»).
+  Las revisiones que la exigen (D1.4a de AISC 341-22) se incorporan por la hoja de ruta.
+- **Construcción:** acero solo, flexión y cortante (I3.1b). Si la fila trae P, no se usa y se advierte.
+- **Incendio:** Apéndice 4, 4.2.4d, con las temperaturas de la fila. `composite.fire` de un muro se revisa solo en estas.
+
+**Temperaturas por capas.** Los perfiles de temperatura del concreto (muros y vigas de acoplamiento) y de alma y alas (muros
+en C) van en la hoja opcional `Temperaturas por capas`: `Combinacion`, `Perfil` (`concreto`, `alma` o `alas`), `Espesor (mm)` y
+`T (°C)`, una capa por fila, desde la placa hacia la mitad del espesor y en ese orden. Una capa de una combinación que no es de
+`Incendio` con `Usar = Sí` es un error.
+
+- **Combinaciones de otros miembros:** como el Excel sirve a todo el proyecto, una combinación Última con `Usar = Sí` sin filas
+  de los Unique Name declarados se omite, y una advertencia dice cuántas son. Es un error si unos elementos declarados la
+  tienen y otros no, o si ninguna combinación elegida tiene filas de ellos.
+- **Error:** una combinación Última con `Condicion` vacía o desconocida.
 - **Advertencia:** las combinaciones de la tabla que no entran se nombran y quedan fuera.
 
 ## Verificación, diseño y memoria
 
-- **Verificación:** cada case (estación, combinación y elemento) se revisa con todos los capítulos.
+- **Verificación:** cada case (estación, combinación y elemento) se revisa con todos los capítulos de su condición.
 - **Diseño:** cada opción tiene que cumplir todas las estaciones de todas las combinaciones de todos los elementos. La
   búsqueda descarta un candidato en el primer case que no cumple, empezando por los de mayor demanda.
 - **Memoria:** es la unión de las memorias de cada Unique Name declarado, una tras otra en el mismo archivo y en el orden

@@ -45,7 +45,6 @@ GUIDE_KINDS = {
     "diagram_rect",
     "diagram_round",
     "diagram_encased",
-    "second_order",
     "tension_control",
     "box_compression",
     "box_flexure",

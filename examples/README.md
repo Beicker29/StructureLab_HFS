@@ -3,6 +3,12 @@
 Entradas válidas y documentadas, versionadas en Git. Cada carpeta tiene un `LEEME.md` con sus ejemplos y sus comandos;
 los campos de entrada y de salida están, una sola vez, en [docs/formatos/](../docs/formatos/).
 
+Todas las solicitaciones salen de tablas de ETABS: cada ejemplo es una plantilla con el bloque `etabs`
+([formato](../docs/formatos/etabs.md)). Los Excel son los 7 de un proyecto, en `etabs/`: fuerzas de vigas, columnas y
+diagonales (últimas y servicio) y combinaciones. Cada plantilla apunta al archivo de fuerzas de su tipo de miembro y a sus
+Unique Name. Salvo la viga 351, de un modelo real, las filas son **sintéticas**: las fuerzas de los ejemplos con el formato
+de ETABS ([detalle](etabs/LEEME.md)).
+
 Dos copias de cada ejemplo:
 
 - **Para iterar**: los archivos de cada carpeta. Se pueden cambiar libremente para probar perfiles, cargas o datos: ninguna
@@ -26,11 +32,11 @@ examples/
 │   │   └── macizos/         barra rectangular definida en la entrada; sin hoja en el catálogo
 │   └── compuestos/
 │       ├── rellenos/        PTE y cajones rellenos: con barras, alta resistencia, método 2, factor de forma
-│       ├── embebidos/       W embebido, anclaje (I8.3) y segundo orden (Apéndice 8.1)
+│       ├── embebidos/       W embebido y anclaje (I8.3)
 │       ├── vigas/           viga compuesta con conectores, construcción e incendio
 │       └── muros/           muro de placas, muro en C y viga de acoplamiento (Guía 38)
-└── etabs/                   Excel exportados de ETABS que leen las plantillas (*_etabs.json)
-    └── vigas/               Element Forces - Beams y Combinaciones
+└── etabs/                   los 7 Excel de ETABS del proyecto (vigas, columnas y diagonales, últimas y servicio;
+                             combinaciones), con su pruebas/
 ```
 
 Las salidas van a `results/`, con la misma estructura de carpetas y una carpeta con el nombre de cada ejemplo:
@@ -52,7 +58,7 @@ activa solo al abrir una terminal).
 | `aisc_360_22/compuestos/embebidos` | [LEEME.md](aisc_360_22/compuestos/embebidos/LEEME.md) |
 | `aisc_360_22/compuestos/vigas` | [LEEME.md](aisc_360_22/compuestos/vigas/LEEME.md) |
 | `aisc_360_22/compuestos/muros` | [LEEME.md](aisc_360_22/compuestos/muros/LEEME.md) |
-| `etabs/vigas` | [LEEME.md](etabs/vigas/LEEME.md) |
+| `etabs` | [LEEME.md](etabs/LEEME.md) |
 
 Todos los ejemplos (sin `pruebas/`):
 

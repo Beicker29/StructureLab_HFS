@@ -1,6 +1,13 @@
 {
-  "classification": {"member_role": "brace", "seismic_level": "ordinary", "system": "OCBF", "brace_configuration": "X"},
-  "quantities": {"fabricated_length": 4000},
+  "classification": {
+    "member_role": "brace",
+    "seismic_level": "ordinary",
+    "system": "OCBF",
+    "brace_configuration": "X"
+  },
+  "quantities": {
+    "fabricated_length": 4000
+  },
   "section_name": "C15X50",
   "material": "ASTM A572 Gr 50",
   "lengths": {
@@ -36,38 +43,11 @@
   "flexure": {
     "tension_flange_holes": false
   },
-  "cases": [
-    {
-      "name": "Combinación 1 — compresión",
-      "P": -300
-    },
-    {
-      "name": "Combinación 2 — tracción",
-      "P": 1500
-    },
-    {
-      "name": "Combinación 3 — flexión x",
-      "Mx_3": 150
-    },
-    {
-      "name": "Combinación 4 — flexión y",
-      "My_2": 15
-    },
-    {
-      "name": "Construcción — montaje",
-      "condition": "construction",
-      "Mx_3": 100,
-      "Vy_2": 130
-    },
-    {
-      "name": "Incendio a 500 °C",
-      "condition": "fire",
-      "fire": {
-        "steel_temperature": 500
-      },
-      "P": -100,
-      "Mx_3": 50,
-      "Vy_2": 50
-    }
-  ]
+  "etabs": {
+    "forces": "../../../../etabs/pruebas/Element Forces - Diagonales - Ultimas.xlsx",
+    "combinations": "../../../../etabs/pruebas/Combinaciones.xlsx",
+    "unique_names": [
+      "1006"
+    ]
+  }
 }

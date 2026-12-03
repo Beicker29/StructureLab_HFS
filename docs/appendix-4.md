@@ -5,20 +5,21 @@ los factores de resistencia de temperatura ambiente (4.1.2).
 
 ## Entrada
 
-Un case con `"condition": "fire"` lleva `fire`, con las temperaturas en °C del análisis térmico del usuario (4.2.2). Cada material lleva la suya, siempre
-(DA4-9), de 20 a menos de 1200 °C:
+Una combinación con `Condicion` = `Incendio` en el Excel de combinaciones de ETABS ([formato](formatos/etabs.md)) lleva las
+temperaturas en °C del análisis térmico del usuario (4.2.2), que el importador pone en el campo `fire` del case. Cada material
+lleva la suya, siempre (DA4-9), de 20 a menos de 1200 °C:
 
-| Campo | Uso |
-| --- | --- |
-| `steel_temperature` | Acero, uniforme; ala inferior en vigas. Obligatorio en todo miembro |
-| `concrete_temperature` | Concreto, uniforme. Obligatorio en rellenos, embebidos y vigas compuestas; en muros y vigas de acople, esta o su perfil |
-| `concrete_layers` | Perfil de muros planos y vigas de acople, de la placa al centro: `thickness`, `T`; suma medio espesor de concreto, con ±1 mm |
-| `web_layers`, `flange_layers` | Perfiles de un muro en C, uno para el alma y otro para las alas |
-| `bar_temperature` | Barras longitudinales. Obligatorio en rellenos con barras y en embebidos |
+| Campo del case | Columna u hoja del Excel | Uso |
+| --- | --- | --- |
+| `steel_temperature` | `T acero (°C)` | Acero, uniforme; ala inferior en vigas. Obligatorio en todo miembro |
+| `concrete_temperature` | `T concreto (°C)` | Concreto, uniforme. Obligatorio en rellenos, embebidos y vigas compuestas; en muros y vigas de acople, esta o su perfil |
+| `concrete_layers` | `Temperaturas por capas`, perfil `concreto` | Perfil de muros planos y vigas de acople, de la placa al centro: `thickness`, `T`; suma medio espesor de concreto, con ±1 mm |
+| `web_layers`, `flange_layers` | `Temperaturas por capas`, perfiles `alma` y `alas` | Perfiles de un muro en C, uno para el alma y otro para las alas |
+| `bar_temperature` | `T barras (°C)` | Barras longitudinales. Obligatorio en rellenos con barras y en embebidos |
 
 En la viga compuesta por A-4-20 la temperatura del concreto se exige y se reporta, pero no entra en el cálculo.
 
-Los cases de incendio van en el mismo JSON del miembro, junto con los de otras condiciones, y salen en su única memoria. Las solicitaciones son del usuario, con la combinación A-4-1 (4.1.4). `composite.fire` queda solo para las revisiones opcionales de la Guía 38
+Las combinaciones de incendio van en las mismas tablas de ETABS del miembro, junto con las de otras condiciones, y salen en su única memoria. Las solicitaciones son del análisis del usuario, con la combinación A-4-1 (4.1.4). `composite.fire` queda solo para las revisiones opcionales de la Guía 38
 en muros: `required_rating_hours` (Ec. 6-5) y `vent` (6.3.5). No son norma y no dan la resistencia.
 
 ## Alcance

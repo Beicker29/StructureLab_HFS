@@ -3,12 +3,13 @@
 Motor de cálculo de la **resistencia de miembros de acero** según ANSI/AISC 360-22,
 solo LRFD: capítulos D (tracción), E (compresión), F (flexión), G (cortante), H
 (interacción de fuerza axial y flexión) e I (miembros compuestos: PTE rellenos, W embebidos, vigas,
-muros de placas y anclajes de componentes), con los Apéndices 2, 4 (incendio, método simple) y 8.1
+muros de placas y anclajes de componentes), con los Apéndices 2 y 4 (incendio, método simple)
 (`a360-22w.pdf` y erratas de enero 2025 y septiembre 2026, copias locales en `references/` que no se versionan). Perfiles del catálogo
 `src/structurelab_hfs/data/sections.xlsx` (base AISC v16 métrica + PTE) o barras macizas definidas en
 la entrada.
 
-El resultado es estructurado y en memoria: familia, clasificación B4.1a,
+Todas las solicitaciones salen de las tablas que ETABS exporta a Excel: la entrada es una plantilla con el miembro y las
+rutas de esas tablas ([formato](docs/formatos/etabs.md)). El resultado es estructurado y en memoria: familia, clasificación B4.1a,
 disposiciones aplicadas, cada modo de pandeo con sus variables y ecuaciones,
 resistencia nominal gobernante, resistencia de diseño LRFD (φPn), obligaciones
 normativas y limitaciones. Está pensado para que una futura aplicación web llame
@@ -30,12 +31,12 @@ documento de su capítulo. Todas las salidas incluyen el resultado en JSON y la 
 | --- | --- | --- |
 | Perfiles laminados (W, canal, PTE, ángulos simples y dobles) y barras macizas | Tracción (D), compresión (E), flexión (F), cortante (G) e interacción (H1, H2 en ángulos simples, H4); construcción e incendio (Apéndice 4) | [acero](docs/formatos/acero.md) |
 | I armadas soldadas | F4 y F5, cortante con rigidizadores transversales (G2.2, G2.3, G2.4) | [acero](docs/formatos/acero.md) |
-| Compuestos rellenos y embebidos | I2 a I5, barras internas, Apéndice 2, anclajes (I8.3), segundo orden (Apéndice 8.1) e incendio | [compuestos](docs/formatos/compuestos.md) |
+| Compuestos rellenos y embebidos | I2 a I5, barras internas, Apéndice 2, anclajes (I8.3) e incendio | [compuestos](docs/formatos/compuestos.md) |
 | Vigas compuestas | Flexión positiva y negativa, cortante, conectores, construcción, deflexiones e incendio | [compuestos](docs/formatos/compuestos.md) |
 | Muros de placas, muros en C y vigas de acoplamiento | I2.3, I3.5, I4 e I5(c); Guía 38 para los muros en C y las vigas de acoplamiento | [compuestos](docs/formatos/compuestos.md) |
 | Diseño de perfiles del catálogo (hojas W_IPE_HEA_HEB, C, L y 2L; PTE cuando tengan PB) | Las N opciones más baratas que cumplen, primero las usualmente disponibles, con una memoria cada una | [diseño](docs/formatos/acero.md#diseño) |
 | Peso, área superficial y costo | En toda memoria (capítulo 12 y primera hoja), con `quantities` y `cost`; no es norma | [costo](docs/formatos/acero.md#peso-área-superficial-y-costo) |
-| Solicitaciones desde ETABS | Plantillas que toman todas las estaciones de las combinaciones elegidas de la tabla Element Forces, para verificar o diseñar; una memoria por Unique Name | [ETABS](docs/formatos/etabs.md) |
+| Solicitaciones desde ETABS | La única entrada: plantillas que toman todas las estaciones de las combinaciones elegidas de la tabla Element Forces, con su condición (última, sobrerresistencia, construcción o incendio, con sus temperaturas), para verificar o diseñar; una memoria por Unique Name | [ETABS](docs/formatos/etabs.md) |
 | Clasificación y AISC 341-22, etapa 1 | Tipo, nivel sísmico y sistema, obligatoria; relaciones ancho-espesor de ductilidad alta y moderada (D1.1) y esbeltez de riostras, obligatorias | [clasificación](docs/formatos/acero.md#clasificación-del-miembro), [AISC 341](docs/aisc-341.md) |
 
 ## Instalación

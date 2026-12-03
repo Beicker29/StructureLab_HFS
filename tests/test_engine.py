@@ -95,26 +95,6 @@ def test_cb_amplification_without_lengths_is_reported_and_not_assumed(engine):
     assert engine.run(case).check("flexure_x_3").status == Status.INCOMPLETE
 
 
-def test_second_order_on_a_member_of_another_family_is_incomplete(engine):
-    second_order = {
-        "axis": "x_3",
-        "Mnt": 1.5,
-        "Mlt": 1,
-        "Pnt": -40,
-        "Plt": -10,
-        "M1_M2": -0.5,
-        "Pstory": 20000,
-        "Pmf": 8000,
-        "H": 500,
-        "L": 2000,
-        "drift": 10,
-    }
-    case = SteelCase(section_name="W14X90", material={"Fy": 345}, tau_b=0.8, lengths={"Lx_3": 2000, "Ly_2": 2000, "Lz_1": 2000},
-                     composite={"kind": "filled", "concrete": {"fc": 35, "wc": 2320, "lightweight": False}, "second_order": second_order})
-    result = engine.run(case)
-    assert result.status == Status.INCOMPLETE and result.check("axial").capacity is None
-
-
 def test_governing_is_the_check_with_the_largest_ratio(engine):
     data = {**CLASSIFICATION, "section_name": "W14X90", "material": "ASTM A572 Gr 50",
             "lengths": {"Lx_3": 4000, "Ly_2": 4000, "Lz_1": 4000},

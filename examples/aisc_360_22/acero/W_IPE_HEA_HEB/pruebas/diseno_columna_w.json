@@ -1,20 +1,49 @@
 {
-  "classification": {"member_role": "column", "seismic_level": "intermediate", "system": "IMF"},
-  "design": {"family": "W_IPE_HEA_HEB", "options": 3},
-  "material": "ASTM A572 Gr 50",
-  "flexure": {"tension_flange_holes": false, "Cb": 1.0},
-  "lengths": {
-    "ultimate": {"Lx_3": 4000, "Ly_2": 4000, "Lz_1": 4000},
-    "construction": {"Lx_3": 4000, "Ly_2": 4000, "Lz_1": 4000}
+  "classification": {
+    "member_role": "column",
+    "seismic_level": "intermediate",
+    "system": "IMF"
   },
-  "tension": {"An_Ag": 0.85, "U": 0.9},
-  "quantities": {"fabricated_length": 4000},
-  "cost": {"currency": "COP", "steel_per_kg": 6500, "surface_treatment_per_m2": 9000, "anticorrosive_per_m2": 18000, "finish_per_m2": 14000},
-  "cases": [
-    {"name": "Combinación 1 — compresión con flexión biaxial", "P": -1800, "Mx_3": 120, "My_2": 30, "Vy_2": 60},
-    {"name": "Combinación 2 — compresión", "P": -2200},
-    {"name": "Combinación 3 — 0.9D − E: tracción con flexión", "P": 600, "Mx_3": 90, "Vy_2": 45},
-    {"name": "Construcción — montaje", "condition": "construction", "Mx_3": 40, "Vy_2": 20},
-    {"name": "Incendio a 500 °C — A-4-1", "condition": "fire", "fire": {"steel_temperature": 500}, "P": -900, "Mx_3": 40}
-  ]
+  "design": {
+    "family": "W_IPE_HEA_HEB",
+    "options": 3
+  },
+  "material": "ASTM A572 Gr 50",
+  "flexure": {
+    "tension_flange_holes": false,
+    "Cb": 1.0
+  },
+  "lengths": {
+    "ultimate": {
+      "Lx_3": 4000,
+      "Ly_2": 4000,
+      "Lz_1": 4000
+    },
+    "construction": {
+      "Lx_3": 4000,
+      "Ly_2": 4000,
+      "Lz_1": 4000
+    }
+  },
+  "tension": {
+    "An_Ag": 0.85,
+    "U": 0.9
+  },
+  "quantities": {
+    "fabricated_length": 4000
+  },
+  "cost": {
+    "currency": "COP",
+    "steel_per_kg": 6500,
+    "surface_treatment_per_m2": 9000,
+    "anticorrosive_per_m2": 18000,
+    "finish_per_m2": 14000
+  },
+  "etabs": {
+    "forces": "../../../../etabs/pruebas/Element Forces - Columnas - Ultimas.xlsx",
+    "combinations": "../../../../etabs/pruebas/Combinaciones.xlsx",
+    "unique_names": [
+      "1028"
+    ]
+  }
 }

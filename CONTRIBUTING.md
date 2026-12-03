@@ -29,9 +29,9 @@ La CI (`.github/workflows/ci.yml`) ejecuta lo mismo en Windows y Ubuntu con Pyth
 | `tests/test_engine.py` | Obligaciones independientes; frontera PASS/FAIL; INCOMPLETE ante dominios bloqueados; barra maciza a mano |
 | `tests/test_inputs.py` | Rechazo de entradas inválidas o incompletas |
 | `tests/test_catalog.py` | Importación del Excel: familias, unidades, relaciones B4 |
-| `tests/test_interfaces.py` | CLI (sin resultado en consola, los tres archivos por defecto, `--output`, errores), lotes y ejemplos congelados |
+| `tests/test_interfaces.py` | CLI (solo plantillas de ETABS, sin resultado en consola, los tres archivos por defecto, `--output`, errores), lotes y ejemplos congelados |
 | `tests/test_design.py` | Peso, área y costo contra cuentas a mano con W y PB leídos del Excel; diseño: opciones más baratas (contraste por fuerza bruta), prioridad de los disponibles, An/Ag y deflexiones escaladas por Ix, errores y CLI; clasificación obligatoria y coherente |
-| `tests/test_etabs.py` | Plantillas de ETABS: un case por estación, combinación y elemento contra el Excel leído sin el importador; combinaciones, unidades, elementos y longitudes; verificación y diseño; una memoria por Unique Name |
+| `tests/test_etabs.py` | Plantillas de ETABS: un case por estación, combinación y elemento contra el Excel leído sin el importador; combinaciones con su condición, temperaturas y capas; plantillas sin cargas propias; sobrerresistencia como última; unidades, elementos y longitudes; verificación y diseño; una memoria por Unique Name |
 | `tests/test_seismic.py` | AISC 341-22: límites de las Tablas D1.1a y D1.1b, esbeltez de riostras y excepción de enlaces contra el oráculo independiente; riostras en K, nivel `nsrs`, campos de la clasificación y memoria |
 | `tests/test_seismic_design_manual.py` | AISC 341-22 contra el *Seismic Design Manual*, 4.ª ed.: ejemplos 4.3.2, 5.2.1, 5.3.1 y 5.4.2 (fórmulas y motor) |
 | `tests/test_reporting.py` | Memoria de cálculo: contenido trazable al resultado, caso bloqueado sin resistencia, PDF y CLI (rutas de `results/`) |
@@ -61,8 +61,9 @@ razón normativa documentada, nunca para que pase el software.
 
 ## Ejemplos congelados
 
-Cada carpeta de `examples/<norma>/acero/<hoja de sections.xlsx>/` (o `armados/`, `macizos/`) y de `examples/<norma>/compuestos/<tipología>/` tiene una copia congelada de sus ejemplos en `pruebas/`.
-Las pruebas y la CI leen solo esa copia, a través de `tests/frozen_examples.py` (`frozen("w_shape.json")`,
+Cada carpeta de `examples/<norma>/acero/<hoja de sections.xlsx>/` (o `armados/`, `macizos/`) y de `examples/<norma>/compuestos/<tipología>/` tiene una copia congelada de sus ejemplos en `pruebas/`,
+y las plantillas congeladas leen los Excel del proyecto congelados en `examples/etabs/pruebas/`. Las pruebas y la CI leen solo esa copia, a través de
+`tests/frozen_examples.py` (`frozen("w_shape.json")`, `frozen_payload("w_shape.json")` con sus cases leídos de los Excel,
 `frozen_all()`). Los ejemplos junto a `pruebas/` son del usuario, que los cambia para iterar, y ninguna prueba los lee.
 
 - La copia congelada solo cambia con un cambio de cálculo o de formato que lo justifique, y en el mismo cambio que la

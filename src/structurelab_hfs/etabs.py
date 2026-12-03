@@ -6,7 +6,9 @@ elements that make up the member. The analyst guarantees that those elements can
 exactly the same characteristics (shape, material, lengths, bracing): the table cannot show it, only their lengths are
 compared, and a difference is a warning (user's decision of 2026-12-02). Every row of every listed combination of
 every listed element is a case: all the stations, and Max and Min as two states (user's decision of
-2026-12-02). The ETABS axes and signs are those of the
+2026-12-02). The combinations workbook gives the condition of each combination (ultimate, overstrength, construction or
+fire) and the temperatures of the fire ones: every load of the repository comes from ETABS (user's decision of
+2026-12-03), so a template carries no forces, condition or fire of its own. The ETABS axes and signs are those of the
 program (docs/axes.md): P, V2 -> Vy_2, V3 -> Vx_3, M2 -> My_2, M3 -> Mx_3. T is not used (H3 is not programmed): a
 warning says how many rows have it. The service table is not used yet. Unless the template declares flexure.Cb, each
 case gets the Cb of F1-1 of its unbraced segment (domain/flexure.segment_cb).
@@ -26,6 +28,12 @@ UNITS = {"Station": "m", "P": "kN", "V2": "kN", "V3": "kN", "T": "kN-m", "M2": "
 FORCES = (("P", "P"), ("V2", "Vy_2"), ("V3", "Vx_3"), ("M2", "My_2"), ("M3", "Mx_3"))
 TORSION_TOLERANCE = 1e-9
 LENGTH_TOLERANCE = 0.01      # elements of one member: their last stations within 1 %
+CONDITIONS = {"ultima": "ultimate", "sobrerresistencia": "overstrength", "construccion": "construction", "incendio": "fire"}
+TEMPERATURES = {"t acero (c)": "steel_temperature", "t concreto (c)": "concrete_temperature", "t barras (c)": "bar_temperature"}
+LAYERS_SHEET = "Temperaturas por capas"
+PROFILES = {"concreto": "concrete_layers", "alma": "web_layers", "alas": "flange_layers"}
+# A template carries the member; the load cases (forces, condition, temperatures) come only from the ETABS workbooks.
+LOAD_FIELDS = ("cases", "name", "P", "Mx_3", "My_2", "Vy_2", "Vx_3", "condition", "fire")
 
 
 def _plain(text) -> str:
@@ -40,37 +48,82 @@ def _workbook(path: Path):
     return openpyxl.load_workbook(path, read_only=True, data_only=True)
 
 
-def _combinations(path: Path) -> set[str]:
-    """The ultimate combinations with Usar = Sí of the sheet Combinaciones (Combinacion, Tipo, Usar)."""
+def _combinations(path: Path) -> dict[str, dict]:
+    """The ultimate combinations with Usar = Sí of the sheet Combinaciones, with the condition of each one and, in fire, its
+    temperatures (columns T acero, T concreto, T barras and the sheet Temperaturas por capas)."""
     book = _workbook(path)
     if "Combinaciones" not in book.sheetnames:
         raise ValidationError("El Excel de combinaciones debe tener la hoja Combinaciones.", code="ETABS_COMBINATIONS_INVALID")
     rows = list(book["Combinaciones"].iter_rows(values_only=True))
     headers = [_plain(h) for h in rows[0]] if rows else []
-    missing = [name for name in ("combinacion", "tipo", "usar") if name not in headers]
+    missing = [name for name in ("combinacion", "tipo", "usar", "condicion") if name not in headers]
     if missing:
-        raise ValidationError("Faltan columnas en el Excel de combinaciones (Combinacion, Tipo, Usar).",
+        raise ValidationError("Faltan columnas en el Excel de combinaciones (Combinacion, Tipo, Usar, Condicion).",
                               code="ETABS_COMBINATIONS_INVALID", details={"missing": missing})
-    name, kind, use = (headers.index(h) for h in ("combinacion", "tipo", "usar"))
-    chosen: set[str] = set()
+    column = {h: i for i, h in enumerate(headers) if h}
+    layers = _layers(book)
+    chosen: dict[str, dict] = {}
     seen: set[str] = set()
     for number, row in enumerate(rows[1:], start=2):
-        if row is None or row[name] is None or not str(row[name]).strip():
+        if row is None or row[column["combinacion"]] is None or not str(row[column["combinacion"]]).strip():
             continue
-        combination = str(row[name]).strip()
+        combination = str(row[column["combinacion"]]).strip()
         if combination in seen:
             raise ValidationError(f"La combinación {combination} se repite en el Excel de combinaciones.",
                                   code="ETABS_COMBINATIONS_INVALID", details={"row": number})
         seen.add(combination)
-        if _plain(row[kind]) not in ("ultima", "servicio") or _plain(row[use]) not in ("si", "no"):
+        kind, use = _plain(row[column["tipo"]]), _plain(row[column["usar"]])
+        if kind not in ("ultima", "servicio") or use not in ("si", "no"):
             raise ValidationError("Tipo debe ser Última o Servicio y Usar, Sí o No.", code="ETABS_COMBINATIONS_INVALID",
                                   details={"row": number, "combination": combination})
-        if _plain(row[kind]) == "ultima" and _plain(row[use]) == "si":
-            chosen.add(combination)
+        if kind != "ultima" or use != "si":
+            continue
+        condition = CONDITIONS.get(_plain(row[column["condicion"]]))
+        if condition is None:
+            raise ValidationError("Condicion de una combinación Última: Última, Sobrerresistencia, Construcción o Incendio.",
+                                  code="ETABS_COMBINATIONS_INVALID", details={"row": number, "combination": combination})
+        chosen[combination] = {"condition": condition}
+        fire = {key: float(row[column[h]]) for h, key in TEMPERATURES.items()
+                if h in column and row[column[h]] not in (None, "")}
+        fire |= layers.pop(combination, {})
+        if condition == "fire":
+            chosen[combination]["fire"] = fire
+        elif fire:
+            raise ValidationError("Solo una combinación con Condicion Incendio lleva temperaturas.",
+                                  code="ETABS_COMBINATIONS_INVALID", details={"row": number, "combination": combination})
     if not chosen:
         raise ValidationError("El Excel de combinaciones no tiene ninguna combinación Última con Usar = Sí.",
                               code="ETABS_COMBINATIONS_INVALID")
+    if layers:
+        raise ValidationError("Temperaturas por capas de combinaciones que no son Incendio con Usar = Sí.",
+                              code="ETABS_COMBINATIONS_INVALID", details={"combinations": sorted(layers)})
     return chosen
+
+
+def _layers(book) -> dict[str, dict]:
+    """Sheet Temperaturas por capas (Combinacion, Perfil, Espesor, T): the layers of each combination, in their order, from
+    the plate towards mid-thickness; Perfil is concreto, alma or alas."""
+    if LAYERS_SHEET not in book.sheetnames:
+        return {}
+    rows = list(book[LAYERS_SHEET].iter_rows(values_only=True))
+    headers = [_plain(h) for h in rows[0]] if rows else []
+    missing = [name for name in ("combinacion", "perfil", "espesor (mm)", "t (°c)") if _plain(name) not in headers]
+    if missing:
+        raise ValidationError(f"Faltan columnas en la hoja {LAYERS_SHEET} (Combinacion, Perfil, Espesor (mm), T (°C)).",
+                              code="ETABS_COMBINATIONS_INVALID", details={"missing": missing})
+    name, profile, thickness, temperature = (headers.index(_plain(h)) for h in
+                                             ("combinacion", "perfil", "espesor (mm)", "t (°c)"))
+    found: dict[str, dict] = {}
+    for number, row in enumerate(rows[1:], start=2):
+        if row is None or row[name] is None or not str(row[name]).strip():
+            continue
+        key = PROFILES.get(_plain(row[profile]))
+        if key is None or row[thickness] is None or row[temperature] is None:
+            raise ValidationError(f"Fila incompleta en la hoja {LAYERS_SHEET}: Perfil es concreto, alma o alas.",
+                                  code="ETABS_COMBINATIONS_INVALID", details={"row": number})
+        found.setdefault(str(row[name]).strip(), {}).setdefault(key, []).append(
+            {"thickness": float(row[thickness]), "T": float(row[temperature])})
+    return found
 
 
 def _force_rows(path: Path, unique_names: list[str]) -> list[dict]:
@@ -97,13 +150,36 @@ def _force_rows(path: Path, unique_names: list[str]) -> list[dict]:
     return rows
 
 
+def _combinations_of_the_elements(combinations: dict[str, dict], rows: list[dict], unique_names: list[str],
+                                  warnings: list[str]) -> dict[str, dict]:
+    """The chosen combinations that the declared elements have. One workbook serves the whole project, so a combination of
+    other members is skipped with a warning (user's decision of 2026-12-03); one that only some elements have is an error."""
+    in_table = {str(r["Output Case"]).strip() for r in rows}
+    per_element = {n: {str(r["Output Case"]).strip() for r in rows if str(r["Unique Name"]) == n} for n in unique_names}
+    partial = sorted(c for c in set(combinations) & in_table if any(c not in found for found in per_element.values()))
+    if partial:
+        raise ValidationError("Combinaciones con Usar = Sí que unos Unique Name declarados tienen y otros no.",
+                              code="ETABS_COMBINATION_MISSING", details={"combinations": partial})
+    absent = set(combinations) - in_table
+    if absent:
+        warnings.append(f"{len(absent)} combinaciones con Usar = Sí no tienen filas de los Unique Name declarados "
+                        "en la tabla de ETABS: se omiten.")
+    found = {k: v for k, v in combinations.items() if k in in_table}
+    if not found:
+        raise ValidationError("Ninguna combinación Última con Usar = Sí tiene filas de los Unique Name declarados.",
+                              code="ETABS_COMBINATION_MISSING", details={"unique_names": unique_names})
+    return found
+
+
 def expand_template(template: dict, folder: Path) -> tuple[dict, dict[str, str], list[str]]:
     """The input with its cases from ETABS, the element (Unique Name) of each case, and the import warnings."""
     etabs = template.get("etabs")
     if not isinstance(etabs, dict) or not {"forces", "combinations", "unique_names"} <= set(etabs):
         raise ValidationError("etabs lleva forces, combinations y unique_names.", code="ETABS_TEMPLATE_INVALID")
-    if "cases" in template:
-        raise ValidationError("Una plantilla de ETABS no lleva cases: salen del Excel.", code="ETABS_TEMPLATE_INVALID")
+    loads = [k for k in LOAD_FIELDS if k in template]
+    if loads:
+        raise ValidationError("Una plantilla de ETABS no lleva cases, fuerzas, condition ni fire: salen de los Excel.",
+                              code="ETABS_TEMPLATE_INVALID", details={"fields": loads})
     unique_names = [str(n) for n in etabs["unique_names"]]
     if not unique_names or len(set(unique_names)) != len(unique_names):
         raise ValidationError("etabs.unique_names: lista de Unique Name sin repetir.", code="ETABS_TEMPLATE_INVALID")
@@ -113,22 +189,19 @@ def expand_template(template: dict, folder: Path) -> tuple[dict, dict[str, str],
     if absent:
         raise ValidationError("Unique Name sin fuerzas en la tabla de ETABS.", code="ETABS_ELEMENT_MISSING",
                               details={"unique_names": absent})
+    warnings: list[str] = []
+    combinations = _combinations_of_the_elements(combinations, rows, unique_names, warnings)
     in_table = {str(r["Output Case"]).strip() for r in rows}
-    unknown = sorted(combinations - in_table)
-    if unknown:
-        raise ValidationError("Combinaciones con Usar = Sí que no están en la tabla de ETABS.", code="ETABS_COMBINATION_MISSING",
-                              details={"combinations": unknown})
-    warnings = []
     lengths = {n: max(float(r["Station"]) for r in rows if str(r["Unique Name"]) == n) for n in unique_names}
     if max(lengths.values()) - min(lengths.values()) > LENGTH_TOLERANCE * max(lengths.values()):
         warnings.append("Los Unique Name declarados no tienen la misma longitud en ETABS (última estación: "
                         + ", ".join(f"{n} = {v:.3f} m" for n, v in lengths.items())
                         + "); el analista garantiza que se unifican en un mismo perfil con características iguales.")
-    ignored = sorted(in_table - combinations)
+    ignored = sorted(in_table - set(combinations))
     if ignored:
         warnings.append(f"Combinaciones de ETABS ignoradas (no están con Tipo Última y Usar Sí): {', '.join(ignored)}.")
     cases, element_of = [], {}
-    torsion, largest_torque = 0, 0.0
+    torsion, largest_torque, construction_axial = 0, 0.0, 0
     for row in rows:
         combination = str(row["Output Case"]).strip()
         if combination not in combinations:
@@ -139,13 +212,20 @@ def expand_template(template: dict, folder: Path) -> tuple[dict, dict[str, str],
         if name in element_of:
             raise ValidationError(f"Fila repetida en la tabla de ETABS: {name}.", code="ETABS_TABLE_INVALID")
         element_of[name] = str(row["Unique Name"])
-        cases.append({"name": name, **{key: float(row[column] or 0.0) for column, key in FORCES}})
+        case = {"name": name, **{key: float(row[column] or 0.0) for column, key in FORCES}} | combinations[combination]
+        if case["condition"] == "construction" and case["P"]:        # I3.1b: the steel section alone, flexure and shear
+            construction_axial += 1
+            case["P"] = 0.0
+        cases.append(case)
         torque = abs(float(row["T"] or 0.0))
         torsion += torque > TORSION_TOLERANCE
         largest_torque = max(largest_torque, torque)
     if torsion:
         warnings.append(f"{torsion} filas de ETABS tienen torsión T (máximo |T| = {largest_torque:.4f} kN·m): no se evalúa "
                         "(H3 no está programada).")
+    if construction_axial:
+        warnings.append(f"{construction_axial} filas de combinaciones de construcción traen P: no se usa (un case de "
+                        "construcción revisa flexión y cortante con el acero solo, I3.1b).")
     if "Cb" not in (template.get("flexure") or {}):       # a declared Cb rules (user's decision of 2026-12-02)
         _with_cb(cases, rows, combinations, _unbraced_length_m(template))
     payload = {k: v for k, v in template.items() if k != "etabs"} | {"cases": cases}
@@ -160,7 +240,7 @@ def _unbraced_length_m(template: dict) -> float | None:
     return min(given) / 1000 if given else None
 
 
-def _with_cb(cases: list[dict], rows: list[dict], combinations: set[str], lb: float | None) -> None:
+def _with_cb(cases: list[dict], rows: list[dict], combinations: dict[str, dict], lb: float | None) -> None:
     """Cb of F1-1 for each case: the |M3| diagram of its element, combination and step, over the unbraced segment of
     length Lb that holds its station, counted from station 0 (user's decision of 2026-12-02)."""
     if not lb:

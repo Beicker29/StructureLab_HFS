@@ -1,6 +1,12 @@
 {
-  "classification": {"member_role": "column", "seismic_level": "ordinary", "system": "OMF"},
-  "quantities": {"fabricated_length": 3000},
+  "classification": {
+    "member_role": "column",
+    "seismic_level": "ordinary",
+    "system": "OMF"
+  },
+  "quantities": {
+    "fabricated_length": 3000
+  },
   "section_name": "PTE100X100X4MM",
   "material": "ASTM A500 Gr C (SREC)",
   "lengths": {
@@ -33,39 +39,11 @@
     "An": 1350,
     "U": 0.8
   },
-  "cases": [
-    {
-      "name": "Combinación 1 — compresión",
-      "P": -150
-    },
-    {
-      "name": "Combinación 2 — tracción",
-      "P": 200
-    },
-    {
-      "name": "Combinación 3 — flexión x",
-      "Mx_3": 8
-    },
-    {
-      "name": "Combinación 4 — flexión y",
-      "My_2": 8
-    },
-    {
-      "name": "Construcción — montaje",
-      "condition": "construction",
-      "Mx_3": 4.7,
-      "Vy_2": 12
-    },
-    {
-      "name": "Incendio a 500 °C",
-      "condition": "fire",
-      "fire": {
-        "steel_temperature": 500
-      },
-      "P": -30,
-      "Mx_3": 2,
-      "My_2": 2,
-      "Vy_2": 10
-    }
-  ]
+  "etabs": {
+    "forces": "../../../etabs/Element Forces - Columnas - Ultimas.xlsx",
+    "combinations": "../../../etabs/Combinaciones.xlsx",
+    "unique_names": [
+      "1031"
+    ]
+  }
 }

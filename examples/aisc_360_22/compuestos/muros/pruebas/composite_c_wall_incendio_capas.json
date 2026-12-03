@@ -1,0 +1,41 @@
+{
+  "classification": {
+    "member_role": "wall",
+    "seismic_level": "special",
+    "system": "C-PSW/CF"
+  },
+  "tau_b": 1.0,
+  "section_name": "MURO-C",
+  "material": "ASTM A572 Gr 50",
+  "composite": {
+    "kind": "c_wall",
+    "concrete": {
+      "fc": 40,
+      "wc": 2320,
+      "lightweight": false
+    },
+    "c_wall": {
+      "L": 9144,
+      "W": 4267,
+      "tsc_w": 356,
+      "tsc_f": 610,
+      "tp": 12.7,
+      "b": 305,
+      "st": 305,
+      "dtie": 25,
+      "web_side": "-3"
+    }
+  },
+  "lengths": {
+    "Lx_3": 5000,
+    "Ly_2": 5000,
+    "Lz_1": 5000
+  },
+  "etabs": {
+    "forces": "../../../../etabs/pruebas/Element Forces - Columnas - Ultimas.xlsx",
+    "combinations": "../../../../etabs/pruebas/Combinaciones.xlsx",
+    "unique_names": [
+      "1012"
+    ]
+  }
+}

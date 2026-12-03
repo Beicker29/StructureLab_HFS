@@ -334,23 +334,6 @@ class BoxSection(InputModel):
     t: PositiveNumber = Field(..., description="Plate thickness (mm)")
 
 
-class SecondOrderBasis(InputModel):
-    """First-order results of one load combination, amplified with Appendix 8.1 (B1, B2); replaces P and Mx_3 or My_2."""
-    axis: Literal["x_3", "y_2"] = Field(..., description="Bending axis of Mnt and Mlt")
-    Mnt: NonNegativeNumber = Field(0.0, description="First-order moment, structure restrained against translation (kN*m)")
-    Mlt: NonNegativeNumber = Field(0.0, description="First-order moment due to lateral translation only (kN*m)")
-    Pnt: FiniteNumber = Field(0.0, description="First-order axial force, no translation (kN), tension positive")
-    Plt: FiniteNumber = Field(0.0, description="First-order axial force due to lateral translation (kN), tension positive")
-    M1_M2: FiniteNumber | None = Field(
-        None, description="A-8-4: M1/M2, positive in reverse curvature; omit with transverse load between supports (Cm = 1)")
-    Lc1: PositiveNumber | None = Field(None, description="A-8-5: effective length without translation (mm); default KL")
-    Pstory: PositiveNumber = Field(..., description="Total vertical load supported by the story (kN)")
-    Pmf: NonNegativeNumber = Field(..., description="Vertical load in moment-frame columns of the story (kN); 0 if braced")
-    H: PositiveNumber = Field(..., description="Story shear that produces the drift (kN)")
-    L: PositiveNumber = Field(..., description="Story height (mm)")
-    drift: PositiveNumber = Field(..., description="First-order interstory drift with the stiffness of the analysis (mm)")
-
-
 class CShapedWall(InputModel):
     """C-shaped SpeedCore wall of one plate thickness (Design Guide 38, A.2). Not a standard."""
     L: PositiveNumber = Field(..., description="Web wall length, outside to outside of the flange walls (mm)")
@@ -384,7 +367,8 @@ class VentHoles(InputModel):
 
 
 class WallFire(InputModel):
-    """Optional reviews of a planar wall under fire: Design Guide 38, Chapter 6, not a standard. The strength is A-4-12 (case.fire)."""
+    """Optional reviews of a planar wall under fire: Design Guide 38, Chapter 6, not a standard. The strength is A-4-12 (case.fire).
+    Declared with the member, they are made only in the cases with condition = fire."""
     required_rating_hours: PositiveNumber | None = Field(None, description="Required fire resistance: Equation 6-5 of the guide (h)")
     vent: VentHoles | None = None
 
@@ -449,7 +433,6 @@ class CompositeBasis(InputModel):
     c_wall: CShapedWall | None = None
     coupling_beam: CouplingBeam | None = None
     fire: WallFire | None = None
-    second_order: SecondOrderBasis | None = None
     biaxial_shape_factor: StrictBool = Field(
         False, description="M2S with flexure about two axes: Design Guide 6 Equations 2-2a/b instead of C-I5-1")
     flexural_member: StrictBool | None = Field(
@@ -476,10 +459,6 @@ class CompositeBasis(InputModel):
                 "composite.coupling_beam corresponde solo a kind = coupling_beam, y es obligatorio en ese caso.",
             ),
             (self.fire is not None and kind != "wall", "composite.fire corresponde solo a kind = wall (Guía 38, Capítulo 6)."),
-            (
-                self.second_order is not None and kind not in {"filled", "encased", "wall"},
-                "composite.second_order se aplica a rellenos, embebidos y muros planos.",
-            ),
             (
                 self.anchor is not None and kind in {"c_wall", "coupling_beam"},
                 "composite.anchor (I8.3) no está disponible para muros en C ni vigas de acoplamiento.",
@@ -638,8 +617,10 @@ class Costs(InputModel):
 class SteelCase(InputModel):
     section_name: NonBlankString
     material: Material
-    condition: Literal["ultimate", "construction", "fire"] = Field(
-        "ultimate", description="Condition of this load case: ultimate, construction (steel section alone, Mu and Vu) or fire")
+    condition: Literal["ultimate", "overstrength", "construction", "fire"] = Field(
+        "ultimate", description="Condition of this load case: ultimate, overstrength (an ultimate combination with the overstrength "
+                                "seismic load of AISC 341-22, checked as an ultimate one), construction (steel section alone, Mu "
+                                "and Vu) or fire")
     serviceability: Serviceability | None = None
     P: FiniteNumber = Field(0.0, description="Required axial strength (kN), ETABS sign: > 0 tension (Chapter D), < 0 compression "
                                              "(Chapter E); LRFD load combination")
@@ -691,13 +672,8 @@ class SteelCase(InputModel):
             raise ValueError("cost requiere quantities.fabricated_length (longitud del miembro) para el peso y el área superficial.")
         composite = self.composite
         self._data_of_the_condition()
-        if composite is not None and composite.second_order is not None:
-            if self.P or self.Mx_3 or self.My_2:
-                raise ValueError("Con composite.second_order, P, Mx_3 y My_2 salen de A-8-1 y A-8-2; no los indique.")
-            if self.lengths is None:
-                raise ValueError("composite.second_order requiere lengths.")
         if not any((self.P, self.Mx_3, self.My_2, self.Vy_2, self.Vx_3,
-                    composite and (composite.anchor or composite.second_order))):
+                    composite and composite.anchor)):
             raise ValueError("La combinación debe tener al menos una demanda distinta de cero "
                              "(P, Mx_3, My_2, Vy_2, Vx_3).")
         if self.composite is None and self.tau_b not in (None, 1.0):
@@ -708,14 +684,12 @@ class SteelCase(InputModel):
 
     def _data_of_the_condition(self):
         composite = self.composite
-        if self.condition == "construction" and (self.P or (composite is not None and composite.second_order)):
-            raise ValueError("Un case de construcción revisa solo flexión y cortante con el acero solo: no indique P ni second_order.")
+        if self.condition == "construction" and self.P:
+            raise ValueError("Un case de construcción revisa solo flexión y cortante con el acero solo: no indique P.")
         if (self.condition == "fire") != (self.fire is not None):
             raise ValueError("condition = fire y fire (temperaturas, Apéndice 4, 4.2.4d) van juntos.")
-        if composite is not None and composite.fire is not None and self.condition != "fire":
-            raise ValueError("composite.fire solo se indica en un case con condition = fire.")
-        if self.condition == "fire" and composite is not None and (composite.second_order or composite.anchor):
-            raise ValueError("Un case de incendio no admite composite.second_order ni composite.anchor (Apéndice 4, 4.2.4d no los trata).")
+        if self.condition == "fire" and composite is not None and composite.anchor:
+            raise ValueError("Un case de incendio no admite composite.anchor (Apéndice 4, 4.2.4d no los trata).")
         if self.fire is not None:
             self._temperatures_of_each_material(self.fire)
 

@@ -1,14 +1,44 @@
 {
-  "classification": {"member_role": "column", "seismic_level": "special", "system": "SMF"},
-  "design": {"family": "W_IPE_HEA_HEB", "options": 3},
+  "classification": {
+    "member_role": "column",
+    "seismic_level": "special",
+    "system": "SMF"
+  },
+  "design": {
+    "family": "W_IPE_HEA_HEB",
+    "options": 3
+  },
   "material": "ASTM A572 Gr 50",
-  "flexure": {"tension_flange_holes": false, "Cb": 1.0},
-  "lengths": {"ultimate": {"Lx_3": 4000, "Ly_2": 4000, "Lz_1": 4000}},
-  "tension": {"An_Ag": 1.0, "U": 1.0},
-  "quantities": {"fabricated_length": 4000},
-  "cost": {"currency": "COP", "steel_per_kg": 6500, "surface_treatment_per_m2": 9000, "anticorrosive_per_m2": 18000, "finish_per_m2": 14000},
-  "cases": [
-    {"name": "Combinación 1 — 1.2D + 1.0E + L: flexocompresión", "P": -1800, "Mx_3": 300, "Vy_2": 150},
-    {"name": "Combinación 2 — 0.9D − 1.0E: tracción con flexión", "P": 400, "Mx_3": 250, "Vy_2": 120}
-  ]
+  "flexure": {
+    "tension_flange_holes": false,
+    "Cb": 1.0
+  },
+  "lengths": {
+    "ultimate": {
+      "Lx_3": 4000,
+      "Ly_2": 4000,
+      "Lz_1": 4000
+    }
+  },
+  "tension": {
+    "An_Ag": 1.0,
+    "U": 1.0
+  },
+  "quantities": {
+    "fabricated_length": 4000
+  },
+  "cost": {
+    "currency": "COP",
+    "steel_per_kg": 6500,
+    "surface_treatment_per_m2": 9000,
+    "anticorrosive_per_m2": 18000,
+    "finish_per_m2": 14000
+  },
+  "etabs": {
+    "forces": "../../../etabs/Element Forces - Columnas - Ultimas.xlsx",
+    "combinations": "../../../etabs/Combinaciones.xlsx",
+    "unique_names": [
+      "1027"
+    ]
+  }
 }

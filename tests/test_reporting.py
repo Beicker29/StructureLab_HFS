@@ -6,7 +6,7 @@ import sys
 
 import pytest
 from conftest import CATALOG, CLASSIFICATION, calculation_report, steel_case
-from frozen_examples import frozen, frozen_verifications
+from frozen_examples import frozen, frozen_payload, frozen_verifications, relocated_template, unique_name
 
 from structurelab_hfs.execution import execute_payload, load_engine, member_groups
 from structurelab_hfs.models import SteelCase
@@ -79,7 +79,7 @@ def test_cli_default_report_location_is_ignored_results_folder(tmp_path):
 
 def test_an_input_outside_examples_gets_its_own_results_folder(tmp_path):
     source = tmp_path / "mi_viga.json"
-    source.write_text(frozen("channel.json").read_text(encoding="utf-8"), encoding="utf-8")
+    source.write_text(json.dumps(relocated_template("channel.json", tmp_path)), encoding="utf-8")   # with its ETABS workbook
     run = subprocess.run([sys.executable, "-m", "structurelab_hfs.run", str(source), "--sections", str(CATALOG), "--report"],
                          cwd=tmp_path, capture_output=True, text=True, encoding="utf-8")
     assert run.returncode == 0, run.stderr
@@ -103,9 +103,10 @@ CHAPTERS = (
     "### 2.4 Rigideces para método directo: rigideces efectivas (análisis de estabilidad, DAM)",
     "## 3. Solicitaciones",
     "### 3.1 Cargas últimas",
-    "### 3.2 Cargas de construcción",
-    "### 3.3 Cargas en condición de incendio",
-    "### 3.4 Deflexiones",
+    "### 3.2 Cargas últimas con sobrerresistencia (AISC 341-22)",
+    "### 3.3 Cargas de construcción",
+    "### 3.4 Cargas en condición de incendio",
+    "### 3.5 Deflexiones",
     "## 4. Revisión de requerimientos técnicos",
     "### 4.1 Propiedades mecánicas de los materiales",
     "### 4.2 Propiedades geométricas",
@@ -119,13 +120,15 @@ CHAPTERS = (
     "#### 8.1.1 A lo largo de x, eje 3 (Vx_3)",
     "#### 8.1.2 A lo largo de y, eje 2 (Vy_2)",
     "### 8.2 Condiciones últimas",
-    "### 8.3 Condiciones de incendio",
+    "### 8.3 Condiciones últimas con sobrerresistencia",
+    "### 8.4 Condiciones de incendio",
     "## 9. Revisión de capacidad a momento flector",
     "### 9.1 Condiciones de construcción",
     "#### 9.1.1 Respecto de x, eje 3 (Mx_3; en ángulos simples, eje principal w)",
     "#### 9.1.2 Respecto de y, eje 2 (My_2; en ángulos simples, eje principal z)",
     "### 9.2 Condiciones últimas",
-    "### 9.3 Condiciones de incendio",
+    "### 9.3 Condiciones últimas con sobrerresistencia",
+    "### 9.4 Condiciones de incendio",
     "## 10. Revisión de capacidad a momento torsional",
     "## 11. Índices DCR",
 )
@@ -134,7 +137,7 @@ CHAPTERS = (
 def example_documents():
     engine = load_engine()
     for path in frozen_verifications():
-        for group in member_groups(execute_payload(json.loads(path.read_text(encoding="utf-8")), engine)):
+        for group in member_groups(execute_payload(frozen_payload(path), engine)):
             yield path.name, group
 
 
@@ -143,7 +146,7 @@ def test_every_report_has_its_eleven_chapters_in_order():
         text = render_text(report_blocks(group))
         positions = [text.find(f"{heading}\n") for heading in CHAPTERS]
         assert -1 not in positions and positions == sorted(positions), name
-        assert "3.5" not in [line.split()[1] for line in text.splitlines() if line.startswith("### ")], name
+        assert "3.6" not in [line.split()[1] for line in text.splitlines() if line.startswith("### ")], name
 
 
 def test_what_does_not_apply_or_is_missing_is_said_explicitly(engine):
@@ -255,7 +258,7 @@ def test_reference_documents_of_composite_stiffnesses_are_stated(engine):
 
 
 def member_text(engine, example):
-    groups = member_groups(execute_payload(json.loads(frozen(example).read_text(encoding="utf-8")), engine))
+    groups = member_groups(execute_payload(frozen_payload(example), engine))
     return groups, [render_text(report_blocks(group)) for group in groups]
 
 
@@ -293,10 +296,12 @@ def test_a_load_case_without_strength_is_not_hidden_by_a_larger_dcr(engine):
 
 
 def test_composite_beam_report_has_construction_and_deflections(engine):
+    element = unique_name("composite_beam.json")
     _, (text,) = member_text(engine, "composite_beam.json")
     for sentence in ("Luz efectiva (deflexiones), L", "Carga viva a corto plazo", "38.100", "Carga viva + muerta a largo plazo", "57.150",
-                     "558.900 kN·m", "Flexión respecto de x (eje 3) (Capítulo F); case gobernante: Concrete pour.",
-                     "Flexión respecto de x (eje 3) (Capítulo I); case gobernante: Flexure and shear."):
+                     "558.900 kN·m",
+                     f"Flexión respecto de x (eje 3) (Capítulo F); case gobernante: {element} · Concrete pour · x = 0.000 m.",
+                     f"Flexión respecto de x (eje 3) (Capítulo I); case gobernante: {element} · Flexure and shear · x = 0.000 m."):
         assert sentence in text
     construction = text[text.index("### 9.1 Condiciones de construcción"):text.index("### 9.2 Condiciones últimas")]
     assert "Concrete pour" in construction and "Flexure and shear" not in construction

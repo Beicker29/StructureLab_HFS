@@ -2,8 +2,11 @@
 
 ## Alcance
 
-- El repositorio implementa los capítulos D, E, F, G, H (H1, H2 en ángulos simples, H4) e I (etapas 1 y 2), con los Apéndices 2, 4 (método simple, 4.2.4d) y 8.1, de ANSI/AISC 360-22, solo LRFD (no añadir ASD), y contenidos de las Design Guides 6 y 38 que no son norma. Los demás
+- El repositorio implementa los capítulos D, E, F, G, H (H1, H2 en ángulos simples, H4) e I (etapas 1 y 2), con los Apéndices 2 y 4 (método simple, 4.2.4d), de ANSI/AISC 360-22, solo LRFD (no añadir ASD), y contenidos de las Design Guides 6 y 38 que no son norma. Los demás
   se reincorporan en el orden de la [hoja de ruta](docs/ROADMAP.md), uno por vez.
+- Toda solicitación viene de las tablas de ETABS (`etabs.py`): la única entrada JSON es una plantilla con el bloque `etabs`;
+  fuerzas, condición (última, sobrerresistencia, construcción, incendio) y temperaturas salen de los Excel. No añadir
+  entradas con fuerzas propias; `SteelCase` y `execute_payload` son internos (importador y pruebas).
 - El diseño (`design.py`: búsqueda de perfiles por costo en una hoja del catálogo) y el peso, área superficial y costo
   (`domain/quantities.py`) no son norma: no tienen fórmulas de resistencia propias y nunca cambian el estado.
 - La clasificación del miembro (`classification`: tipo, nivel sísmico y sistema de AISC 341-22) es obligatoria en toda
@@ -47,7 +50,7 @@
 ## Ejemplos, formatos y salidas
 
 - Ejemplos en `examples/<norma>/acero/<hoja de sections.xlsx>/` (`armados/` y `macizos/` para secciones sin hoja) y `examples/<norma>/compuestos/<tipología>/`, cada carpeta con su `LEEME.md` (ejemplos y comandos)
-  y su copia congelada en `pruebas/`; índice en [examples/README.md](examples/README.md).
+  y su copia congelada en `pruebas/`; cada ejemplo es una plantilla de ETABS que apunta a los 7 Excel del proyecto en `examples/etabs/` (vigas, columnas y diagonales, últimas y servicio, y combinaciones, con su `pruebas/`), nunca a un Excel junto a la plantilla; índice en [examples/README.md](examples/README.md).
 - Las pruebas y la CI leen solo `pruebas/` (`tests/frozen_examples.py`). Los ejemplos de trabajo son del
   usuario: no se corrigen para hacer pasar una prueba.
 - Los campos de entrada y salida se documentan una vez, en `docs/formatos/`. El README no lleva comandos; los

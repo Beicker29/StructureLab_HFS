@@ -55,9 +55,10 @@ Siguen, de a una:
 ## 5. Solicitaciones desde ETABS
 
 1. **Tabla de servicio:** usarla cuando haya revisiones de servicio que la necesiten.
-2. **Columnas y riostras:** las tablas «Element Forces - Columns» y «Braces» ya se leen, pero faltan ejemplos y pruebas
-   con tablas reales.
-3. **Casos de construcción e incendio en una plantilla:** hoy todos los casos salen de ETABS, como últimos.
+2. **Columnas y riostras:** las tablas «Element Forces - Columns» y «Braces» ya se leen; sus filas de los ejemplos son
+   sintéticas y faltan tablas reales.
+3. **Tablas reales en los ejemplos:** los de `examples/aisc_360_22/` usan tablas sintéticas con las fuerzas de antes; se
+   reemplazan por exportaciones de modelos cuando el usuario las tenga.
 
 ## 6. Cálculo pendiente de AISC 360-22
 
@@ -75,4 +76,4 @@ Siguen, de a una:
 
 ## 7. Aplicación web
 
-Sobre `structurelab_hfs.execution.execute_payload` (verificación) y `structurelab_hfs.design.run_design` (diseño).
+Sobre `structurelab_hfs.run.calculate` (plantilla de ETABS con sus Excel: verificación o diseño).

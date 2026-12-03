@@ -1,5 +1,9 @@
 {
-  "classification": {"member_role": "column", "seismic_level": "nsrs", "system": "GRAVITY"},
+  "classification": {
+    "member_role": "column",
+    "seismic_level": "nsrs",
+    "system": "GRAVITY"
+  },
   "tau_b": 0.8,
   "section_name": "PTE200X200X7MM",
   "material": "ASTM A500 Gr C (SREC)",
@@ -33,24 +37,17 @@
     "kind": "filled",
     "pour_height": 4000,
     "interaction": null,
-    "second_order": null,
     "concrete": {
       "fc": 83,
       "wc": 2320,
       "lightweight": false
     }
   },
-  "cases": [
-    {
-      "name": "Appendix 2: compression and flexure",
-      "P": -1400,
-      "Mx_3": 50
-    },
-    {
-      "name": "Concrete pour",
-      "condition": "construction",
-      "Mx_3": 33,
-      "Vy_2": 44
-    }
-  ]
+  "etabs": {
+    "forces": "../../../etabs/Element Forces - Columnas - Ultimas.xlsx",
+    "combinations": "../../../etabs/Combinaciones.xlsx",
+    "unique_names": [
+      "1018"
+    ]
+  }
 }

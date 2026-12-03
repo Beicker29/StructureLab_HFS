@@ -51,10 +51,6 @@ Contenidos añadidos, contrastados con los mismos ejemplos:
 
 | Caso | Magnitud | Guía | Programa | Diferencia |
 | --- | --- | --- | --- | --- |
-| DG6 2.4, Apéndice 8 | B2 | 1.11 | 1.109 | -0.12 % |
-| | Pestory (kip), columna ASD; ver notas | 20 400 | 20 410 | +0.05 % |
-| | My_2 (kip-ft) | 3160 | 3160 | -0.01 % |
-| | Razón C-I5-1a con esas demandas | 0.949 | 0.950 | +0.09 % |
 | DG6 2.4, sección controlada por tracción | εt | 0.00695 | 0.00690 | -0.74 % |
 | | φRn apoyo, adherencia (kip) | 138, 7.19 | dentro de ±1,5 % | prueba |
 | DG38 2.1, I1-1 a I1-3 | EIeff, EAeff, GAeff | 1.36e11, 1.95e7, 1.25e7 | dentro de ±1,5 % | prueba |
@@ -74,11 +70,8 @@ Sin ejemplo en las guías, solo con oráculo independiente: factor de forma α (
 
 ## Notas del contraste
 
-- **DG6 2.4, Pestory:** la columna LRFD imprime 21 400 kips, pero sus datos dan 0,925(190)(180)/1,55 = 20 410 kips y su propio
-  B2 = 1,11 solo sale con ese valor (21 400 daría 1,10). La columna ASD imprime 20 400. Se contrasta con 20 400 y se declara la
-  errata: **no se modificó el cálculo para acercarse a un valor impreso**.
 - **Ec en unidades métricas:** la fórmula métrica de la Specification (0,043·wc^1,5·√f'c) da cerca de 5 % más que la de ksi que usan
-  las guías. Por eso Pe(T) de DG38 6.1 sale 3,77 % mayor y Pe1 de DG6 2.4, 3,4 % mayor (B1 sigue en 1,00). La prueba compara esas
+  las guías. Por eso Pe(T) de DG38 6.1 sale 3,77 % mayor. La prueba compara esas
   magnitudes con una tolerancia declarada.
 - **DG6-2.4-Mcy:** la guía desprecia las 2 barras sobre el eje y porque la Tabla 6-2b no las admite, y aclara que su
   programa sí puede incluirlas. Con las 8 barras el programa da 3382 kip-ft (+1,6 %); se contrasta con 6 barras.
@@ -101,17 +94,16 @@ Sin ejemplo en las guías, solo con oráculo independiente: factor de forma α (
 | --- | --- | --- | --- | --- | --- |
 | 1 | Rellenos con barras internas; My de redondos no compactos | `composite.filled` | I2.2, I3.4; DG6 2.7 | `aisc_360_22`, `aisc_dg06/filled.py` | Rectangular no compacto o esbelto con barras: bloqueado |
 | 2 | Materiales de alta resistencia | automática por Fy y f'c | Apéndice 2; DG6 2.6 | `aisc_360_22/appendix_2.py` | Solo rectangulares rellenos de concreto normal |
-| 3 | Segundo orden B1, B2 | `composite.second_order` | Apéndice 8.1; DG6 2.4 | `aisc_360_22/appendix_8.py` | Rellenos, embebidos y muros planos, en un eje |
-| 4 | Sección controlada por tracción | `composite.flexural_member` | I3.3a(e), I3.4a(d); DG6 2.4 | `aisc_dg06/members.py` | Obliga si se declara viga; si no, se informa y se advierte |
-| 5 | Cajones soldados | `composite.box` | DG6 2.5 | `sections/geometry.py` | Una sola placa de espesor t |
-| 6 | Factor de forma α biaxial | `composite.biaxial_shape_factor` | DG6 2.3.2 | `aisc_dg06/members.py` | Solo `M2S`, con flexión en dos ejes |
-| 7 | Rigideces de servicio | `stiffness.elastic` del resultado | DG6 2.8 | `aisc_dg06/members.py` | Jc de rectangulares (2-14) y Js de cajones no vienen de la guía (DI-16); donde no da expresión, acero solo y concreto solo (DI-20) |
-| 8 | Muros en C | `composite.kind = c_wall` | DG38 A.2 | `aisc_dg38/walls.py` | Sin Mx_3 con axial, sin Vy_2; una sola combinación de lado comprimido por signo de P; lado del alma en `web_side` |
-| 9 | Vigas de acoplamiento | `composite.kind = coupling_beam` | DG38 2.3.3, A.3 | `aisc_dg38/walls.py` | Compactas; sin fuerza axial |
-| 10 | Placas esbeltas | `wall.allow_slender_plates` | Commentary I1.6a; DG38 2.2.1 | `aisc_360_22/composite.py` | Solo compresión; flexión y cortante siguen exigiendo I1-4 |
-| 11 | Rigideces efectivas de muros | `stiffness.effective` del resultado | I1-1 a I1-3 | `aisc_360_22/composite.py` | |
-| 12 | Muros a fuego | `composite.fire`, `fire` | DG38 cap. 6 | `aisc_dg38/fire.py`, `domain/speedcore.py` | Horas (Ec. 6-5) y ventilación, opcionales. La resistencia es A-4-12, por columna unitaria, también por panel en muros en C ([Apéndice 4](appendix-4.md)) |
-| 13 | Colado del concreto | `composite.pour_height` | DG6 4.3; Commentary C-I2-1, C-I2-2; DG38 2.2.1.2 | `aisc_dg06/filled.py`, `aisc_dg38/walls.py` | Recomendación: se reporta en 4.2 y no cambia el estado; validada en HSS |
+| 3 | Sección controlada por tracción | `composite.flexural_member` | I3.3a(e), I3.4a(d); DG6 2.4 | `aisc_dg06/members.py` | Obliga si se declara viga; si no, se informa y se advierte |
+| 4 | Cajones soldados | `composite.box` | DG6 2.5 | `sections/geometry.py` | Una sola placa de espesor t |
+| 5 | Factor de forma α biaxial | `composite.biaxial_shape_factor` | DG6 2.3.2 | `aisc_dg06/members.py` | Solo `M2S`, con flexión en dos ejes |
+| 6 | Rigideces de servicio | `stiffness.elastic` del resultado | DG6 2.8 | `aisc_dg06/members.py` | Jc de rectangulares (2-14) y Js de cajones no vienen de la guía (DI-16); donde no da expresión, acero solo y concreto solo (DI-20) |
+| 7 | Muros en C | `composite.kind = c_wall` | DG38 A.2 | `aisc_dg38/walls.py` | Sin Mx_3 con axial, sin Vy_2; una sola combinación de lado comprimido por signo de P; lado del alma en `web_side` |
+| 8 | Vigas de acoplamiento | `composite.kind = coupling_beam` | DG38 2.3.3, A.3 | `aisc_dg38/walls.py` | Compactas; sin fuerza axial |
+| 9 | Placas esbeltas | `wall.allow_slender_plates` | Commentary I1.6a; DG38 2.2.1 | `aisc_360_22/composite.py` | Solo compresión; flexión y cortante siguen exigiendo I1-4 |
+| 10 | Rigideces efectivas de muros | `stiffness.effective` del resultado | I1-1 a I1-3 | `aisc_360_22/composite.py` | |
+| 11 | Muros a fuego | `composite.fire`, `fire` | DG38 cap. 6 | `aisc_dg38/fire.py`, `domain/speedcore.py` | Horas (Ec. 6-5) y ventilación, opcionales. La resistencia es A-4-12, por columna unitaria, también por panel en muros en C ([Apéndice 4](appendix-4.md)) |
+| 12 | Colado del concreto | `composite.pour_height` | DG6 4.3; Commentary C-I2-1, C-I2-2; DG38 2.2.1.2 | `aisc_dg06/filled.py`, `aisc_dg38/walls.py` | Recomendación: se reporta en 4.2 y no cambia el estado; validada en HSS |
 
 Todo lo que sale de una guía lo declara la memoria de cálculo como fuera de la norma.
 

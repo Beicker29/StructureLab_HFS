@@ -189,8 +189,10 @@ class _Governing(NamedTuple):
     check: Check
 
 
-_CONDITIONS = (("construction", "construcción"), ("ultimate", "últimas"), ("fire", "incendio"))
-_CONDITION_TITLE = {"construcción": "Condiciones de construcción", "últimas": "Condiciones últimas", "incendio": "Condiciones de incendio"}
+_CONDITIONS = (("construction", "construcción"), ("ultimate", "últimas"), ("overstrength", "sobrerresistencia"),
+               ("fire", "incendio"))
+_CONDITION_TITLE = {"construcción": "Condiciones de construcción", "últimas": "Condiciones últimas",
+                    "sobrerresistencia": "Condiciones últimas con sobrerresistencia", "incendio": "Condiciones de incendio"}
 _CHECK_ORDER = ("flexure_x_3", "flexure_w", "flexure_y_2", "flexure_z", "shear_x_3", "shear_y_2", "interaction", "anchor", "fire")
 _REQUIREMENT_RANK = {"sin_dato": 0, "no_cumple": 1, "falta_implementacion": 2, "cumple": 3, "no_aplica": 4}
 
@@ -229,6 +231,7 @@ def _axial_review(number, title, tension, executions, data, absent, notes, limit
         (g, suffix)
         for g, suffix in (
             (_governing(executions, "axial", condition="ultimate", tension=tension), ""),
+            (_governing(executions, "axial", condition="overstrength", tension=tension), ", con sobrerresistencia"),
             (_governing(executions, "axial", condition="fire", tension=tension), ", condiciones de incendio"),
         )
         if g
@@ -568,7 +571,7 @@ def _lengths_table(executions: list) -> dict | None:
     rows: dict = {}
     for _, case, _ in executions:
         if case.lengths:
-            name = "construcción" if case.condition == "construction" else "últimas e incendio"
+            name = "construcción" if case.condition == "construction" else "últimas, sobrerresistencia e incendio"
             rows[(name, case.lengths.Lx_3, case.lengths.Ly_2, case.lengths.Lz_1)] = None
     return {"kind": "table", "headers": ["Condición", "Lx_3: no arriostrada respecto de x, eje 3 (mm)",
                                          "Ly_2: no arriostrada respecto de y, eje 2 (mm)",
@@ -714,17 +717,6 @@ def _demand_table(executions: list, condition: str, label: str) -> list[dict]:
     ]
     if condition == "fire":
         blocks.insert(0, {"kind": "p", "text": "Del análisis del usuario con la combinación A-4-1 (Apéndice 4, 4.1.4). Temperaturas: 1.4."})
-    for tag, _, result in cases:
-        info = next(((c.result or {}).get("second_order") for c in result.checks if (c.result or {}).get("second_order")), None)
-        if info:
-            blocks.append(
-                {
-                    "kind": "p",
-                    "text": f"Apéndice 8.1, case {_case_name(tag)}: las revisiones usan P = {fmt(info['P_kN'])} kN y Mr = "
-                    f"{fmt(info['Mr_kNm'])} kN·m "
-                    f"(B1 = {fmt(info['B1'])}, B2 = {fmt(info['B2'])}).",
-                }
-            )
     return blocks
 
 
@@ -741,12 +733,13 @@ def _demand_blocks(executions: list) -> list[dict]:
     ]
     for number, condition, title, label in (
         (1, "ultimate", "Cargas últimas", "cargas últimas"),
-        (2, "construction", "Cargas de construcción", "construcción"),
-        (3, "fire", "Cargas en condición de incendio", "incendio"),
+        (2, "overstrength", "Cargas últimas con sobrerresistencia (AISC 341-22)", "sobrerresistencia"),
+        (3, "construction", "Cargas de construcción", "construcción"),
+        (4, "fire", "Cargas en condición de incendio", "incendio"),
     ):
         blocks.append({"kind": "h2", "text": f"3.{number} {title}"})
         blocks += _demand_table(executions, condition, label)
-    blocks.append({"kind": "h2", "text": "3.4 Deflexiones"})
+    blocks.append({"kind": "h2", "text": "3.5 Deflexiones"})
     basis = executions[0][1].serviceability
     if basis:
         d = basis.deflections

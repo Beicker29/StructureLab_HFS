@@ -22,7 +22,6 @@ El eje 3 es el eje mayor de un perfil I: `Mx_3` es el momento respecto de x (eje
 | `Mx_3` | Comprime la cara +2 |
 | `My_2` | Comprime la cara +3 (comprobado por el usuario en ETABS) |
 | `Vy_2`, `Vx_3` | El signo no interviene: se usa el valor absoluto |
-| `composite.second_order.Pnt`, `Plt` | Tracción, como `P` |
 
 `Vy_2` es el cortante a lo largo de y (eje 2), que acompaña a `Mx_3`; `Vx_3`, a lo largo de x (eje 3), acompaña a `My_2`.
 

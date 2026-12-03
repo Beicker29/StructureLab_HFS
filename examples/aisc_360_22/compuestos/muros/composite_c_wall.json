@@ -1,5 +1,9 @@
 {
-  "classification": {"member_role": "wall", "seismic_level": "special", "system": "C-PSW/CF"},
+  "classification": {
+    "member_role": "wall",
+    "seismic_level": "special",
+    "system": "C-PSW/CF"
+  },
   "tau_b": 1.0,
   "section_name": "MURO-C",
   "material": "ASTM A572 Gr 50",
@@ -22,55 +26,11 @@
       "web_side": "-3"
     }
   },
-  "cases": [
-    {
-      "name": "Design Guide 38, A.2.3: tension and minor axis flexure",
-      "P": 54700,
-      "My_2": 80000,
-      "Vx_3": 6000
-    },
-    {
-      "name": "Incendio con perfiles en alma y alas",
-      "condition": "fire",
-      "P": -20000,
-      "lengths": {
-        "Lx_3": 5000,
-        "Ly_2": 5000,
-        "Lz_1": 5000
-      },
-      "fire": {
-        "steel_temperature": 800,
-        "web_layers": [
-          {
-            "thickness": 80,
-            "T": 500
-          },
-          {
-            "thickness": 85.3,
-            "T": 150
-          }
-        ],
-        "flange_layers": [
-          {
-            "thickness": 100,
-            "T": 500
-          },
-          {
-            "thickness": 192.3,
-            "T": 120
-          }
-        ]
-      }
-    },
-    {
-      "name": "Incendio con temperatura constante",
-      "condition": "fire",
-      "My_2": 20000,
-      "Vx_3": 2000,
-      "fire": {
-        "steel_temperature": 700,
-        "concrete_temperature": 200
-      }
-    }
-  ]
+  "etabs": {
+    "forces": "../../../etabs/Element Forces - Columnas - Ultimas.xlsx",
+    "combinations": "../../../etabs/Combinaciones.xlsx",
+    "unique_names": [
+      "1011"
+    ]
+  }
 }

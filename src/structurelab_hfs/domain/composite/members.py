@@ -1,7 +1,6 @@
-"""Chapter I by required strength: compression, tension, flexure and shear of each member; Appendix 8.1 demands."""
+"""Chapter I by required strength: compression, tension, flexure and shear of each member."""
 import math
 
-from ...codes.aisc_360_22 import appendix_8 as a8
 from ...codes.aisc_360_22 import composite as eq
 from ...errors import IncompleteSectionDataError, RuleNotImplementedError
 from ...models import SteelCase
@@ -203,26 +202,3 @@ def composite_shear(case: SteelCase, section: Section, axis: str, shear_strength
     return with_fire_extension(composite_result(case, section, modes={"V": mode}, governing="V", provisions=["I1", "I4.2"],
                              notes=["Kc = 1: límite inferior de I4.2 (decisión DI-4)."], Vn_kN=vn / 1000.0,
                              phi_v=eq.PHI_V_FILLED, available_kN=mode["available_kN"]), steel_at_temperature(case))
-
-
-
-def second_order_demands(case: SteelCase, section: Section) -> tuple[SteelCase, dict]:
-    """Appendix 8.1: P and Mx_3 or My_2 from B1 and B2, with EI* = 0.8*tau_b*(EI)eff (I1.5(d), (f)).
-
-    Pnt and Plt carry the ETABS sign (tension positive); B1 takes the compression of the first-order analysis (A-8-3).
-    """
-    basis = case.composite.second_order
-    first_order = -(basis.Pnt + basis.Plt) * 1000.0
-    probe = case.model_copy(update={"P": -max(first_order / 1000.0, 1.0)})
-    mode = composite_compression(probe, section)["modes"][f"FB-{basis.axis}"]
-    tau_b = 1.0 if case.composite.kind == "wall" else 0.8
-    ei_star = 0.8 * tau_b * mode["EI_eff"]
-    pe1 = a8.member_buckling_load(EI_star=ei_star, Lc1=basis.Lc1 or mode["Lc_mm"])
-    cm = a8.cm_factor(M1_M2=basis.M1_M2)
-    b1 = a8.b1_factor(Cm=cm, Pr=first_order, Pe1=pe1)
-    pe_story = a8.story_buckling_load(Pstory=basis.Pstory, Pmf=basis.Pmf, H=basis.H, L=basis.L, drift=basis.drift)
-    b2 = a8.b2_factor(Pstory=basis.Pstory, Pe_story=pe_story)
-    out = a8.required_strengths(B1=b1, B2=b2, Mnt=basis.Mnt, Mlt=basis.Mlt, Pnt=basis.Pnt, Plt=basis.Plt)
-    update = {"P": out["Pr"], "Mx_3" if basis.axis == "x_3" else "My_2": out["Mr"]}
-    info = {"Cm": cm, "Pe1_kN": pe1 / 1000.0, "B1": b1, "Pe_story_kN": pe_story, "B2": b2, "P_kN": out["Pr"], "Mr_kNm": out["Mr"]}
-    return case.model_copy(update=update), info

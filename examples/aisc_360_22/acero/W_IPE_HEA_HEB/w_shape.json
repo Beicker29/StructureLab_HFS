@@ -1,6 +1,12 @@
 {
-  "classification": {"member_role": "column", "seismic_level": "ordinary", "system": "OMF"},
-  "quantities": {"fabricated_length": 4000},
+  "classification": {
+    "member_role": "column",
+    "seismic_level": "ordinary",
+    "system": "OMF"
+  },
+  "quantities": {
+    "fabricated_length": 4000
+  },
   "section_name": "W24X104",
   "material": "ASTM A572 Gr 50",
   "lengths": {
@@ -37,70 +43,11 @@
     "Cb": 1.1364,
     "tension_flange_holes": false
   },
-  "cases": [
-    {
-      "name": "Combinación 1 — compresión",
-      "P": -2500
-    },
-    {
-      "name": "Combinación 2 — tracción",
-      "P": 2000
-    },
-    {
-      "name": "Combinación 3 — flexión x",
-      "Mx_3": 400
-    },
-    {
-      "name": "Combinación 4 — flexión y",
-      "My_2": 150
-    },
-    {
-      "name": "Combinación 5 — flexocompresión biaxial y cortante",
-      "P": -1200,
-      "Mx_3": 300,
-      "My_2": 60,
-      "Vy_2": 350
-    },
-    {
-      "name": "Combinación 6 — tracción y flexión",
-      "P": 1000,
-      "Mx_3": 350,
-      "Vy_2": 250
-    },
-    {
-      "name": "Construcción — montaje",
-      "condition": "construction",
-      "Mx_3": 230,
-      "Vy_2": 83
-    },
-    {
-      "name": "Incendio a 550 °C — flexocompresión",
-      "condition": "fire",
-      "fire": {
-        "steel_temperature": 550
-      },
-      "P": -500,
-      "Mx_3": 80,
-      "Vy_2": 60
-    },
-    {
-      "name": "Incendio a 550 °C — tracción",
-      "condition": "fire",
-      "fire": {
-        "steel_temperature": 550
-      },
-      "P": 800
-    },
-    {
-      "name": "Incendio a 180 °C — sin efecto de temperatura",
-      "condition": "fire",
-      "fire": {
-        "steel_temperature": 180
-      },
-      "P": -1200,
-      "Mx_3": 300,
-      "My_2": 60,
-      "Vy_2": 350
-    }
-  ]
+  "etabs": {
+    "forces": "../../../etabs/Element Forces - Columnas - Ultimas.xlsx",
+    "combinations": "../../../etabs/Combinaciones.xlsx",
+    "unique_names": [
+      "1036"
+    ]
+  }
 }

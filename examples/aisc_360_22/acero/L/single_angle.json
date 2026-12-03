@@ -1,6 +1,12 @@
 {
-  "classification": {"member_role": "brace", "seismic_level": "none", "system": "NOT_DETAILED"},
-  "quantities": {"fabricated_length": 2000},
+  "classification": {
+    "member_role": "brace",
+    "seismic_level": "none",
+    "system": "NOT_DETAILED"
+  },
+  "quantities": {
+    "fabricated_length": 2000
+  },
   "section_name": "L4X4X1/4",
   "material": "ASTM A36",
   "heel": {
@@ -48,29 +54,11 @@
   "flexure": {
     "lateral_torsional_restraint": "none"
   },
-  "cases": [
-    {
-      "name": "Combinación 1 — compresión",
-      "P": -100
-    },
-    {
-      "name": "Combinación 2 — tracción",
-      "P": 150
-    },
-    {
-      "name": "Combinación 3 — flexión x (puntera comprimida)",
-      "Mx_3": 3
-    },
-    {
-      "name": "Combinación 4 — flexión eje principal w",
-      "Mx_3": 3.5355339059327378,
-      "My_2": -3.5355339059327378
-    },
-    {
-      "name": "Construcción — montaje",
-      "condition": "construction",
-      "Mx_3": 1.2,
-      "Vy_2": 8.7
-    }
-  ]
+  "etabs": {
+    "forces": "../../../etabs/Element Forces - Diagonales - Ultimas.xlsx",
+    "combinations": "../../../etabs/Combinaciones.xlsx",
+    "unique_names": [
+      "1034"
+    ]
+  }
 }

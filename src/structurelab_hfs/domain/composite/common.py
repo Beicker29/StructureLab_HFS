@@ -11,8 +11,8 @@ _LIMITATIONS = (
     "Diafragmas (I7) y conexión ensayada (I8.4) no se comprueban. La transferencia de carga (I6) corresponde al diseño de "
     "conexiones y queda fuera.",
     "El diseño del concreto y del refuerzo según ACI 318 (I1.1) queda fuera de este cálculo.",
-    "Pr y Mr son datos del usuario, salvo con composite.second_order (Apéndice 8.1): se supone que provienen de un análisis "
-    "según el Capítulo C con las rigideces de I1.5 (decisión DH-3).",
+    "Pr y Mr salen de las tablas de ETABS: se supone que provienen de un análisis según el Capítulo C con las rigideces de "
+    "I1.5 (decisión DH-3).",
 )
 
 

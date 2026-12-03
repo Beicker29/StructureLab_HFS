@@ -1,6 +1,12 @@
 {
-  "classification": {"member_role": "brace", "seismic_level": "none", "system": "NOT_DETAILED"},
-  "quantities": {"fabricated_length": 1500},
+  "classification": {
+    "member_role": "brace",
+    "seismic_level": "none",
+    "system": "NOT_DETAILED"
+  },
+  "quantities": {
+    "fabricated_length": 1500
+  },
   "section_name": "PTE120X60X2MM",
   "material": "ASTM A500 Gr C (SREC)",
   "lengths": {
@@ -33,28 +39,11 @@
     "An": 600,
     "U": 0.9
   },
-  "cases": [
-    {
-      "name": "Combinación 1 — compresión",
-      "P": -100
-    },
-    {
-      "name": "Combinación 2 — tracción",
-      "P": 120
-    },
-    {
-      "name": "Combinación 3 — flexión x",
-      "Mx_3": 5
-    },
-    {
-      "name": "Combinación 4 — flexión y",
-      "My_2": 2.5
-    },
-    {
-      "name": "Construcción — montaje",
-      "condition": "construction",
-      "Mx_3": 2.2,
-      "Vy_2": 7.6
-    }
-  ]
+  "etabs": {
+    "forces": "../../../etabs/Element Forces - Diagonales - Ultimas.xlsx",
+    "combinations": "../../../etabs/Combinaciones.xlsx",
+    "unique_names": [
+      "1032"
+    ]
+  }
 }

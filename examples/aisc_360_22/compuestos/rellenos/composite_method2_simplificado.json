@@ -1,0 +1,53 @@
+{
+  "classification": {
+    "member_role": "column",
+    "seismic_level": "ordinary",
+    "system": "C-OMF"
+  },
+  "tau_b": 0.8,
+  "section_name": "PTE100X50X3MM",
+  "material": "ASTM A500 Gr C (SREC)",
+  "lengths": {
+    "ultimate": {
+      "Lx_3": 2000,
+      "Ly_2": 2000,
+      "Lz_1": 2000
+    },
+    "construction": {
+      "Lx_3": 2000,
+      "Ly_2": 1000,
+      "Lz_1": 1000
+    }
+  },
+  "serviceability": {
+    "actual_span": 2000,
+    "effective_span": 2000,
+    "deflections": {
+      "live_short": 4.0,
+      "dead_short": 5.0,
+      "total_long": 6.7
+    },
+    "limit_divisors": {
+      "live_short": 360,
+      "dead_short": 240,
+      "total_long": 240
+    }
+  },
+  "composite": {
+    "kind": "filled",
+    "pour_height": 2000,
+    "concrete": {
+      "fc": 35,
+      "wc": 2320,
+      "lightweight": false
+    },
+    "interaction": "M2S"
+  },
+  "etabs": {
+    "forces": "../../../etabs/Element Forces - Columnas - Ultimas.xlsx",
+    "combinations": "../../../etabs/Combinaciones.xlsx",
+    "unique_names": [
+      "1020"
+    ]
+  }
+}
