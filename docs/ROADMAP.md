@@ -20,8 +20,19 @@ Cada punto se incorpora de a uno, con sus pruebas, y se borra de aquí cuando qu
 ## 2. Revisión ingenieril
 
 Revisión por el usuario de las decisiones normativas registradas en [D](chapter-d.md), [E](chapter-e.md),
-[F](chapter-f.md), [G](chapter-g.md), [H](chapter-h.md), [I](chapter-i.md) y el [Apéndice 4](appendix-4.md) (índice en
-[decision.md](decision.md#normativas-índice)).
+[F](chapter-f.md), [G](chapter-g.md), [H](chapter-h.md), [I](chapter-i.md), el [Apéndice 4](appendix-4.md), el
+[Apéndice 6](appendix-6.md) y [AISC 341-22](aisc-341.md) (índice en [decision.md](decision.md#normativas-índice)).
+
+### Decisiones por confirmar (Apéndice 6 y D1.2, 2026-12-04)
+
+1. **Cb = 1 en el alivio de Lbr (DA6-4):** la mayor longitud que desarrolla Mr se calcula con Cb = 1, lo conservador; con el
+   Cb de cada tramo sería mayor y la rigidez requerida, menor.
+2. **Condiciones (DA6-3):** los arriostres se calculan con las combinaciones últimas y de sobrerresistencia; construcción e
+   incendio no entran.
+3. **βsec (DA6-7):** usa solo los rigidizadores del miembro; sin ellos, el arriostramiento torsional de muchas vigas resulta
+   no efectivo. Falta decidir si se declaran los rigidizadores de la conexión del arriostre.
+4. **Combinación gobernante con Mr = Ry·Fy·Z:** en las vigas de D1.2, Mr es constante y la memoria muestra como gobernante la
+   primera combinación; podría decir que no depende de las combinaciones.
 
 ### Ejemplos de trabajo con la viga 351 (pendientes de revisión del usuario)
 
@@ -45,23 +56,31 @@ muestran hasta que el usuario las agregue a `examples/etabs/`.
 
 ## 3. Criterios prescriptivos de AISC 341-22, etapas siguientes
 
-Las relaciones ancho-espesor de D1.1, la esbeltez de riostras y el arriostramiento de vigas de D1.2 están hechos y contrastados con el *Seismic Design
-Manual*, 4.ª ed. ([aisc-341.md](aisc-341.md)). Los ejemplos del manual (en `references/`) sirven para contrastar cada etapa.
-Siguen, de a una:
+Hechos y contrastados con el *Seismic Design Manual*, 4.ª ed.: relaciones ancho-espesor de D1.1, esbeltez de riostras y
+arriostramiento de vigas de D1.2 con los arriostres del Apéndice 6 ([aisc-341.md](aisc-341.md),
+[appendix-6.md](appendix-6.md)). Siguen, en el orden de AISC 341-22 y de a una, cada una con sus decisiones consultadas, su
+oráculo y su contraste con el manual (en `references/`):
 
-1. **Resistencia requerida de columnas con sobrerresistencia (D1.4a):** Pr con Ω0·QE. Ejemplos 4.3.2, 5.2.2 y 5.3.3.
+1. **Columnas con sobrerresistencia (D1.4a):** Pr con las combinaciones de `Condicion` = `Sobrerresistencia`. Columnas de
+   OCCS y SCCS con Pr ≤ 0,15·Py (E5.4a, E6.4a). Ejemplos 4.3.2, 5.2.2 y 5.3.3.
 2. **Columna fuerte–viga débil de SMF (E3.4a):** ΣM*pc/ΣM*pb > 1, con sus excepciones. Ejemplo 4.3.7.
-3. **Riostras de SCBF y OCBF por capacidad:** resistencias esperadas a tracción (Ry·Fy·Ag) y a compresión, con las que se
-   diseñan vigas y columnas (F1.3, F2.3), y riostras de pórticos de solo tracción (F1.5a). Ejemplos 5.2.1 a 5.2.6, 5.3.2,
-   5.3.4 y 5.3.5.
-4. **Enlaces de EBF:** resistencia a cortante del enlace (F3.5b.2), límite de longitud con fuerza axial (F3-10, F3-11) y
-   rigidizadores (F3.5b.4); viga fuera del enlace y riostras por capacidad. Ejemplos 5.4.2 a 5.4.5.
-5. **STMF y BRBF:** segmento especial de STMF (E4) y riostras, vigas y columnas de BRBF (F4). Ejemplos 4.4.2, 4.4.4 y 5.5.1
+3. **Riostras de OCBF y SCBF:** riostras de pórticos de solo tracción (F1.5a) y resistencias esperadas a tracción y a
+   compresión (F2.3), reportadas. Ejemplos 5.2.1 a 5.2.6, 5.3.2, 5.3.4 y 5.3.5.
+4. **Riostras armadas de SCBF:** separación de los conectores, a/ri ≤ 0,4·Lc/r (F2.5b(b)), y Ae ≥ Ag (F2.5b(c)).
+5. **Enlaces de EBF:** resistencia esperada (F3.3), rotación declarada por el analista (F3.4a), resistencia a cortante
+   (F3.5b.2), límite de longitud con fuerza axial (F3-10, F3-11) y rigidizadores (F3.5b.4). Ejemplos 5.4.2 a 5.4.5.
+6. **SPSW:** placa del alma (F5-1) y rigidez de los elementos de borde (F5.4a).
+7. **STMF y BRBF:** segmento especial de STMF (E4) y riostras, vigas y columnas de BRBF (F4). Ejemplos 4.4.2, 4.4.4 y 5.5.1
    a 5.5.3.
-6. **Compuestos:** columnas embebidas (D1.4b), vigas embebidas (D1.2a.2) y columnas de SCCS (E6-1), vigas de acoplamiento de C-OSW y muros compuestos (H4 a H8). Ejemplo 7.5.2.
-7. **Fuera de este repositorio por ahora:** conexiones precalificadas (AISC 358, RBS y BFP de los ejemplos 4.3.5 y 4.3.6),
-   empalmes y bases de columnas (4.5.x), conexiones de riostras (5.x) y diafragmas (8.4.1), porque el repositorio no cubre
-   conexiones.
+8. **Compuestos:** columnas embebidas (D1.4b), vigas embebidas (D1.2a.2), columnas de SCCS (E6-1), vigas de acoplamiento de
+   C-OSW y muros compuestos (H4 a H8). Ejemplo 7.5.2.
+9. **Ejemplos por sistema** en `examples/aisc_341_22/<sistema>/` (hecho: SMF). Faltan: IMF (viga con arriostramiento
+   moderado), OCCS y SCCS (columna), OCBF (riostra en V y de solo tracción), SCBF (riostra PTE con F2.3, riostra 2L con
+   conectores y Ae, columna con Ω0), EBF (enlace), SPSW (elemento de borde), C-SMF (columna embebida) y diseños de una viga
+   de SMF y una riostra de SCBF.
+10. **Fuera de este repositorio por ahora:** conexiones precalificadas (AISC 358, RBS y BFP de los ejemplos 4.3.5 y 4.3.6),
+    zonas protegidas (D1.3), empalmes y bases de columnas (4.5.x), conexiones de riostras (5.x) y diafragmas (8.4.1), porque
+    el repositorio no cubre conexiones.
 
 ## 4. Diseño ampliado
 
@@ -75,8 +94,11 @@ Siguen, de a una:
 1. **Tabla de servicio:** usarla cuando haya revisiones de servicio que la necesiten.
 2. **Columnas y riostras:** las tablas «Element Forces - Columns» y «Braces» ya se leen; sus filas de los ejemplos son
    sintéticas y faltan tablas reales.
-3. **Tablas reales en los ejemplos:** los de `examples/aisc_360_22/` usan tablas sintéticas con las fuerzas de antes; se
-   reemplazan por exportaciones de modelos cuando el usuario las tenga.
+3. **Proyecto real en los ejemplos:** los Excel de trabajo de `examples/etabs/` tienen solo la viga 351; las pruebas usan
+   elementos sintéticos en `examples/etabs/pruebas/`. Cuando el usuario cargue su modelo (vigas, columnas, diagonales y
+   combinaciones de construcción, incendio y sobrerresistencia), cada ejemplo de trabajo apunta a su elemento.
+4. **Filas sin fuerzas:** una fila de ETABS con P, V2, V3, M2 y M3 exactamente nulos da un case sin demanda, que hoy se
+   rechaza; hay que decidir si se omite con advertencia.
 
 ## 6. Cálculo pendiente de AISC 360-22
 
@@ -86,8 +108,10 @@ Siguen, de a una:
    - restricción de columnas frías (A-4-10M);
    - miembros embebidos, que 4.2.4d no cubre.
 3. **Rigideces de vigas compuestas.**
-4. **Torsión (H3).**
-5. **Fuera del alcance actual:**
+4. **Apéndice 6, lo que falta:** arriostramiento torsional continuo (6.3.2b), arriostres en construcción e incendio y
+   arriostramiento de cerchas (Commentary).
+5. **Torsión (H3).**
+6. **Fuera del alcance actual:**
    - longitudes efectivas y análisis de segundo orden (Capítulo C);
    - conexiones (Capítulo J);
    - los demás capítulos.
