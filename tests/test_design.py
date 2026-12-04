@@ -54,16 +54,17 @@ def test_without_quantities_only_the_per_metre_values(engine):
     (_, _, result), = execute_payload(BEAM, engine)
     assert result.quantities["weight_per_m"] == 52 and "weight_kg" not in result.quantities
     text = render_text(report_blocks([(None, *execute_payload(BEAM, engine)[0][1:])]))
-    assert "## 12. Peso, área superficial y costo del perfil" in text and "Costo no declarado" in text
+    assert "## 13. Peso, área superficial y costo del perfil" in text and "Costo no declarado" in text
     assert "Costo del perfil:" not in text
 
 
-def test_report_has_the_cost_on_the_first_page_and_in_chapter_12(engine):
+def test_report_has_the_cost_on_the_first_page_and_in_chapter_13(engine):
     executions = execute_payload({**BEAM, "quantities": {"fabricated_length": 8000}, "cost": COST}, engine)
     text = render_text(report_blocks(executions))
     first_page = text.split("## 1.")[0]
     assert "Costo del perfil: 3,189,440.00 COP" in first_page and "Peso=416.000 kg" in first_page
-    assert text.rstrip().endswith("Costo total del perfil                                        3,189,440.00")
+    chapter = text[text.index("## 13. Peso, área superficial y costo del perfil"):text.index("## 14. Índices DCR")]
+    assert chapter.rstrip().endswith("Costo total del perfil                                        3,189,440.00")   # before the DCR
 
 
 def test_the_cost_of_a_catalog_shape_without_perimeter_is_an_error(engine):

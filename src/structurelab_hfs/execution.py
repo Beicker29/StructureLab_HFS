@@ -61,7 +61,18 @@ def execute_payload(payload: dict, engine: SteelDesignEngine) -> list[tuple[str 
         result.quantities = member_quantities(case, engine.section_for(case))
     for group in member_groups(executions):
         _require_construction_case(group)
+    for element in element_cases(executions):
+        element[0][2].bracing = engine.bracing(element)
     return executions
+
+
+def element_cases(executions: list) -> list[list]:
+    """The cases of each ETABS element (station.element) of each section; without stations, those of each section."""
+    groups: dict[tuple, list] = {}
+    for execution in executions:
+        station = execution[1].station
+        groups.setdefault((execution[1].section_name, station.element if station else None), []).append(execution)
+    return list(groups.values())
 
 
 def member_groups(executions: list) -> list[list]:

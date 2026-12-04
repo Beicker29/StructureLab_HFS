@@ -6,6 +6,7 @@ force and flexure acting together, or flexure about two axes, add the interactio
 case.composite sends each demand to Chapter I, which uses Chapters E, F and G where it refers to them.
 Section stiffnesses (domain/stiffness.py) are reported whatever the demands.
 """
+from .domain.bracing import member_bracing
 from .domain.composite.anchor import composite_anchor
 from .domain.composite.common import uses_appendix_2
 from .domain.composite.interaction import (
@@ -82,6 +83,10 @@ class SteelDesignEngine:
         if section is None:
             raise SectionNotFoundError(f"No se encontró la sección {name} en el catálogo.", details={"section": name})
         return validate_section(section)
+
+    def bracing(self, executions: list) -> dict:
+        """Appendix 6: the bracing of one element, from all its load cases (domain.bracing); informative."""
+        return member_bracing(executions, self.section_for(executions[0][1]), catalog=self._catalog)
 
     def section_for(self, case: SteelCase) -> Section:
         if case.custom_section is not None:

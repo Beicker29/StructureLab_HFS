@@ -32,10 +32,10 @@
     "Lz_1": 5000
   },
   "etabs": {
-    "forces": "../../../etabs/Element Forces - Columnas - Ultimas.xlsx",
+    "forces": "../../../etabs/Element Forces - Vigas - Ultimas.xlsx",
     "combinations": "../../../etabs/Combinaciones.xlsx",
     "unique_names": [
-      "1012"
+      "351"
     ]
   }
 }

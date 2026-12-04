@@ -35,10 +35,10 @@
     "finish_per_m2": 14000
   },
   "etabs": {
-    "forces": "../../../etabs/Element Forces - Columnas - Ultimas.xlsx",
+    "forces": "../../../etabs/Element Forces - Vigas - Ultimas.xlsx",
     "combinations": "../../../etabs/Combinaciones.xlsx",
     "unique_names": [
-      "1027"
+      "351"
     ]
   }
 }

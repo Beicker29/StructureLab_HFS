@@ -237,7 +237,7 @@ def test_chapters_of_the_report(engine):
     text = calculation_report(case, engine.run(case))
     for heading in ("### 2.4 Rigideces para método directo", "## 4. Revisión de requerimientos técnicos",
                     "### 4.1 Propiedades mecánicas de los materiales", "### 4.2 Propiedades geométricas",
-                    "## 5. Revisión de condiciones de funcionalidad y/o servicio", "## 6. Revisión de capacidad a carga de compresión"):
+                    "## 6. Revisión de condiciones de funcionalidad y/o servicio", "## 7. Revisión de capacidad a carga de compresión"):
         assert heading in text
-    assert text.index("## 4. Revisión de requerimientos") < text.index("## 6. Revisión de capacidad a carga de compresión")
+    assert text.index("## 4. Revisión de requerimientos") < text.index("## 7. Revisión de capacidad a carga de compresión")
     assert "I1.3(a)" in text and "CUMPLE" in text and "Parámetro de reducción de rigidez (τb)" in text

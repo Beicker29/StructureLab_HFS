@@ -1,0 +1,33 @@
+{
+  "classification": {
+    "member_role": "beam",
+    "seismic_level": "special",
+    "system": "SMF"
+  },
+  "section_name": "W24X76",
+  "material": "ASTM A572 Gr 50",
+  "flexure": {
+    "tension_flange_holes": false
+  },
+  "lengths": {
+    "ultimate": {
+      "Lx_3": 9144,
+      "Ly_2": 2032,
+      "Lz_1": 2032
+    }
+  },
+  "tension": {
+    "An_Ag": 1.0,
+    "U": 1.0
+  },
+  "quantities": {
+    "fabricated_length": 9144
+  },
+  "etabs": {
+    "forces": "../../etabs/Element Forces - Vigas - Ultimas.xlsx",
+    "combinations": "../../etabs/Combinaciones.xlsx",
+    "unique_names": [
+      "351"
+    ]
+  }
+}

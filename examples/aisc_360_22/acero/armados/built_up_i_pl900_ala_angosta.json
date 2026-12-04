@@ -29,11 +29,15 @@
   "flexure": {
     "tension_flange_holes": false
   },
+  "tension": {
+    "An_Ag": 1.0,
+    "U": 1.0
+  },
   "etabs": {
     "forces": "../../../etabs/Element Forces - Vigas - Ultimas.xlsx",
     "combinations": "../../../etabs/Combinaciones.xlsx",
     "unique_names": [
-      "1005"
+      "351"
     ]
   }
 }

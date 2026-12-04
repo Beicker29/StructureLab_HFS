@@ -3,7 +3,7 @@
 Motor de cálculo de la **resistencia de miembros de acero** según ANSI/AISC 360-22,
 solo LRFD: capítulos D (tracción), E (compresión), F (flexión), G (cortante), H
 (interacción de fuerza axial y flexión) e I (miembros compuestos: PTE rellenos, W embebidos, vigas,
-muros de placas y anclajes de componentes), con los Apéndices 2 y 4 (incendio, método simple)
+muros de placas y anclajes de componentes), con los Apéndices 2, 4 (incendio, método simple) y 6 (arriostramiento de miembros)
 (`a360-22w.pdf` y erratas de enero 2025 y septiembre 2026, copias locales en `references/` que no se versionan). Perfiles del catálogo
 `src/structurelab_hfs/data/sections.xlsx` (base AISC v16 métrica + PTE) o barras macizas definidas en
 la entrada.
@@ -35,9 +35,10 @@ documento de su capítulo. Todas las salidas incluyen el resultado en JSON y la 
 | Vigas compuestas | Flexión positiva y negativa, cortante, conectores, construcción, deflexiones e incendio | [compuestos](docs/formatos/compuestos.md) |
 | Muros de placas, muros en C y vigas de acoplamiento | I2.3, I3.5, I4 e I5(c); Guía 38 para los muros en C y las vigas de acoplamiento | [compuestos](docs/formatos/compuestos.md) |
 | Diseño de perfiles del catálogo (hojas W_IPE_HEA_HEB, C, L y 2L; PTE cuando tengan PB) | Las N opciones más baratas que cumplen, primero las usualmente disponibles, con una memoria cada una | [diseño](docs/formatos/acero.md#diseño) |
-| Peso, área superficial y costo | En toda memoria (capítulo 12 y primera hoja), con `quantities` y `cost`; no es norma | [costo](docs/formatos/acero.md#peso-área-superficial-y-costo) |
+| Peso, área superficial y costo | En toda memoria (capítulo 13 y primera hoja), con `quantities` y `cost`; no es norma | [costo](docs/formatos/acero.md#peso-área-superficial-y-costo) |
 | Solicitaciones desde ETABS | La única entrada: plantillas que toman todas las estaciones de las combinaciones elegidas de la tabla Element Forces, con su condición (última, sobrerresistencia, construcción o incendio, con sus temperaturas), para verificar o diseñar; una memoria por Unique Name | [ETABS](docs/formatos/etabs.md) |
-| Clasificación y AISC 341-22, etapa 1 | Tipo, nivel sísmico y sistema, obligatoria; relaciones ancho-espesor de ductilidad alta y moderada (D1.1) y esbeltez de riostras, obligatorias | [clasificación](docs/formatos/acero.md#clasificación-del-miembro), [AISC 341](docs/aisc-341.md) |
+| Clasificación y AISC 341-22 | Tipo, nivel sísmico y sistema, obligatoria; relaciones ancho-espesor de ductilidad alta y moderada (D1.1), esbeltez de riostras y separación de los arriostres de vigas (D1.2), obligatorias; capítulo 5 de la memoria |
+| Arriostramientos (Apéndice 6) | Resistencia y rigidez requeridas de los arriostres laterales (panel y puntual) y torsionales, por tramo con las estaciones de ETABS, y los de D1.2 y D1.2c; capítulo 11, informativo | [Apéndice 6](docs/appendix-6.md) | [clasificación](docs/formatos/acero.md#clasificación-del-miembro), [AISC 341](docs/aisc-341.md) |
 
 ## Instalación
 

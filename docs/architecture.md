@@ -14,8 +14,9 @@ src/structurelab_hfs/
 │   ├── composite.py             fórmulas puras I1.6, I2, I3, I4, I5, I8.2, I8.3; Fig. C-I3.8 y Método 2 del Commentary
 │   ├── appendix_2.py            fórmulas puras del Apéndice 2
 │   ├── appendix_4.py            retenciones de las Tablas A-4.2.1 y A-4.2.2
+│   ├── appendix_6.py            fórmulas puras del Apéndice 6 (A-6-1 a A-6-12)
 │   └── compression.py           fórmulas puras E1, E3–E7 y límites λr de B4.1a
-├── codes/aisc_341_22/           AISC 341-22: members.py (Tablas D1.1a y D1.1b, F1-1, F2.5b, Mp y Vp de enlaces)
+├── codes/aisc_341_22/           AISC 341-22: members.py (Tablas D1.1a y D1.1b, F1-1, F2.5b, Mp y Vp de enlaces, D1-1, D1-2, D1-4, D1-5)
 ├── codes/aisc_dg06/             Design Guide 6, no es norma: filled.py, members.py
 ├── codes/aisc_dg38/             Design Guide 38, no es norma: walls.py, fire.py
 ├── domain/
@@ -32,7 +33,8 @@ src/structurelab_hfs/
 │   ├── requirements.py          requerimientos técnicos de materiales y geometría; uno obligatorio incumplido impide el PASS
 │   ├── coverage.py              obligaciones de D, E, F, G y H derivadas del texto, independientes
 │   ├── quantities.py            peso (W·L), área superficial (PB·L) y costo del miembro; no es norma
-│   ├── seismic.py               AISC 341-22: miembros designados, relaciones ancho-espesor y esbeltez de riostras
+│   ├── seismic.py               AISC 341-22: miembros designados, relaciones ancho-espesor, esbeltez de riostras y separación de D1.2
+│   ├── bracing.py               Apéndice 6: arriostres de cada elemento por tramo (estaciones de ETABS), con D1.2 y D1.2c; informativo
 │   └── validation.py            validación de caso y sección
 ├── engine.py                    una comprobación por demanda (D/E por P, F por Mx_3/My_2 o w/z, G por Vy_2/Vx_3),
 │                                interacción H si actúan juntas fuerza axial y flexión → estado
@@ -93,7 +95,8 @@ Un dominio sin datos o sin decisión ingenieril lanza `RuleNotImplementedError` 
 | Qué chequeos interactúan y con qué resistencias | `domain/interaction.py` |
 | Fórmulas que solo aparecen en una Design Guide | `codes/aisc_dg06/`, `codes/aisc_dg38/` |
 | Ecuaciones I2 a I5, I8.2, φ del Capítulo I, bloques de tensiones | `codes/aisc_360_22/composite.py` |
-| Ecuaciones de los Apéndices 2 y 4 | `codes/aisc_360_22/appendix_<n>.py` |
+| Ecuaciones de los Apéndices 2, 4 y 6 | `codes/aisc_360_22/appendix_<n>.py` |
+| Arriostres de cada elemento (Apéndice 6, D1.2c) | `domain/bracing.py` |
 | Selección por tipo de miembro compuesto, geometría y requisitos del Capítulo I | `domain/composite/` |
 | Muros en C, vigas de acoplamiento y revisiones de incendio de la guía | `domain/speedcore.py` |
 | Propiedades a temperatura y alcance del método simple (Apéndice 4) | `domain/fire.py` |

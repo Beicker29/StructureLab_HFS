@@ -24,11 +24,11 @@ def test_report_shows_inputs_modes_and_governing_values(engine):
     text = calculation_report(case, result)
     c = result.compression
     assert "RESULTADO: PASS" in text and "catálogo C fila" in text
-    for heading in ("## 6. Revisión de capacidad a carga de compresión", "### 6.1 Compresión (Capítulo E); case gobernante: única",
-                    "Clasificación de elementos (B4.1a):", "#### 6.1.1 Respecto de x, eje 3", "#### 6.1.2 Respecto de y, eje 2",
-                    "#### 6.1.3 Torsional, respecto del eje 1", "##### 6.1.1.1 ELR #1: Pandeo por flexión (FB)",
-                    "##### 6.1.3.1 ELR #1: Pandeo flexotorsional (FTB)", "Resistencia:",
-                    "Obligaciones del Capítulo E (comprobación independiente):", "### 11.4 Notas y limitaciones"):
+    for heading in ("## 7. Revisión de capacidad a carga de compresión", "### 7.1 Compresión (Capítulo E); case gobernante: única",
+                    "Clasificación de elementos (B4.1a):", "#### 7.1.1 Respecto de x, eje 3", "#### 7.1.2 Respecto de y, eje 2",
+                    "#### 7.1.3 Torsional, respecto del eje 1", "##### 7.1.1.1 ELR #1: Pandeo por flexión (FB)",
+                    "##### 7.1.3.1 ELR #1: Pandeo flexotorsional (FTB)", "Resistencia:",
+                    "Obligaciones del Capítulo E (comprobación independiente):", "### 14.4 Notas y limitaciones"):
         assert heading in text
     assert "Disposiciones aplicadas" not in text and "Estados límite" not in text      # each ELR has its own table
     for mode in c["modes"].values():
@@ -110,27 +110,33 @@ CHAPTERS = (
     "## 4. Revisión de requerimientos técnicos",
     "### 4.1 Propiedades mecánicas de los materiales",
     "### 4.2 Propiedades geométricas",
-    "## 5. Revisión de condiciones de funcionalidad y/o servicio",
-    "### 5.1 Revisión de deflexiones",
-    "### 5.2 Condición de construcción",
-    "## 6. Revisión de capacidad a carga de compresión",
-    "## 7. Revisión de capacidad a carga de tracción",
-    "## 8. Revisión de capacidad a fuerza cortante",
-    "### 8.1 Condiciones de construcción",
-    "#### 8.1.1 A lo largo de x, eje 3 (Vx_3)",
-    "#### 8.1.2 A lo largo de y, eje 2 (Vy_2)",
-    "### 8.2 Condiciones últimas",
-    "### 8.3 Condiciones últimas con sobrerresistencia",
-    "### 8.4 Condiciones de incendio",
-    "## 9. Revisión de capacidad a momento flector",
+    "## 5. Revisión sísmica (AISC 341-22)",
+    "### 5.1 Clasificación del miembro",
+    "### 5.2 Relaciones ancho-espesor (D1.1, Tablas D1.1a y D1.1b)",
+    "### 5.3 Otros requisitos de los miembros",
+    "## 6. Revisión de condiciones de funcionalidad y/o servicio",
+    "### 6.1 Revisión de deflexiones",
+    "### 6.2 Condición de construcción",
+    "## 7. Revisión de capacidad a carga de compresión",
+    "## 8. Revisión de capacidad a carga de tracción",
+    "## 9. Revisión de capacidad a fuerza cortante",
     "### 9.1 Condiciones de construcción",
-    "#### 9.1.1 Respecto de x, eje 3 (Mx_3; en ángulos simples, eje principal w)",
-    "#### 9.1.2 Respecto de y, eje 2 (My_2; en ángulos simples, eje principal z)",
+    "#### 9.1.1 A lo largo de x, eje 3 (Vx_3)",
+    "#### 9.1.2 A lo largo de y, eje 2 (Vy_2)",
     "### 9.2 Condiciones últimas",
     "### 9.3 Condiciones últimas con sobrerresistencia",
     "### 9.4 Condiciones de incendio",
-    "## 10. Revisión de capacidad a momento torsional",
-    "## 11. Índices DCR",
+    "## 10. Revisión de capacidad a momento flector",
+    "### 10.1 Condiciones de construcción",
+    "#### 10.1.1 Respecto de x, eje 3 (Mx_3; en ángulos simples, eje principal w)",
+    "#### 10.1.2 Respecto de y, eje 2 (My_2; en ángulos simples, eje principal z)",
+    "### 10.2 Condiciones últimas",
+    "### 10.3 Condiciones últimas con sobrerresistencia",
+    "### 10.4 Condiciones de incendio",
+    "## 11. Arriostramientos (AISC 360-22, Apéndice 6)",
+    "## 12. Revisión de capacidad a momento torsional",
+    "## 13. Peso, área superficial y costo del perfil",
+    "## 14. Índices DCR",
 )
 
 
@@ -141,7 +147,7 @@ def example_documents():
             yield path.name, group
 
 
-def test_every_report_has_its_eleven_chapters_in_order():
+def test_every_report_has_its_chapters_in_order():
     for name, group in example_documents():
         text = render_text(report_blocks(group))
         positions = [text.find(f"{heading}\n") for heading in CHAPTERS]
@@ -159,7 +165,7 @@ def test_what_does_not_apply_or_is_missing_is_said_explicitly(engine):
                      "No aplica: ningún case en condiciones de incendio tiene Vx_3", "No aplica: ningún case de incendio.",
                      "Falta implementación: la entrada no admite momento torsional"):
         assert sentence in text
-    assert "### 7.1 Tracción (Capítulo D); case gobernante: única" in text
+    assert "### 8.1 Tracción (Capítulo D); case gobernante: única" in text
 
 
 def test_symbols_are_named_in_words(engine):
@@ -303,7 +309,7 @@ def test_composite_beam_report_has_construction_and_deflections(engine):
                      f"Flexión respecto de x (eje 3) (Capítulo F); case gobernante: {element} · Concrete pour · x = 0.000 m.",
                      f"Flexión respecto de x (eje 3) (Capítulo I); case gobernante: {element} · Flexure and shear · x = 0.000 m."):
         assert sentence in text
-    construction = text[text.index("### 9.1 Condiciones de construcción"):text.index("### 9.2 Condiciones últimas")]
+    construction = text[text.index("### 10.1 Condiciones de construcción"):text.index("### 10.2 Condiciones últimas")]
     assert "Concrete pour" in construction and "Flexure and shear" not in construction
 
 
@@ -332,7 +338,7 @@ def test_examples_show_deflections_and_construction(engine, stem):
     construction = [r for _, case, r in groups[0] if case.condition == "construction"]
     assert construction and all(r.status.value == "PASS" for r in construction)
     assert len(groups[0][0][2].serviceability) == 3
-    section = text[text.index("### 9.1 Condiciones de construcción"):text.index("### 9.2 Condiciones últimas")]
+    section = text[text.index("### 10.1 Condiciones de construcción"):text.index("### 10.2 Condiciones últimas")]
     assert "case gobernante" in section and "No aplica: la entrada no indica deflexiones" not in text
 
 

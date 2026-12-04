@@ -544,12 +544,12 @@ def test_report_of_a_fire_case(engine):
         "Tabla A-4.2.1",
         "Incendio a 550 °C — flexocompresión",
         "sin efecto",
-        f"### 6.2 Compresión (Capítulo E), condiciones de incendio; case gobernante: {unique_name('w_shape.json')} · Incendio a 550 °C — "
+        f"### 7.2 Compresión (Capítulo E), condiciones de incendio; case gobernante: {unique_name('w_shape.json')} · Incendio a 550 °C — "
         "flexocompresión · x",
-        "### 7.2 Tracción (Capítulo D), condiciones de incendio",
+        "### 8.2 Tracción (Capítulo D), condiciones de incendio",
         "Apéndice 4, 4.2.4d",
         "A-4-9",
-        "### 9.4 Condiciones de incendio",
+        "### 10.4 Condiciones de incendio",
         "combinación A-4-1",
     ):
         assert sentence in text, sentence

@@ -33,7 +33,7 @@ TEMPERATURES = {"t acero (c)": "steel_temperature", "t concreto (c)": "concrete_
 LAYERS_SHEET = "Temperaturas por capas"
 PROFILES = {"concreto": "concrete_layers", "alma": "web_layers", "alas": "flange_layers"}
 # A template carries the member; the load cases (forces, condition, temperatures) come only from the ETABS workbooks.
-LOAD_FIELDS = ("cases", "name", "P", "Mx_3", "My_2", "Vy_2", "Vx_3", "condition", "fire")
+LOAD_FIELDS = ("cases", "name", "P", "Mx_3", "My_2", "Vy_2", "Vx_3", "condition", "fire", "station")
 
 
 def _plain(text) -> str:
@@ -212,7 +212,9 @@ def expand_template(template: dict, folder: Path) -> tuple[dict, dict[str, str],
         if name in element_of:
             raise ValidationError(f"Fila repetida en la tabla de ETABS: {name}.", code="ETABS_TABLE_INVALID")
         element_of[name] = str(row["Unique Name"])
-        case = {"name": name, **{key: float(row[column] or 0.0) for column, key in FORCES}} | combinations[combination]
+        case = ({"name": name, **{key: float(row[column] or 0.0) for column, key in FORCES}} | combinations[combination]
+                | {"station": {"element": str(row["Unique Name"]), "combination": f"{combination}{' ' + step if step else ''}",
+                               "x": float(row["Station"])}})
         if case["condition"] == "construction" and case["P"]:        # I3.1b: the steel section alone, flexure and shear
             construction_axial += 1
             case["P"] = 0.0

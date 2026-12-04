@@ -5,9 +5,9 @@ los campos de entrada y de salida están, una sola vez, en [docs/formatos/](../d
 
 Todas las solicitaciones salen de tablas de ETABS: cada ejemplo es una plantilla con el bloque `etabs`
 ([formato](../docs/formatos/etabs.md)). Los Excel son los 7 de un proyecto, en `etabs/`: fuerzas de vigas, columnas y
-diagonales (últimas y servicio) y combinaciones. Cada plantilla apunta al archivo de fuerzas de su tipo de miembro y a sus
-Unique Name. Salvo la viga 351, de un modelo real, las filas son **sintéticas**: las fuerzas de los ejemplos con el formato
-de ETABS ([detalle](etabs/LEEME.md)).
+diagonales (últimas y servicio) y combinaciones. Los ejemplos de trabajo leen la viga 351 de un modelo real; las copias de
+`pruebas/` leen elementos **sintéticos** de `etabs/pruebas/` (las fuerzas de cada ejemplo con el formato de ETABS), que
+muestran lo que dice la columna «Qué muestra» de cada `LEEME.md` ([detalle](etabs/LEEME.md)).
 
 Dos copias de cada ejemplo:
 
@@ -35,6 +35,8 @@ examples/
 │       ├── embebidos/       W embebido y anclaje (I8.3)
 │       ├── vigas/           viga compuesta con conectores, construcción e incendio
 │       └── muros/           muro de placas, muro en C y viga de acoplamiento (Guía 38)
+├── aisc_341_22/             ANSI/AISC 341-22, una carpeta por sistema sísmico
+│   └── SMF/                 pórticos especiales resistentes a momento
 └── etabs/                   los 7 Excel de ETABS del proyecto (vigas, columnas y diagonales, últimas y servicio;
                              combinaciones), con su pruebas/
 ```
@@ -58,6 +60,7 @@ activa solo al abrir una terminal).
 | `aisc_360_22/compuestos/embebidos` | [LEEME.md](aisc_360_22/compuestos/embebidos/LEEME.md) |
 | `aisc_360_22/compuestos/vigas` | [LEEME.md](aisc_360_22/compuestos/vigas/LEEME.md) |
 | `aisc_360_22/compuestos/muros` | [LEEME.md](aisc_360_22/compuestos/muros/LEEME.md) |
+| `aisc_341_22/SMF` | [LEEME.md](aisc_341_22/SMF/LEEME.md) |
 | `etabs` | [LEEME.md](etabs/LEEME.md) |
 
 Todos los ejemplos (sin `pruebas/`):

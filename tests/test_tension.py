@@ -90,7 +90,7 @@ def test_tension_does_not_require_lengths_nor_e(engine):
 def test_tension_report(engine):
     case = tension_case("W14X90", An=15000, U=0.9, P=2000)
     text = calculation_report(case, engine.run(case))
-    assert "tracción W14X90" in text and "#### 7.1.1 Axial, a lo largo del eje 1" in text
-    assert "##### 7.1.1.1 ELR #1: Fluencia en la sección bruta (TY)" in text and "ELR #2: Rotura en la sección neta (TR)" in text
+    assert "tracción W14X90" in text and "#### 8.1.1 Axial, a lo largo del eje 1" in text
+    assert "##### 8.1.1.1 ELR #1: Fluencia en la sección bruta (TY)" in text and "ELR #2: Rotura en la sección neta (TR)" in text
     assert any(" Ae " in line and "AISC 360-22 D3, Ec. D3-1" in line for line in text.splitlines())
     assert "Obligaciones del Capítulo D" in text and "min(φt·Pn) = 4556.250 kN (TR)" in text

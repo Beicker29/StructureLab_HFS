@@ -185,7 +185,7 @@ def test_report_shows_the_table_and_the_figure_is_in_the_pdf(engine):
     case = filled(P=-100, Mx_3=10, lengths=LENGTHS)
     result = engine.run(case)
     text = calculation_report(case, result)
-    section = text[text.index("### 11.2"):text.index("### 11.3")]
+    section = text[text.index("### 14.2"):text.index("### 14.3")]
     assert "Tabla 6-3" in section and "Punto" in section and "no decide el estado" in section
     blocks = report_blocks([(None, case, result)])
     assert any(b["kind"] == "chart" for b in blocks)

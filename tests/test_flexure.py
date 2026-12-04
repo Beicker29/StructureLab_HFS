@@ -210,7 +210,7 @@ def test_flexure_report(engine):
     case = flexure_case(REFERENCE["RHSS-F7-3-slender-flange"]["spec"])
     text = calculation_report(case, engine.run(case))
     assert (
-        "#### 9.2.2 Respecto de y, eje 2 (My_2; en ángulos simples, eje principal z)" in text
+        "#### 10.2.2 Respecto de y, eje 2 (My_2; en ángulos simples, eje principal z)" in text
         and "Flexión respecto de y (eje 2) (Capítulo F); case gobernante: única." in text
         and "F7-3" in text
         and "be" in text

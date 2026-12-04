@@ -1,4 +1,4 @@
-# AISC 341-22 — primera etapa
+# AISC 341-22
 
 Requisitos de miembros de ANSI/AISC 341-22, *Seismic Provisions for Structural Steel Buildings* (`a341-22w.pdf`, local en
 `references/`), que salen de la clasificación de cada miembro ([formato](formatos/acero.md#clasificación-del-miembro)). Solo
@@ -13,8 +13,13 @@ LRFD (αs = 1,0). Código: fórmulas en `codes/aisc_341_22/members.py`, selecci�
   (F2.5b(a), H2.5b).
 - **Riostras en K:** no se permiten en OCBF, SCBF ni BRBF (F1.4b, F2.4c, F4.4b).
 - **Enlaces de EBF:** se compara e con 1,6·Mp/Vp (Ec. F3-2, F3-3, F3-8 y F3-9) para la excepción de F3.5b.
+- **Arriostramiento de vigas (D1.2):** separación máxima de los arriostres, 0,17·ry·E/(Ry·Fy) en ductilidad moderada (D1-2) y
+  0,086·ry·E/(Ry·Fy) en alta (D1.2b), en las vigas I y canales de acero de IMF y C-IMF (moderada), SMF y C-SMF (alta), SPSW y las
+  de SCBF y BRBF en V o V invertida (moderada). La resistencia y la rigidez de los arriostres salen del Apéndice 6 de AISC 360-22
+  con Mr = Ry·Fy·Z (D1-1), y las de los arriostres junto a las rótulas plásticas de D1.2c (D1-4, D1-5), en el capítulo 11 de la
+  memoria ([appendix-6.md](appendix-6.md)).
 
-Son requerimientos técnicos obligatorios (capítulo 4.3 de la memoria): uno incumplido impide el PASS y, en diseño, descarta
+Son requerimientos técnicos obligatorios (capítulo 5 de la memoria, «Revisión sísmica (AISC 341-22)»): uno incumplido impide el PASS y, en diseño, descarta
 el perfil. Se revisan en las combinaciones últimas y de sobrerresistencia (DS341-9).
 
 ## Miembros designados
@@ -72,9 +77,20 @@ el perfil. Se revisan en las combinaciones últimas y de sobrerresistencia (DS34
   con espalda: la corta en LLBB y en alas iguales, la larga en SLBB.
 - **DS341-8** La esbeltez de la riostra es la mayor de K·L/r respecto de x (eje 3) y de y (eje 2), con las longitudes
   últimas; en ángulos simples, también la mayor longitud con rz.
-- **DS341-9** Las combinaciones con `Condicion` = `Sobrerresistencia` en el Excel de combinaciones también revisan D1.1 y la
-  esbeltez, con su Pr para Ca, como hace el *Seismic Design Manual* en 4.3.2. Es la opción más conservadora; queda para que el
-  usuario la confirme (2026-12-03).
+- **DS341-10** Lb de D1.2 es min(Ly_2, Lz_1) de las longitudes últimas, el mismo Lb del capítulo F (DF-13) (decisión del
+  usuario, 2026-12-04).
+- **DS341-11** El arriostramiento de las dos alas o torsional puntual (D1.2a(a)) está implícito en las longitudes: Ly_2 marca los
+  arriostres laterales y Lz_1 los torsionales. La memoria deja constancia de que es responsabilidad del analista (decisión del
+  usuario, 2026-12-04).
+- **DS341-12** La resistencia y la rigidez de los arriostres (Apéndice 6 con Mr = Ry·Fy·Z, Cd = 1, y D1.2c) se reportan para
+  diseñarlos y no cambian el estado de la viga; la separación Lb sí, porque es un requisito del miembro (decisión del usuario,
+  2026-12-04).
+- **DS341-13** D1.2 se programa para vigas I y canales de acero; las vigas embebidas (D1.2a.2) y las columnas de SCCS (E6-1)
+  quedan como «Falta implementación». Las vigas de SCBF y BRBF declaran `brace_configuration`: en V o V invertida se arriostran
+  por D1.2a (F2.4b, F4.4a) (decisión del usuario, 2026-12-04).
+- **DS341-9** Las combinaciones de sobrerresistencia se declaran en el Excel de combinaciones, con `Condicion` =
+  `Sobrerresistencia`, y también revisan D1.1 y la esbeltez, con su Pr para Ca, como hace el *Seismic Design Manual* en 4.3.2
+  (decisión del usuario, 2026-12-04).
 
 ## Contraste con el Seismic Design Manual
 
@@ -95,9 +111,11 @@ evalúan con E = 29 000 ksi. Tolerancia de 1 %, por el redondeo del manual. Prue
 En 4.3.2 el manual usa Pu con la carga sísmica con sobrerresistencia (D1.4a); el programa usa la P de cada combinación de las
 tablas de ETABS, también las marcadas como `Sobrerresistencia`. La resistencia requerida por capacidad (D1.4a) es una etapa siguiente.
 
+Contraste de D1.2 y del Apéndice 6 (ejemplos 4.3.3 y 4.3.4): [appendix-6.md](appendix-6.md#contraste-con-el-seismic-design-manual).
+
 ## Pendiente (etapas siguientes)
 
-- Arriostramiento de vigas de ductilidad alta y moderada (D1.2) y zonas protegidas.
+- Zonas protegidas (D1.3), vigas embebidas (D1.2a.2) y columnas de SCCS (E6-1).
 - Resistencias requeridas por capacidad (sobrerresistencia, Ry·Fy) de columnas, vigas y conexiones.
 - Miembros compuestos embebidos (D1.4b) y muros compuestos (H4 a H8).
 - Excepción de riostras en pórticos de solo tracción (F1.5a) y puntales de MT-SCBF.

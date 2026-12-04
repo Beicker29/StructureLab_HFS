@@ -4,6 +4,9 @@
   its members (E2.5a, E3.5a, E4.5a, E4.5d, E6.5a, F1.5a, F2.5a, F3.5a, F3.5b, F4.5a, F5.5a, G2.5a, G3.5a, G4.5, H2.5a, H3.5).
 - Brace slenderness: OCBF in V or inverted V (F1.5b, Eq. F1-1) and SCBF and C-SCBF (F2.5b(a), H2.5b).
 - K-braced frames, not permitted in OCBF, SCBF and BRBF (F1.4b, F2.4c, F4.4b).
+- Stability bracing of beams (D1.2): maximum spacing of the braces, Lb = min(Ly_2, Lz_1) of the ultimate lengths (DS341-10),
+  for the steel I-shaped and channel beams that each system has braced (E2.4a, E3.4b, F2.4b, F4.4a, F5.4c, G2.4a, G3.4b).
+  The strength and stiffness of the braces (Appendix 6 with Mr = Ry·Fy·Z, and D1.2c) are in domain.bracing.
 
 Rows in the format of domain.requirements: they are binding, so one not met is never a PASS (user's decision of
 2026-12-03). Only the ultimate condition is checked: seismic load combinations are ultimate.
@@ -38,6 +41,37 @@ DESIGNATIONS = {
 MOMENT_FRAMES = {"OMF", "IMF", "SMF", "STMF", "C-OMF", "C-IMF", "C-SMF", "C-PRMF"}   # case 11 for webs of I-shapes
 PENDING_SYSTEMS = {"C-OSW", "C-SSW", "C-PSW/CE", "C-PSW/CF", "CC-PSW/CF"}            # composite walls: next stages
 K_FORBIDDEN = {"OCBF": "F1.4b", "SCBF": "F2.4c", "BRBF": "F4.4b"}
+# System -> (ductility of the beam bracing, clause that requires it, braces adjacent to plastic hinges by D1.2c).
+BEAM_BRACING = {
+    "IMF": (MODERATE, "E2.4a", True), "SMF": (HIGH, "E3.4b", True), "SPSW": (MODERATE, "F5.4c", False),
+    "C-IMF": (MODERATE, "G2.4a", True), "C-SMF": (HIGH, "G3.4b", True),
+}
+V_BRACED_BEAMS = {"SCBF": "F2.4b", "BRBF": "F4.4a"}          # beams intersected by braces in V or inverted V
+HINGE_LINKS = {"EBF": "F3.4b", "C-EBF": "H3.6, F3.4b"}       # bracing of both link flanges at its ends, D1.2c
+BRACED_SHAPES = {"W", "I_BUILT_UP", "CHANNEL"}
+
+
+def beam_bracing_designation(case: SteelCase) -> tuple[str, str, bool] | None:
+    """(ductility, clause, D1.2c at the plastic hinges) when the system requires D1.2 for this steel beam, else None."""
+    c = case.classification
+    if c is None or c.seismic_level == "nsrs" or c.member_role != "beam":
+        return None
+    if c.system in BEAM_BRACING:
+        return BEAM_BRACING[c.system]
+    if c.system in V_BRACED_BEAMS and c.brace_configuration in {"V", "inverted_V"}:
+        return MODERATE, V_BRACED_BEAMS[c.system], False
+    return None
+
+
+def hinge_bracing_clause(case: SteelCase) -> str | None:
+    """The clause that asks for D1.2c bracing at the plastic hinges of this member (moment-frame beams, EBF links)."""
+    c = case.classification
+    if c is None or c.seismic_level == "nsrs":
+        return None
+    if c.member_role == "link":
+        return HINGE_LINKS.get(c.system)
+    designation = beam_bracing_designation(case)
+    return designation[1] if designation and designation[2] else None
 
 
 def _limit(description, value, limit, provision, satisfied, limit_value=None):
@@ -226,6 +260,34 @@ def _link_row(case: SteelCase, section: Section) -> list[dict]:
     return [row]
 
 
+def _beam_bracing_rows(case: SteelCase, section: Section) -> list[dict]:
+    """D1.2a.1(c) or D1.2b: Lb = min(Ly_2, Lz_1) of the ultimate lengths against the maximum spacing (DS341-10). Both flanges
+    braced, or point torsional bracing (D1.2a(a)), is the analyst's: Ly_2 marks the lateral braces and Lz_1 the torsional ones
+    (DS341-11)."""
+    designation = beam_bracing_designation(case)
+    if designation is None:
+        return []
+    level, clause = designation[0], designation[1]
+    words = _LEVEL_WORDS[level][0]
+    provision = f"AISC 341-22 {'D1.2b' if level == HIGH else 'D1.2a.1(c), Ec. D1-2'}, {clause}"
+    description = f"Separación de los arriostres de la viga (Lb), {words}"
+    if case.composite is not None and case.composite.kind == "encased":
+        return [_absent(description, "AISC 341-22 D1.2a.2, D1-3", FALTA,
+                        "Vigas embebidas (sección transformada y Mpbe): siguiente etapa de la hoja de ruta.")]
+    if section.type.upper() not in BRACED_SHAPES:
+        return [_absent(description, provision, FALTA, "D1.2 está programado para vigas I y canales de acero.")]
+    if case.lengths is None or not section.ry:
+        return [_absent(description, provision, SIN_DATO, "Faltan lengths (Ly_2, Lz_1) o ry del perfil.")]
+    Ry, Fy = case.material.Ry, case.material.Fy
+    if Ry is None:
+        return [_absent(description, provision, SIN_DATO, "El material no tiene Ry (Tabla A3.2).")]
+    lb = min(case.lengths.Ly_2, case.lengths.Lz_1)
+    spacing = eq.beam_bracing_spacing(level, ry=section.ry, E=case.material.E, Ry=Ry, Fy=Fy)
+    limit = spacing["limit"]
+    return [_limit(description + " = min(Ly_2, Lz_1)", lb, f"≤ {spacing['coefficient']}·ry·E/(Ry·Fy) = {limit:.1f} mm", provision,
+                   lb <= limit, limit_value=limit)]
+
+
 def seismic_requirements(case: SteelCase, section: Section) -> list[dict]:
     """The rows of AISC 341-22 for this member and load case; empty without classification or outside the ultimate and
     overstrength conditions."""
@@ -250,6 +312,7 @@ def seismic_requirements(case: SteelCase, section: Section) -> list[dict]:
             rows += _link_row(case, section)
     if c.member_role == "brace":
         rows += _brace_rows(case, section)
+    rows += _beam_bracing_rows(case, section)
     if not rows:
         rows.append(_absent("Relaciones ancho-espesor y esbeltez (AISC 341-22)", "AISC 341-22 D1.1", NO_APLICA,
                             f"El sistema {c.system} no exige requisitos de ductilidad a un miembro de tipo {c.member_role}."))

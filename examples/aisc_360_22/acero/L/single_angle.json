@@ -55,10 +55,10 @@
     "lateral_torsional_restraint": "none"
   },
   "etabs": {
-    "forces": "../../../etabs/Element Forces - Diagonales - Ultimas.xlsx",
+    "forces": "../../../etabs/Element Forces - Vigas - Ultimas.xlsx",
     "combinations": "../../../etabs/Combinaciones.xlsx",
     "unique_names": [
-      "1034"
+      "351"
     ]
   }
 }

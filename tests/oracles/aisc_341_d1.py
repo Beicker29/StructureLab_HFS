@@ -117,6 +117,7 @@ CASES = {
     "W14X90-IMF-beam": dict(sheet="W_IPE_HEA_HEB", name="W14X90", mat="ASTM A572 Gr 50", system="IMF", role="beam", P=0,
                             elements=[("bf/2tf", 7, "moderate", False), ("h/tw", 11, "moderate", True)]),
     "W14X90-SCBF-beam": dict(sheet="W_IPE_HEA_HEB", name="W14X90", mat="ASTM A572 Gr 50", system="SCBF", role="beam", P=-1500,
+                             configuration="X",
                              elements=[("bf/2tf", 7, "high", False), ("h/tw", 13, "high", True)]),
     "C15X50-OCBF-brace-V": dict(sheet="C", name="C15X50", mat="ASTM A36", system="OCBF", role="brace", P=-300,
                                 elements=[("bf/2tf_channel", 1, "moderate", False), ("h/tw", 4, "moderate", False)],

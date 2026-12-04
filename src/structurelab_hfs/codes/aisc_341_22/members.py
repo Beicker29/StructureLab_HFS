@@ -70,3 +70,28 @@ def link_plastic_moment(*, Fy, Z, Pr, Py) -> float:
     positive(Fy=Fy, Z=Z, Py=Py)
     ratio = ALPHA_S * abs(Pr) / Py
     return Fy * Z * (1.0 if ratio <= 0.15 else (1 - ratio) / 0.85)
+
+
+def beam_bracing_spacing(level: str, *, ry, E, Ry, Fy) -> dict:
+    """Maximum spacing of the stability bracing of beams: 0.17·ry·E/(Ry·Fy) for moderately ductile members (D1-2) and
+    0.086·ry·E/(Ry·Fy) for highly ductile members (D1.2b)."""
+    positive(ry=ry, E=E, Ry=Ry, Fy=Fy)
+    coefficient, provision = (0.086, "D1.2b") if level == "high" else (0.17, "D1.2a.1(c), Ec. D1-2")
+    return {"limit": coefficient * ry * E / (Ry * Fy), "coefficient": coefficient, "provision": provision}
+
+
+def expected_flexural_strength(*, Ry, Fy, Z) -> float:
+    """Mr = Ry·Fy·Z/αs (D1-1, D1-6): the required flexural strength of the beam for its bracing (Appendix 6, Cd = 1)."""
+    positive(Ry=Ry, Fy=Fy, Z=Z)
+    return Ry * Fy * Z / ALPHA_S
+
+
+def hinge_lateral_brace_strength(*, Ry, Fy, Z, ho) -> float:
+    """Pr = 0.06·Ry·Fy·Z/(αs·ho) (D1-4): each flange brace adjacent to a plastic hinge."""
+    positive(ho=ho)
+    return 0.06 * expected_flexural_strength(Ry=Ry, Fy=Fy, Z=Z) / ho
+
+
+def hinge_torsional_brace_strength(*, Ry, Fy, Z) -> float:
+    """Mr = 0.06·Ry·Fy·Z/αs (D1-5): torsional brace adjacent to a plastic hinge."""
+    return 0.06 * expected_flexural_strength(Ry=Ry, Fy=Fy, Z=Z)

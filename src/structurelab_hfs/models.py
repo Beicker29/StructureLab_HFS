@@ -571,7 +571,8 @@ class Classification(InputModel):
                     "C-SMF", "C-PRMF", "C-OBF", "C-SCBF", "C-EBF", "C-OSW", "C-SSW", "C-PSW/CE", "C-PSW/CF", "CC-PSW/CF",
                     "NOT_DETAILED", "GRAVITY"]
     brace_configuration: Literal["V", "inverted_V", "X", "single_diagonal", "K"] | None = Field(
-        None, description="Braces of a braced system, required: V, inverted V, X, single diagonal or K (F1.4b, F2.4c)")
+        None, description="Braces of a braced system, required: V, inverted V, X, single diagonal or K (F1.4b, F2.4c); beams of "
+                          "SCBF and BRBF, required: the configuration of the braces that meet the beam (F2.4b, F4.4a)")
     special_segment: StrictBool | None = Field(
         None, description="STMF chords and diagonal web members, required: whether the member is in the special segment (E4.5c)")
     link_length: PositiveNumber | None = Field(
@@ -582,10 +583,12 @@ class Classification(InputModel):
         level = SYSTEM_LEVEL[self.system]
         if level != self.seismic_level:
             raise ValueError(f"classification: el sistema {self.system} es de nivel {level}, no {self.seismic_level}.")
-        brace = self.member_role == "brace" and self.system in BRACED_SYSTEMS
+        brace = (self.member_role == "brace" and self.system in BRACED_SYSTEMS) or (
+            self.member_role == "beam" and self.system in {"SCBF", "BRBF"})
         segment = self.member_role in {"truss_chord", "truss_web"} and self.system == "STMF"
         link = self.member_role == "link" and self.system in {"EBF", "C-EBF"}
-        for field, needed, where in (("brace_configuration", brace, "las riostras de un sistema arriostrado"),
+        for field, needed, where in (("brace_configuration", brace, "las riostras de un sistema arriostrado y las vigas de "
+                                                                    "SCBF y BRBF"),
                                      ("special_segment", segment, "los cordones y diagonales de STMF"),
                                      ("link_length", link, "los enlaces de EBF y C-EBF")):
             if needed and getattr(self, field) is None:
@@ -614,6 +617,13 @@ class Costs(InputModel):
     finish_per_m2: NonNegativeNumber = Field(..., description="Finish coat, per m2")
 
 
+class CaseStation(InputModel):
+    """Where an ETABS case comes from: written by the importer (etabs.py), never by a template."""
+    element: NonBlankString = Field(..., description="Unique Name of the element")
+    combination: NonBlankString = Field(..., description="Output Case, with its step (Max, Min) when it has one")
+    x: FiniteNumber = Field(..., description="Station along the element (m)")
+
+
 class SteelCase(InputModel):
     section_name: NonBlankString
     material: Material
@@ -635,6 +645,7 @@ class SteelCase(InputModel):
         description="Unbraced lengths of this case, or {ultimate, construction}: the one of its condition is taken (fire uses ultimate)",
     )
     fire: FireBasis | None = Field(None, description="Temperatures of a case with condition = fire (Appendix 4, 4.2.4d)")
+    station: CaseStation | None = Field(None, description="ETABS element, combination and station of the case (Appendix 6 bracing)")
     factors: Factors = Field(default_factory=Factors)
     single_angle_e5: SingleAngleE5Basis | None = None
     double_angle_e6: DoubleAngleE6Basis | None = None
@@ -773,11 +784,13 @@ class DesignResult(BaseModel):
     requirements: dict = Field(default_factory=dict, description="Technical requirements by mechanical and geometric properties")
     interaction_diagrams: list = Field(default_factory=list, description="Interaction diagrams of Manual Tables 6-2a to 6-4; informative")
     quantities: dict | None = Field(None, description="Weight, surface area and cost of the member; not AISC 360, no effect on the status")
+    bracing: dict | None = Field(None, description="Appendix 6: required strength and stiffness of the bracing of the member, on the "
+                                                   "first case of each element; informative, no effect on the status")
     scope: str = (
         "Resistencia del miembro según ANSI/AISC 360-22 (LRFD): Capítulos D (tracción), E (compresión), "
         "F (flexión), G (cortante), H (interacción H1, H2 en ángulos simples y H4) e I (miembros compuestos: I2, I3, I4, "
-        "I5, I8.2 e I8.3; Apéndices 2, 4 (incendio, método simple) y 8.1). Lo calculado con AISC Design Guide 6 y 38 lo indica "
-        "cada chequeo: no "
+        "I5, I8.2 e I8.3; Apéndices 2, 4 (incendio, método simple) y 6 (arriostramiento, informativo)). Lo calculado con "
+        "AISC Design Guide 6 y 38 lo indica cada chequeo: no "
         "es norma. Longitudes efectivas, análisis estructural, combinaciones de carga, conexiones, torsión y demás "
         "capítulos quedan fuera de este resultado."
     )

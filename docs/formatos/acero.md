@@ -80,16 +80,24 @@ indicada.
   - `governing_mode`, `Pn_kN` y `available_kN` (φPn, LRFD);
   - `notes` y `limitations`.
 - **Dominio no soportado o datos faltantes:** la salida es `INCOMPLETE` con el motivo, nunca una resistencia supuesta.
+- **`station`** (entrada de cada combinación, la escribe el importador): elemento, combinación con su paso y estación (m).
+- **`bracing`** (en el primer case de cada elemento): Apéndice 6, la resistencia y la rigidez requeridas de los arriostres por
+  dirección (`lateral_2`, `lateral_3`, `torsional`) y tipo (`panel`, `point`), cada una con su combinación, posición, Pr, Mr, Cd y
+  Lbr; con D1.2, `seismic_Mr_kNm`, y con D1.2c, `hinge`. Informativo: no cambia el estado ([detalle](../appendix-6.md)).
 
 ### Memoria de cálculo
 
 Una memoria por miembro, no por combinación: cada revisión muestra la combinación de mayor DCR y dice cuál es.
 
-- **Revisiones de los capítulos 6 a 9** (compresión, tracción, cortante y flexión):
-  - **Segundo nivel, la condición:** 6.1 últimas, 6.2 incendio; en 8 y 9, también construcción.
+- **Capítulos:** 1 materiales, 2 geometría, 3 solicitaciones, 4 requerimientos técnicos, 5 revisión sísmica (AISC 341-22),
+  6 servicio, 7 compresión, 8 tracción, 9 cortante, 10 flexión, 11 arriostramientos (Apéndice 6), 12 torsión, 13 peso,
+  área superficial y costo, 14 índices DCR.
+- **Revisiones de los capítulos 7 a 10** (compresión, tracción, cortante y flexión):
+  - **Segundo nivel, la condición:** 7.1 últimas, 7.2 sobrerresistencia o incendio; en 9 y 10, construcción, últimas,
+    sobrerresistencia e incendio.
   - **Tercer nivel, la dirección:** respecto de x (eje 3), de y (eje 2), torsional (eje 1), axial (eje 1) o pandeo local.
     En cortante y flexión, la dirección es el eje de la revisión.
-  - **Cuarto nivel, cada estado límite revisado:** «6.1.1.1 ELR #1: Pandeo por flexión (FB)». La numeración ELR
+  - **Cuarto nivel, cada estado límite revisado:** «7.1.1.1 ELR #1: Pandeo por flexión (FB)». La numeración ELR
     reinicia en cada dirección.
   - **Tabla de cada ELR**, con todos sus parámetros calculados, en cinco columnas: parámetro, símbolo, valor, unidad y
     referencia normativa (el literal o la ecuación del documento con que se calculó).
@@ -140,7 +148,7 @@ PASS y, en diseño, descarta el perfil.
 | `member_role` | `beam`, `column`, `brace`, `link` (enlace de EBF), `collector`, `truss_chord`, `truss_web`, `purlin`, `girt`, `wall`, `coupling_beam` |
 | `seismic_level` | `special` (especial, DES), `intermediate` (intermedio o moderado, DMO), `ordinary` (ordinario, DMI), `none` (sistema no detallado sísmicamente, R = 3) y `nsrs` (miembro fuera del sistema de resistencia sísmica: no se le aplica AISC 341-22) |
 | `system` | Acero: `OMF`, `IMF`, `SMF`, `STMF`, `OCCS`, `SCCS`, `OCBF`, `SCBF`, `EBF`, `BRBF`, `SPSW`. Compuestos: `C-OMF`, `C-IMF`, `C-SMF`, `C-PRMF`, `C-OBF`, `C-SCBF`, `C-EBF`, `C-OSW`, `C-SSW`, `C-PSW/CE`, `C-PSW/CF`, `CC-PSW/CF` (capítulos E a H de AISC 341-22). Además `NOT_DETAILED` (R = 3) y `GRAVITY` |
-| `brace_configuration` | Obligatorio en las riostras (`brace`) de OCBF, SCBF, EBF, BRBF, C-OBF, C-SCBF y C-EBF: `V`, `inverted_V`, `X`, `single_diagonal` o `K` |
+| `brace_configuration` | Obligatorio en las riostras (`brace`) de OCBF, SCBF, EBF, BRBF, C-OBF, C-SCBF y C-EBF: `V`, `inverted_V`, `X`, `single_diagonal` o `K`. También en las vigas (`beam`) de SCBF y BRBF: la configuración de las riostras que llegan a la viga; en `V` o `inverted_V` la viga se arriostra por D1.2a (F2.4b, F4.4a) |
 | `special_segment` | Obligatorio en cordones y diagonales (`truss_chord`, `truss_web`) de STMF: si el miembro está en el segmento especial (E4.5d) |
 | `link_length` | Obligatorio en enlaces (`link`) de EBF y C-EBF: longitud del enlace e (mm), para la excepción de F3.5b |
 
@@ -162,9 +170,9 @@ No son norma y nunca cambian el estado (decisiones del usuario, 2026-12-01).
 - **Peso** = W·L, con `W` (kg/m) del catálogo y L = `quantities.fabricated_length`.
 - **Área superficial** = PB·L, con `PB`, el perímetro de AISC para pintura; no incluye los extremos.
 - **Costo** = peso × `steel_per_kg` + área × (`surface_treatment_per_m2` + `anticorrosive_per_m2` + `finish_per_m2`),
-  cada concepto por separado en el capítulo 12.
+  cada concepto por separado en el capítulo 13.
 - **Datos que faltan:** sin `PB` o `W` en el catálogo, pedir el costo (o diseñar) es un error (`QUANTITIES_DATA_MISSING`),
-  nunca un valor supuesto. Con la longitud sola es una advertencia que dice qué dato falta, en el JSON, en el capítulo 12
+  nunca un valor supuesto. Con la longitud sola es una advertencia que dice qué dato falta, en el JSON, en el capítulo 13
   y en la consola, y el resto del cálculo no cambia. Hoy
   no traen `PB` las hojas `PTE_RECT` y `PTE_RED` (los llena el usuario).
 - **`PB` de los ángulos dobles** (hoja `2L`, decisión del usuario, 2026-12-02): sale de la L componente. Con separador

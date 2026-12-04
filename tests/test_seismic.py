@@ -112,5 +112,5 @@ def test_the_report_has_the_seismic_requirements(engine):
     from structurelab_hfs.reporting.document import report_blocks
     from structurelab_hfs.reporting.text import render_text
     text = render_text(report_blocks(execute_payload(payload(REFERENCE["W14X257-SMF-column"]), engine)))
-    assert "### 4.3 Requisitos sísmicos de los miembros (AISC 341-22)" in text
+    assert "## 5. Revisión sísmica (AISC 341-22)" in text
     assert "AISC 341-22 Tabla D1.1b, caso 7, E3.5a" in text and "Ala: bf/2tf, ductilidad alta" in text

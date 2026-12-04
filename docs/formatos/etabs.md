@@ -9,8 +9,9 @@ lleva el bloque `etabs`; no admite `cases`, `name`, `P`, `Mx_3`, `My_2`, `Vy_2`,
 **Archivos de un proyecto.** Las solicitaciones de todos los miembros del proyecto van en 7 Excel (indicación del usuario,
 2026-12-03): las tablas de fuerzas de vigas, columnas y diagonales, cada una de últimas y de servicio, y un solo
 `Combinaciones.xlsx`. Cada plantilla dice de cuál saca las suyas (`forces`), con qué combinaciones (`combinations`) y de qué
-elementos (`unique_names`). Ejemplo: [examples/etabs/](../../examples/etabs/LEEME.md), donde la viga 351 es de un modelo real
-y los demás elementos son sintéticos (las fuerzas de los ejemplos con el formato de ETABS, `Story` = `Sintético`).
+elementos (`unique_names`). Ejemplo: [examples/etabs/](../../examples/etabs/LEEME.md), con la viga 351 de un modelo real; su copia
+congelada de `pruebas/` agrega elementos sintéticos para las pruebas (las fuerzas de los ejemplos con el formato de ETABS,
+`Story` = `Sintético`).
 
 ```json
 {

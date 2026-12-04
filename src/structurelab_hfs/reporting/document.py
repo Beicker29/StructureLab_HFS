@@ -327,16 +327,17 @@ def report_blocks(executions: list, option: str | None = None, source: str | Non
     blocks += _geometry_blocks(case, result, tag, executions)
     blocks += _demand_blocks(executions)
     blocks += _requirement_blocks(executions)
+    blocks += _seismic_blocks(executions)
     blocks += _service_blocks(result, governing)
-    blocks += _axial_review(6, "Revisión de capacidad a carga de compresión", False, executions, _compression_data,
+    blocks += _axial_review(7, "Revisión de capacidad a carga de compresión", False, executions, _compression_data,
                             "ningún case tiene carga de compresión (P < 0).", notes, limitations)
-    blocks += _axial_review(7, "Revisión de capacidad a carga de tracción", True, executions, _tension_data,
+    blocks += _axial_review(8, "Revisión de capacidad a carga de tracción", True, executions, _tension_data,
                             "ningún case tiene carga de tracción (P > 0).", notes, limitations)
-    blocks += _condition_chapter(8, "Revisión de capacidad a fuerza cortante", (
+    blocks += _condition_chapter(9, "Revisión de capacidad a fuerza cortante", (
         ("A lo largo de x, eje 3 (Vx_3)", ("shear_x_3",), "Vx_3"), ("A lo largo de y, eje 2 (Vy_2)", ("shear_y_2",), "Vy_2")),
         lambda g: _shear_data(g.case), executions, notes, limitations)
     blocks += _condition_chapter(
-        9,
+        10,
         "Revisión de capacidad a momento flector",
         (
             ("Respecto de x, eje 3 (Mx_3; en ángulos simples, eje principal w)", ("flexure_x_3", "flexure_w"), "Mx_3"),
@@ -347,11 +348,126 @@ def report_blocks(executions: list, option: str | None = None, source: str | Non
         notes,
         limitations,
     )
-    blocks += [{"kind": "h1", "text": "10. Revisión de capacidad a momento torsional"},
+    blocks += _bracing_blocks(next((r.bracing for _, _, r in executions if r.bracing), None))
+    blocks += [{"kind": "h1", "text": "12. Revisión de capacidad a momento torsional"},
                {"kind": "p", "text": f"{FALTA}: la entrada no admite momento torsional y la sección H3 no está programada."}]
-    blocks += _dcr_blocks(executions, governing, ratio, notes, limitations)
     blocks += _quantity_blocks(result.quantities)
+    blocks += _dcr_blocks(executions, governing, ratio, notes, limitations)
     return [_with_references(block) for block in blocks]
+
+
+_BRACE_TYPES = {"panel": "Arriostramiento de panel", "point": "Arriostramiento puntual"}
+_BRACE_SECTIONS = {"6.2": "6.2, columna", "6.3": "6.3, viga", "6.4": "6.4, viga-columna", "6.3.2a": "6.3.2a, torsional"}
+
+
+def _ap6(equation: str) -> str:
+    return f"AISC 360-22 Ap. 6, Ec. {equation}"
+
+
+def _brace_rows(row: dict, kind: str) -> list[list]:
+    """The governing brace of one bracing type: where, with which demands, and the required strength and stiffness."""
+    panel = kind == "panel"
+    rows: list[list] = [["Combinación gobernante", "–", row["combination"], "–", "Tablas de ETABS"],
+                        ["Posición del arriostre desde la estación 0" if not panel else "Fin del panel desde la estación 0",
+                         "x", row["x_mm"], "mm", "AISC 360-22 Ap. 6.1 (DA6-1)"],
+                        ["Tramo considerado", "–", f"{fmt(row['start_mm'])}–{fmt(row['end_mm'])} mm", "–",
+                         "AISC 360-22 Ap. 6.2, 6.3 (DA6-3)"]]
+    if row.get("Pr_kN"):
+        rows.append(["Resistencia axial requerida en compresión", "Pr", row["Pr_kN"], "kN", "AISC 360-22 Ap. 6.2 (tablas de ETABS)"])
+    if row.get("Mr_kNm"):
+        rows.append(["Resistencia a flexión requerida", "Mr", row["Mr_kNm"], "kN·m", "AISC 360-22 Ap. 6.3"])
+    if row.get("Cd"):
+        rows.append(["Factor de doble curvatura", "Cd", row["Cd"], "–", "AISC 360-22 Ap. 6.3.1a"])
+    rows.append(["Longitud no arriostrada", "Lbr", row["Lbr_mm"], "mm", "AISC 360-22 Ap. 6 (longitudes últimas)"])
+    if row.get("Lbr_axial_mm") and row["Lbr_axial_mm"] > row["Lbr_mm"] + 1e-6:
+        rows.append(["Lbr usada para Pr (máxima longitud que desarrolla Pr)", "Lbr", row["Lbr_axial_mm"], "mm",
+                     "AISC 360-22 Ap. 6.2.2"])
+    if row.get("Lbr_flexure_mm") and row["Lbr_flexure_mm"] > row["Lbr_mm"] + 1e-6:
+        rows.append(["Lbr usada para Mr (máxima longitud que desarrolla Mr, Cb = 1)", "Lbr", row["Lbr_flexure_mm"], "mm",
+                     "AISC 360-22 Ap. 6.3.1b"])
+    equations = row["equations"]
+    if row["section"] == "6.3.2a":
+        rows += [["Mr/Cb mayor de los tramos adyacentes", "Mr/Cb", row["Mr_Cb_kNm"], "kN·m", "AISC 360-22 Ap. 6.3.2a"],
+                 ["Puntos arriostrados en la luz", "n", row["n"], "–", "AISC 360-22 Ap. 6.3.2a (n = L/Lz_1 − 1)"],
+                 ["Longitud de la luz", "L", row["L_mm"], "mm", "quantities.fabricated_length"],
+                 ["Momento de inercia efectivo fuera del plano", "Iyeff", row["Iyeff_mm4"], "mm⁴", "AISC 360-22 Ap. 6.3.2a"],
+                 ["Resistencia a flexión requerida del arriostre", "Mbr", row["strength"], "kN·m", _ap6("A-6-9")],
+                 ["Rigidez requerida del sistema de arriostramiento", "βT", row["beta_T"], "kN·m/rad", _ap6("A-6-11a")],
+                 ["Rigidez a la distorsión del alma", "βsec", row["beta_sec"], "kN·m/rad", _ap6("A-6-12")]]
+        if row["effective"]:
+            rows.append(["Rigidez a flexión requerida del arriostre", "βbr", row["stiffness"], "kN·m/rad", _ap6("A-6-10")])
+        else:
+            rows.append(["Rigidez a flexión requerida del arriostre", "βbr", "βsec ≤ βT: arriostramiento torsional no efectivo",
+                         "–", "AISC 360-22 Ap. 6, Ec. A-6-10, User Note"])
+        return rows
+    strength_name = "Resistencia a cortante requerida del sistema" if panel else "Resistencia requerida del arriostre"
+    stiffness_name = "Rigidez a cortante requerida del sistema" if panel else "Rigidez requerida del arriostre"
+    strength_eq = " + ".join(e for e in equations if e in {"A-6-1", "A-6-3", "A-6-5", "A-6-7"})
+    stiffness_eq = " + ".join(e for e in equations if e not in {"A-6-1", "A-6-3", "A-6-5", "A-6-7"})
+    rows += [[strength_name, "Vbr" if panel else "Pbr", row["strength"], "kN", _ap6(strength_eq)],
+             [stiffness_name, "βbr", row["stiffness"], "kN/mm", _ap6(stiffness_eq) + " (φ = 0.75)"]]
+    return rows
+
+
+def _brace_type_blocks(number: str, kind: str, entry: dict, torsional: bool) -> list[dict]:
+    title = "Arriostramiento torsional puntual" if torsional else _BRACE_TYPES[kind]
+    blocks: list[dict[str, Any]] = [{"kind": "h4", "text": f"{number} {title}"}]
+    if entry["status"] != "calculado":
+        return blocks + [{"kind": "p", "text": f"{_ABSENT_TEXT.get(entry['status'], NO_APLICA)}: {entry['reason']}"}]
+    strength, stiffness = entry["strength"], entry["stiffness"]
+    pairs = [("Resistencia", strength)] if strength is stiffness else [("Resistencia gobernante", strength),
+                                                                       ("Rigidez gobernante", stiffness)]
+    for caption, row in pairs:
+        section = _BRACE_SECTIONS[row["section"]]
+        blocks += [_caption(f"{caption}: Apéndice 6, sección {section}"),
+                   {"kind": "table", "headers": _ELR_HEADERS, "rows": _brace_rows(row, kind)}]
+    return blocks
+
+
+def _bracing_blocks(bracing: dict | None) -> list[dict]:
+    """Chapter 11: Appendix 6 of AISC 360-22, the required strength and stiffness of the braces of the member."""
+    blocks: list[dict[str, Any]] = [{"kind": "h1", "text": "11. Arriostramientos (AISC 360-22, Apéndice 6)"}]
+    if not bracing or bracing["status"] != "calculado":
+        reason = bracing["reason"] if bracing else "sin datos del miembro."
+        return blocks + [{"kind": "p", "text": f"{_ABSENT_TEXT.get(bracing['status'] if bracing else '', NO_APLICA)}: {reason}"}]
+    lengths = bracing["lengths"]
+    blocks.append({"kind": "p", "text": (
+        f"Longitud fabricada L = {fmt(bracing['L_mm'])} mm; longitudes últimas Lx_3 = {fmt(lengths['Lx_3'])}, Ly_2 = "
+        f"{fmt(lengths['Ly_2'])} y Lz_1 = {fmt(lengths['Lz_1'])} mm. Hay arriostres en una dirección cuando su longitud es menor que "
+        "L, uno cada Lbr desde la estación 0 (DA6-1). Pr y Mr salen de las estaciones de ETABS de los tramos de cada arriostre, "
+        "en las combinaciones últimas y de sobrerresistencia (DA6-3); solo compresión: 6.2, solo flexión: 6.3, ambas: 6.4 "
+        "(DA6-2). Valores para diseñar los arriostres y sus conexiones: no cambian el estado del miembro.")})
+    if bracing.get("seismic_Mr_kNm"):
+        blocks.append({"kind": "p", "text": (
+            f"Viga arriostrada por AISC 341-22 D1.2: Mr = Ry·Fy·Z = {fmt(bracing['seismic_Mr_kNm'])} kN·m (Ec. D1-1), con Cd = 1 y "
+            "Cb = 1, en lugar del Mr del análisis.")})
+    for index, direction in enumerate(bracing["directions"], start=1):
+        blocks.append({"kind": "h2", "text": f"11.{index} {direction['title']}"})
+        if direction["status"] != "calculado":
+            blocks.append({"kind": "p", "text": f"{NO_APLICA}: {direction['reason']}"})
+            continue
+        positions = ", ".join(fmt(x) for x in direction["positions_mm"])
+        blocks.append({"kind": "p", "text": f"Lbr = {direction['axis']} = {fmt(direction['Lbr_mm'])} mm; arriostres en x = "
+                                            f"{positions} mm."})
+        for sub_index, (kind, entry) in enumerate(direction["types"].items(), start=1):
+            blocks += _brace_type_blocks(f"11.{index}.{sub_index}", kind, entry, direction["id"] == "torsional")
+    hinge = bracing.get("hinge")
+    if hinge:
+        blocks.append({"kind": "h2", "text": f"11.{len(bracing['directions']) + 1} Arriostres junto a las rótulas plásticas "
+                                             "(AISC 341-22 D1.2c)"})
+        if hinge["status"] != "calculado":
+            blocks.append({"kind": "p", "text": f"Sin dato: {hinge['reason']}"})
+        else:
+            blocks += [{"kind": "p", "text": f"Exigidos por AISC 341-22 {hinge['clause']}; su ubicación sale de la conexión "
+                                             "(ANSI/AISC 358) y es del analista. La rigidez es la del Apéndice 6 con Mr = Ry·Fy·Z."},
+                       {"kind": "table", "headers": _ELR_HEADERS, "rows": [
+                           ["Resistencia a flexión esperada", "Mr", hinge["Mr_kNm"], "kN·m", "AISC 341-22 D1.2c, Ec. D1-6"],
+                           ["Distancia entre centroides de las alas", "ho", hinge["ho_mm"], "mm", "Catálogo"],
+                           ["Resistencia requerida del arriostre lateral de cada ala", "Pr", hinge["Pr_kN"], "kN",
+                            "AISC 341-22 D1.2c, Ec. D1-4"],
+                           ["Resistencia requerida del arriostre torsional", "Mr", hinge["Mr_torsional_kNm"], "kN·m",
+                            "AISC 341-22 D1.2c, Ec. D1-5"]]}]
+    return blocks
 
 
 def _classification_meta(case: SteelCase) -> list[tuple[str, str]]:
@@ -381,7 +497,7 @@ def _money(value: float) -> str:
 def _quantity_blocks(q: dict | None) -> list[dict]:
     """12: weight, surface area and cost of the member; office data, not AISC 360-22, that never change the status."""
     blocks: list[dict[str, Any]] = [
-        {"kind": "h1", "text": "12. Peso, área superficial y costo del perfil"},
+        {"kind": "h1", "text": "13. Peso, área superficial y costo del perfil"},
         {"kind": "p", "text": "Datos de oficina, no de la norma: no cambian el estado. Área superficial = PB·L, sin los extremos."},
     ]
     if q is None:
@@ -403,9 +519,9 @@ def _quantity_blocks(q: dict | None) -> list[dict]:
         ["Peso del perfil (W·L/1000)", value(q.get("weight_kg"), "–"), "kg", "calculado"],
         ["Área superficial (PB·L/10⁶)", value(q.get("area_m2"), "–"), "m²", "calculado"],
     ]
-    blocks += [{"kind": "h2", "text": "12.1 Peso y área superficial"},
+    blocks += [{"kind": "h2", "text": "13.1 Peso y área superficial"},
                {"kind": "table", "headers": ["Concepto", "Valor", "Unidad", "Origen"], "rows": rows},
-               {"kind": "h2", "text": "12.2 Costo"}]
+               {"kind": "h2", "text": "13.2 Costo"}]
     if q.get("total") is None:
         reason = "declare quantities.fabricated_length y cost" if q.get("length_mm") is None else "declare cost"
         return blocks + [{"kind": "p", "text": f"Costo no declarado: {reason}."}]
@@ -692,19 +808,46 @@ def _requirement_blocks(executions: list) -> list[dict]:
         _requirement_table(_merged_requirements(executions, "materials")),
         {"kind": "h2", "text": "4.2 Propiedades geométricas"},
         _requirement_table(_merged_requirements(executions, "geometry")),
-        {"kind": "h2", "text": "4.3 Requisitos sísmicos de los miembros (AISC 341-22)"},
-        *_seismic_requirement_blocks(executions),
     ]
 
 
-def _seismic_requirement_blocks(executions: list) -> list[dict]:
-    """D1.1 and the brace slenderness of the declared system: each row as its least favorable load case leaves it."""
+def _seismic_blocks(executions: list) -> list[dict]:
+    """Chapter 5, AISC 341-22: the declared classification, the width-to-thickness ratios of D1.1 and the other member
+    requirements, each row as its least favorable ultimate or overstrength load case leaves it."""
+    case = next((c for _, c, _ in executions if c.classification is not None), None)
     rows = _merged_requirements(executions, "seismic")
-    if not rows:
-        return [{"kind": "p", "text": f"{NO_APLICA}: sin classification o sin combinaciones últimas."}]
-    return [{"kind": "p", "text": "Límites de AISC 341-22 para el sistema y el tipo de miembro declarados en classification; "
-                                  "λhd y λmd con Ry del material (Tabla A3.2). Uno incumplido impide el PASS."},
-            _requirement_table(rows)]
+    ratios = [r for r in rows if "Tabla D1.1" in r["provision"]]
+    others = [r for r in rows if "Tabla D1.1" not in r["provision"]]
+    blocks: list[dict[str, Any]] = [{"kind": "h1", "text": "5. Revisión sísmica (AISC 341-22)"},
+                                    {"kind": "h2", "text": "5.1 Clasificación del miembro"}]
+    if case is None or case.classification.seismic_level == "nsrs":
+        reason = ("la entrada no declara classification" if case is None else
+                  f"{_classification_meta(case)[0][1]}. El miembro está fuera del sistema de resistencia sísmica")
+        return blocks + [{"kind": "p", "text": f"{NO_APLICA}: {reason}."},
+                         {"kind": "h2", "text": "5.2 Relaciones ancho-espesor (D1.1, Tablas D1.1a y D1.1b)"},
+                         {"kind": "p", "text": f"{NO_APLICA}: no se aplica AISC 341-22."},
+                         {"kind": "h2", "text": "5.3 Otros requisitos de los miembros"},
+                         {"kind": "p", "text": f"{NO_APLICA}: no se aplica AISC 341-22."}]
+    else:
+        ((_, words),) = _classification_meta(case)
+        blocks.append({"kind": "p", "text": f"{words}. Los requisitos salen del sistema y del tipo de miembro declarados; "
+                                            "uno incumplido impide el PASS. Se revisan en las combinaciones últimas y de "
+                                            "sobrerresistencia (DS341-9)."})
+    blocks.append({"kind": "h2", "text": "5.2 Relaciones ancho-espesor (D1.1, Tablas D1.1a y D1.1b)"})
+    if ratios:
+        blocks += [{"kind": "p", "text": "λhd y λmd con Ry del material (Tabla A3.2); en las almas, Ca = Pr/(Ry·Fy·Ag) con la "
+                                         "compresión de cada combinación (DS341-3)."}, _requirement_table(ratios)]
+    else:
+        blocks.append({"kind": "p", "text": f"{NO_APLICA}: el sistema no designa este miembro de ductilidad alta ni moderada."})
+    blocks.append({"kind": "h2", "text": "5.3 Otros requisitos de los miembros"})
+    blocks.append(_requirement_table(others) if others else
+                  {"kind": "p", "text": f"{NO_APLICA}: sin otros requisitos de AISC 341-22 para este miembro."})
+    if any("D1.2" in r["provision"] for r in others):
+        blocks.append({"kind": "p", "text": "Responsabilidad del analista (D1.2a(a), DS341-11): arriostrar lateralmente las dos "
+                                            "alas de la viga, o la sección con arriostramiento torsional puntual, en los puntos "
+                                            "que marcan Ly_2 (arriostres laterales) y Lz_1 (arriostres torsionales). La resistencia "
+                                            "y la rigidez requeridas de esos arriostres están en el capítulo 11."})
+    return blocks
 
 
 def _demand_table(executions: list, condition: str, label: str) -> list[dict]:
@@ -760,8 +903,8 @@ def _demand_blocks(executions: list) -> list[dict]:
 
 def _service_blocks(result: DesignResult, governing: list) -> list[dict]:
     blocks: list[dict[str, Any]] = [
-        {"kind": "h1", "text": "5. Revisión de condiciones de funcionalidad y/o servicio"},
-        {"kind": "h2", "text": "5.1 Revisión de deflexiones"},
+        {"kind": "h1", "text": "6. Revisión de condiciones de funcionalidad y/o servicio"},
+        {"kind": "h2", "text": "6.1 Revisión de deflexiones"},
     ]
     if result.serviceability:
         blocks.append(
@@ -796,7 +939,7 @@ def _service_blocks(result: DesignResult, governing: list) -> list[dict]:
         )
     else:
         blocks.append({"kind": "p", "text": f"{NO_APLICA}: la entrada no indica deflexiones (serviceability)."})
-    blocks.append({"kind": "h2", "text": "5.2 Condición de construcción"})
+    blocks.append({"kind": "h2", "text": "6.2 Condición de construcción"})
     rows = [g for label, g in governing if label == "construcción"]
     if not rows:
         return blocks + [{"kind": "p", "text": f"{NO_APLICA}: ningún case de construcción."}]
@@ -971,11 +1114,11 @@ def _dcr_blocks(executions: list, governing: list, ratio, notes: list, limitatio
         items.append(("Case del DCR máximo", rows[ratios.index(max(ratios))][2]))
     items.append(("Estado global", STATUS_TEXT[overall_status([r for _, _, r in executions]).value]))
     blocks: list[dict[str, Any]] = [
-        {"kind": "h1", "text": "11. Índices DCR"},
-        {"kind": "h2", "text": "11.1 Demanda/capacidad por revisión, con el case de mayor DCR"},
+        {"kind": "h1", "text": "14. Índices DCR"},
+        {"kind": "h2", "text": "14.1 Demanda/capacidad por revisión, con el case de mayor DCR"},
         table,
         {"kind": "kv", "items": items},
-        {"kind": "h2", "text": "11.2 Interacción de fuerzas combinadas"},
+        {"kind": "h2", "text": "14.2 Interacción de fuerzas combinadas"},
     ]
     interactions = [(label, g) for label, g in governing if g.check.id == "interaction"]
     for label, g in interactions:
@@ -986,14 +1129,14 @@ def _dcr_blocks(executions: list, governing: list, ratio, notes: list, limitatio
         blocks += _diagram_blocks(g.result)
     if not interactions:
         blocks.append({"kind": "p", "text": f"{NO_APLICA}: ningún case combina fuerza axial y flexión ni flexión en dos ejes."})
-    blocks.append({"kind": "h2", "text": "11.3 Revisiones complementarias"})
+    blocks.append({"kind": "h2", "text": "14.3 Revisiones complementarias"})
     extra = [g for _, g in governing if g.check.id in _COMPLEMENTARY]
     for g in extra:
         blocks.append({"kind": "h3", "text": f"{_check_title(g.check)}; case gobernante: {_case_name(g.tag)}"})
         blocks += _nested(_check_blocks(g.case, g.check, notes, limitations))
     if not extra:
         blocks.append({"kind": "p", "text": f"{NO_APLICA}: sin anclajes de componente ni incendio."})
-    blocks.append({"kind": "h2", "text": "11.4 Notas y limitaciones"})
+    blocks.append({"kind": "h2", "text": "14.4 Notas y limitaciones"})
     return blocks + [{"kind": "note", "text": text} for text in notes + limitations + [executions[0][2].scope]]
 
 

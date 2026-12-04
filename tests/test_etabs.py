@@ -307,4 +307,4 @@ def test_an_overstrength_combination_is_checked_as_an_ultimate_one(tmp_path, eng
     from structurelab_hfs.reporting.document import report_blocks
     from structurelab_hfs.reporting.text import render_text
     text = render_text(report_blocks(execute_payload(payload, engine)))
-    assert "### 9.3 Condiciones últimas con sobrerresistencia" in text and "Compresión (Capítulo E), con sobrerresistencia" in text
+    assert "### 10.3 Condiciones últimas con sobrerresistencia" in text and "Compresión (Capítulo E), con sobrerresistencia" in text
